@@ -1,0 +1,17 @@
+{
+  "format": "ymirland-project",
+  "version": 1,
+  "app": {
+    "name": "YmirLand",
+    "version": "0.1.0"
+  },
+  "name": "Welcome",
+  "created": "2026-12-20T00:00:00Z",
+  "modified": "2026-12-20T00:00:00Z",
+  "items": [
+    {"id": "i1", "name": "Welcome", "kind": "note", "color": "blue", "size": 60, "enabled": true, "notes": "A project is a folder: this document plus assets/ and exports/."},
+    {"id": "i2", "name": "Check ridge profiles", "kind": "task", "color": "amber", "size": 40, "enabled": true, "notes": ""},
+    {"id": "i3", "name": "Export height field", "kind": "task", "color": "green", "size": 30, "enabled": false, "notes": ""},
+    {"id": "i4", "name": "Logo", "kind": "asset", "color": "violet", "size": 80, "enabled": true, "notes": "", "file": "assets/logo.svg"}
+  ]
+}

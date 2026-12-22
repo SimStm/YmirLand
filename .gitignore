@@ -1,0 +1,26 @@
+# Python
+.venv/
+.cache/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node
+web/node_modules/
+web/dist/
+
+# Generated
+out/
+
+# Desktop release (packaging/ymirland.spec, scripts/release.py): PyInstaller output, installers, smoke files
+/build/
+/dist/
+/release/
+/smoke/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+/THIRD_PARTY_NOTICES.txt

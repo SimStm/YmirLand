@@ -1,0 +1,62 @@
+[
+  {"id": "mountains", "label": "mountainsYL", "graph": {"nodes": [
+    {"op":"mountain","amount":52},
+    {"op":"erodeYL","a":0,"amount":62},
+    {"op":"rampYL","a":1,"amount":45,"set":{"ramp":"alpine-forest"}},
+    {"op":"rampYL","a":1,"amount":55,"set":{"ramp":"granite"}},
+    {"op":"layerYL","a":2,"b":3,"c":1,"amount":100,"set":{"slopeLow":34,"soft":22}},
+    {"op":"snowfieldYL","a":1,"amount":55,"set":{"line":42}},
+    {"op":"tapYL","a":5,"amount":50,"set":{"map":"snow"}},
+    {"op":"rampYL","a":5,"amount":15,"set":{"ramp":"ice-cap","low":0}},
+    {"op":"layerYL","a":4,"b":7,"mask":6,"amount":100},
+    {"op":"surfaceYL","a":5,"b":8,"amount":100}
+  ], "output": 9}},
+  {"id": "islands", "label": "islandsYL", "graph": {"nodes": [
+    {"op":"islands","amount":32},
+    {"op":"erodeYL","a":0,"amount":45},
+    {"op":"wetYL","a":1,"amount":12},
+    {"op":"waterYL","a":1,"amount":12},
+    {"op":"rampYL","a":1,"amount":40,"set":{"ramp":"tropical"}},
+    {"op":"rampYL","a":1,"amount":40,"set":{"ramp":"basalt"}},
+    {"op":"layerYL","a":4,"b":5,"c":1,"amount":90,"set":{"slopeLow":55,"soft":25}},
+    {"op":"layerYL","a":2,"b":6,"c":1,"amount":100,"set":{"altLow":13,"soft":3,"breakup":0}},
+    {"op":"surfaceYL","a":3,"b":7,"amount":100}
+  ], "output": 8}},
+  {"id": "polar", "label": "packYL", "graph": {"nodes": [
+    {"op":"mountain","amount":42},
+    {"op":"glacierYL","a":0,"amount":42,"sea":21,"snowline":34,"fragment":55,"freeze":48,"drift":70,"bearing":37,"iterations":18},
+    {"op":"polarYL","a":0,"amount":42,"sea":21,"snowline":34,"fragment":55,"freeze":48,"drift":70,"bearing":37,"iterations":18},
+    {"op":"surfaceYL","a":1,"b":2,"amount":100}
+  ], "output": 3}},
+  {"id": "cliff", "label": "cliffPresetYL", "graph": {"nodes": [
+    {"op":"mesa","amount":42},
+    {"op":"rampYL","a":0,"amount":60,"set":{"ramp":"canyon"}},
+    {"op":"surfaceYL","a":0,"b":1,"amount":100,"overhang":16,"bearing":90,"ledge":60,"transition":36}
+  ], "output": 2}},
+  {"id": "alluvial", "label": "mineralYL", "graph": {"nodes": [
+    {"op":"mountain","amount":42},
+    {"op":"hydroYL","a":0,"amount":65,"iterations":24},
+    {"op":"sedimentYL","a":0,"amount":65,"iterations":24,"channel":"flow"},
+    {"op":"sedimentYL","a":0,"amount":65,"iterations":24,"channel":"deposits"},
+    {"op":"mineralYL","a":1,"b":2,"mask":3,"amount":85},
+    {"op":"surfaceYL","a":1,"b":4,"amount":100}
+  ], "output": 5}},
+  {"id": "desert", "label": "canyon", "graph": {"nodes": [
+    {"op":"canyon","amount":35},
+    {"op":"erodeYL","a":0,"amount":50,"set":{"deposit":70}},
+    {"op":"rampYL","a":1,"amount":55,"set":{"ramp":"sandstone"}},
+    {"op":"rampYL","a":1,"amount":50,"set":{"ramp":"rust-hills"}},
+    {"op":"layerYL","a":2,"b":3,"c":1,"amount":85,"set":{"slopeLow":35,"soft":30}},
+    {"op":"carryYL","a":4,"b":1,"amount":60},
+    {"op":"weatherYL","a":5,"b":1,"amount":50},
+    {"op":"surfaceYL","a":1,"b":6,"amount":100}
+  ], "output": 7}},
+  {"id": "volcano", "label": "volcano", "graph": {"nodes": [
+    {"op":"volcano","amount":34},
+    {"op":"erodeYL","a":0,"amount":50},
+    {"op":"rampYL","a":1,"amount":50,"set":{"ramp":"green-volcano"}},
+    {"op":"rampYL","a":1,"amount":50,"set":{"ramp":"black-lava"}},
+    {"op":"layerYL","a":2,"b":3,"c":1,"amount":100,"set":{"altLow":45,"soft":40}},
+    {"op":"surfaceYL","a":1,"b":4,"amount":100}
+  ], "output": 5}}
+]

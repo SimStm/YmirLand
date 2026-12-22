@@ -1,0 +1,5 @@
+# Polar terrain
+
+Run python -m pytest tests/test_polar.py for mass balance, rigid translations, blocked coastlines, seed repeatability and control bounds. Run python scripts/smoke_graphs.py, then node scripts/docs_screenshots.mjs --gallery --only glacierYL,floesYL,polarYL and node scripts/docs_screenshots.mjs --interaction to check the preset and current synchronization. The adaptive mesh tolerance warning now uses warning severity on a successful export.
+
+The model accumulates above the snow line, transports downslope, collects calved ice at the sea boundary, adds locally frozen water and splits the sheet into connected fragments. Pieces translate without rotation. Each axis reserves old footprints and rejects conflicting proposals as a whole. This conservative rule may stall dense packs. Simulation uses at most 257 samples per side and interpolates for larger outputs. Shorelines below the simulation cell size can disappear. This is a terrain authoring model without physical time calibration.

@@ -1,0 +1,7 @@
+# True-scale 3D preview
+
+The 3D preview flattened every procedural terrain by `min(0.9, range / 3500)` and every real-map area by a fixed 0.46 on a plane two units wide. With a 2048 m world cell and a 1600 m range this showed peaks about 3.4 times lower than the exported metres, so the Unity import looked much steeper than the editor.
+
+The preview now uses the same metres per unit on all three axes. The horizontal span is the world cell width, the export width (`view.width`) or, for real maps, the Web Mercator pixel size at the centre latitude. World cells keep absolute heights from zero (Unity `baseY = 0`); other terrains start at their lowest point, as exported. The visual slider is now "Vertical exaggeration (%)", 10 to 1000, with 100 as true scale. The status chip shows the span and the factor (`1:1` or `×n`). The camera is stored relative to the terrain's bounding sphere, so tall and flat reliefs stay framed after a recompute.
+
+Check: build web, run `node scripts/docs_screenshots.mjs --world`, then run Unity in batch mode on out/WorldGrid/Check with `-executeMethod WorldGridCheck.Compare -quit`. Compare renders only the Center cell with the preview camera (FOV 38, same direction and distance relative to the bounding sphere) into out/WorldGrid/Compare.png. out/visual/worldCompare.png stacks both views. The silhouettes match. Unity still shows extra fine relief because that fixture exports with procedural detail 50 on a 513-sample grid, while the preview uses 257 samples.

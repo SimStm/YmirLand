@@ -1,0 +1,84 @@
+{
+ "taps": {"erodeYL": ["flow", "wear", "deposits"], "snowfieldYL": ["snow", "slip"]},
+ "settings": {
+  "rampYL": {
+   "ramp": {"default": "alpine-forest", "choices": ["alpine-forest", "tropical", "cloud-forest", "boreal", "highland-moor", "green-volcano", "meadow", "southern-range", "savanna", "cerrado", "mediterranean", "steppe", "chaparral", "outback", "canyon", "sandstone", "wadi", "rust-hills", "atlas", "sand-sea", "orange-dunes", "pale-desert", "salt-edge", "stone-desert", "altiplano", "granite", "dolomite", "dark-slate", "high-karakoram", "bare-andes", "zagros", "basalt", "black-lava", "ash-island", "old-crater", "ice-cap", "fjord-ice", "patagonia-ice", "arctic-tundra", "snow-peaks"]},
+   "drive": {"default": "height", "choices": ["height", "slope", "flow", "cavity"]},
+   "low": {"default": 0, "min": 0, "max": 100},
+   "high": {"default": 100, "min": 0, "max": 100},
+   "grain": {"default": 45, "min": 0, "max": 100},
+   "reverse": {"default": 0, "min": 0, "max": 1},
+   "hue": {"default": 0, "min": -100, "max": 100},
+   "saturation": {"default": 0, "min": -100, "max": 100},
+   "light": {"default": 0, "min": -100, "max": 100}
+  },
+  "layerYL": {
+   "blend": {"default": "normal", "choices": ["normal", "multiply", "screen", "overlay", "soft", "lighten", "darken", "tint"]},
+   "altLow": {"default": 0, "min": 0, "max": 100},
+   "altHigh": {"default": 100, "min": 0, "max": 100},
+   "slopeLow": {"default": 0, "min": 0, "max": 100},
+   "slopeHigh": {"default": 100, "min": 0, "max": 100},
+   "soft": {"default": 12, "min": 0, "max": 100},
+   "breakup": {"default": 35, "min": 0, "max": 100}
+  },
+  "rangeYL": {
+   "altLow": {"default": 0, "min": 0, "max": 100},
+   "altHigh": {"default": 100, "min": 0, "max": 100},
+   "slopeLow": {"default": 0, "min": 0, "max": 100},
+   "slopeHigh": {"default": 100, "min": 0, "max": 100},
+   "soft": {"default": 12, "min": 0, "max": 100},
+   "facing": {"default": 0, "min": 0, "max": 360},
+   "spread": {"default": 180, "min": 1, "max": 180},
+   "scale": {"default": 50, "min": 0, "max": 100}
+  },
+  "weatherYL": {
+   "dirt": {"default": 50, "min": 0, "max": 100},
+   "edges": {"default": 35, "min": 0, "max": 100},
+   "streaks": {"default": 40, "min": 0, "max": 100},
+   "tone": {"default": 50, "min": 0, "max": 100}
+  },
+  "carryYL": {
+   "reach": {"default": 50, "min": 0, "max": 100},
+   "streams": {"default": 50, "min": 0, "max": 100}
+  },
+  "erodeYL": {
+   "size": {"default": 60, "min": 0, "max": 100},
+   "detail": {"default": 60, "min": 0, "max": 100},
+   "downcut": {"default": 50, "min": 0, "max": 100},
+   "deposit": {"default": 40, "min": 0, "max": 100},
+   "softness": {"default": 40, "min": 0, "max": 100},
+   "angle": {"default": 45, "min": 0, "max": 100},
+   "variant": {"default": 0, "min": 0, "max": 999}
+  },
+  "snowfieldYL": {
+   "line": {"default": 35, "min": 0, "max": 100},
+   "soft": {"default": 25, "min": 0, "max": 100},
+   "angle": {"default": 45, "min": 0, "max": 100},
+   "settle": {"default": 50, "min": 0, "max": 100},
+   "melt": {"default": 20, "min": 0, "max": 100},
+   "sun": {"default": 180, "min": 0, "max": 360},
+   "wind": {"default": 25, "min": 0, "max": 100},
+   "windFrom": {"default": 270, "min": 0, "max": 360}
+  },
+  "tapYL": {
+   "map": {"default": "flow", "choices": ["flow", "wear", "deposits", "snow", "slip"]}
+  },
+  "levelsYL": {
+   "auto": {"default": 0, "min": 0, "max": 1},
+   "inLow": {"default": 0, "min": 0, "max": 100},
+   "inHigh": {"default": 100, "min": 0, "max": 100},
+   "gamma": {"default": 100, "min": 10, "max": 400},
+   "outLow": {"default": 0, "min": 0, "max": 100},
+   "outHigh": {"default": 100, "min": 0, "max": 100}
+  },
+  "mergeYL": {
+   "mode": {"default": "blend", "choices": ["blend", "add", "subtract", "multiply", "screen", "max", "min", "difference", "overlay"]}
+  },
+  "cellsYL": {
+   "cells": {"default": 8, "min": 2, "max": 64},
+   "shape": {"default": "peaks", "choices": ["peaks", "cracks", "plates"]},
+   "jitter": {"default": 100, "min": 0, "max": 100},
+   "variant": {"default": 0, "min": 0, "max": 999}
+  }
+ }
+}

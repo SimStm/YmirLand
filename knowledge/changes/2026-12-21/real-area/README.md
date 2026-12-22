@@ -1,0 +1,7 @@
+# Real-area city import and terrain smoothness fix
+
+On 2026-12-21 both Overpass endpoints failed for a Berlin test (502 from overpass-api.de; private.coffee returned an HTML page). Vector extraction now tries a third source: the OSM editing API (`/api/0.6/map.json`). It is reshaped into Overpass `out geom` form by `osm_api_elements`, which also filters to `VECTOR_KEYS`. Area relations with members outside the box (a forest, for example) get one `relation/<id>/full.json` request each (at most eight) so their rings close. The fallback only accepts areas up to 0.0025 square degrees and caches responses for a day, because the API is meant for editors. `metadata.vector_source` records which source answered.
+
+The Unity terrain importer now writes the colour tiles as RGBA with zero alpha. The built-in terrain shader takes smoothness from the diffuse alpha, so opaque tiles rendered the ground as a glossy, sky-tinted mirror. This was also the bluish cast in earlier editor/Unity comparisons.
+
+Check: `python -m pytest tests/test_osm_api.py`, `python scripts/real_grid.py` (default box 52.481, 13.247, 52.485, 13.25357 at zoom 14 with forest spacing 20), then Unity batch `-executeMethod RealGridCheck.Run -quit` on out/RealGrid/Check. Passed in Unity 6000.6.10f1 with 4 buildings, 17 road splines and 307 generated oaks on 4 terrains after reopening the scene. Render in out/RealGrid/RealCity.png. At zoom 14 the Sentinel-2 imagery has about 6 m per pixel, so close views stay blurry.

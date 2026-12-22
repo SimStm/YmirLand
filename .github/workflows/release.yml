@@ -1,0 +1,317 @@
+# Release of YmirLand: started by hand (Actions > Release > Run workflow), choosing which part of the version rises.
+# With no v* tag yet, the first release is the version already in ymirland/__init__.py; after that, the highest v*
+# tag is bumped.
+#
+#   version  decides the version (scripts/release.py next)
+#   build    on Windows, Linux and macOS: writes the version into the app, builds the page (web/dist), runs the
+#            tests, builds ymirland and ymirland-cli with PyInstaller (packaging/ymirland.spec), smoke-tests the
+#            build (including one terrain package, which runs in the frozen command line), makes the installers
+#            (Windows: Inno Setup, packaging/ymirland.iss; macOS: a .dmg of YmirLand.app with the add-to-PATH
+#            script), installs and checks them (PATH included), and zips the program folder with the user README
+#            (packaging/README.md) and the add-to-PATH script. The files are kept as workflow artifacts.
+#   release  only when "publish" is ticked and every build passed: commits "Release vX.Y.Z" to main, tags it and
+#            publishes the GitHub release with the zips, the installers, their SHA-256 sums and the CHANGELOG section
+#            as notes. Where builds are published for good (GitHub releases or the Forge CDN) is still the owner's
+#            decision (knowledge/roadmap/pending/desktop-release/README.md): with "publish" off, nothing is
+#            committed, tagged or released.
+#
+# Details: knowledge/product/desktop-release.md.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "Version part to raise (patch: fixes, minor: features, major: breaking changes)"
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+      publish:
+        description: "Also commit the version, tag it and publish a GitHub release (off: build and keep artifacts only)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  PYTHON_VERSION: "3.13"
+  NODE_VERSION: "24"
+  PYTHONUTF8: "1"
+
+jobs:
+  version:
+    name: Decide the version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.next.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - id: next
+        name: Next version
+        run: |
+          version="$(python scripts/release.py next --bump '${{ inputs.bump }}')"
+          if git rev-parse -q --verify "refs/tags/v${version}" >/dev/null; then
+            echo "::error::tag v${version} already exists"; exit 1
+          fi
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          echo "### YmirLand ${version} (${{ inputs.bump }})" >> "$GITHUB_STEP_SUMMARY"
+
+  build:
+    name: Build (${{ matrix.platform }})
+    needs: version
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - os: windows-latest
+            platform: windows-x64
+            tests: true
+          - os: ubuntu-latest
+            platform: linux-x64
+            tests: true
+          - os: macos-latest
+            platform: macos-arm64
+            tests: false
+    runs-on: ${{ matrix.os }}
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements-build.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install
+        run: python -m pip install -r requirements-build.txt
+      - name: Write the version into the app
+        run: python scripts/release.py apply "$VERSION"
+      - name: Build the page (web/dist)
+        working-directory: web
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          npm test
+      - name: Tests
+        if: matrix.tests
+        # The UI smoke test drives a headless browser; it runs before every commit on a developer machine and is
+        # skipped here, where a runner's browser set-up would only add a way to fail.
+        env:
+          YMIRLAND_SKIP_UI_SMOKE: "1"
+        # pytest.ini puts the temp folder in .cache/, which a fresh checkout does not have.
+        run: |
+          mkdir -p .cache
+          python -m pytest -q tests
+      - name: Third-party notices for this system's build
+        run: python scripts/notices.py
+      - name: Build ymirland and ymirland-cli
+        run: python -m PyInstaller --noconfirm --clean packaging/ymirland.spec
+      - name: Smoke test the build
+        run: |
+          dir=dist/ymirland
+          cli="$dir/ymirland-cli"
+          test -f "$dir/ymirland" || test -f "$dir/ymirland.exe"
+          shown="$("$cli" --version | tr -d '\r')"
+          echo "$shown"
+          test "$shown" = "YmirLand $VERSION"
+          "$cli" manifest | grep -q '"slug": "ymirland"'
+          mkdir -p smoke
+          "$cli" --home smoke/home new-project Smoke > /dev/null
+          # one terrain package: it is built by a second process, the frozen command line itself
+          "$cli" --home smoke/home build-terrain Smoke --profile draft --tiles 2 --tile-resolution 65 > smoke/build.json
+          cat smoke/build.json
+          zip="$(ls smoke/home/projects/Smoke/exports/terrain-*.zip)"
+          test -f "$zip"
+          unzip -l "$zip" | grep -q "unity/Package/"
+          ls -R smoke | head -40
+      - name: Windows installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup --no-progress -y; if ($LASTEXITCODE) { exit 1 } }
+          New-Item -ItemType Directory -Force release | Out-Null
+          # The thumbnails of .ymirland files in Explorer: built and asked for a picture before it is packed.
+          & cmd /c "packaging\preview\build.cmd"
+          if ($LASTEXITCODE) { exit 1 }
+          python -m pytest -q tests/test_preview_handler.py
+          if ($LASTEXITCODE) { exit 1 }
+          & $iscc "/DAppVersion=$env:VERSION" "/DSourceDir=$PWD\dist\ymirland" "/DPreviewDir=$PWD\build\preview" `
+            "/DOutputDir=$PWD\release" packaging\ymirland.iss
+          if ($LASTEXITCODE) { exit 1 }
+          # Install it silently for this user, run the installed CLI, then uninstall it.
+          $setup = "release\ymirland-$env:VERSION-windows-x64-setup.exe"
+          $dir = "$env:RUNNER_TEMP\ymirland-installed"
+          $p = Start-Process $setup -PassThru -Wait -ArgumentList `
+            "/VERYSILENT", "/SUPPRESSMSGBOXES", "/CURRENTUSER", "/NORESTART", "/DIR=$dir"
+          if ($p.ExitCode) { throw "setup exited with $($p.ExitCode)" }
+          $shown = (& "$dir\ymirland-cli.exe" --version | Out-String).Trim()
+          Write-Output "installed: $shown"
+          if ($shown -ne "YmirLand $env:VERSION") { throw "installed version: $shown" }
+          if (-not (Test-Path "$dir\ymirland.exe")) { throw "ymirland.exe missing" }
+          # The "add to PATH" task is ticked by default: the folder is on the user PATH until the uninstall.
+          function Test-OnPath($d) {
+            ((Get-Item HKCU:\Environment).GetValue('Path', '', 'DoNotExpandEnvironmentNames') -split ';') -contains $d
+          }
+          if (-not (Test-OnPath $dir)) { throw "the installer did not put ymirland-cli on the PATH" }
+          # The file type and its preview handler, for this user.
+          $classes = "HKCU:\Software\Classes"
+          $handler = (Get-ItemProperty -LiteralPath "$classes\YmirLand.Project\ShellEx\{e357fccd-a995-4576-b01f-234630154e96}").'(default)'
+          $dll = (Get-ItemProperty -LiteralPath "$classes\CLSID\$handler\InprocServer32").'(default)'
+          if (-not (Test-Path $dll)) { throw "the preview handler is not registered" }
+          if ((Get-ItemProperty "$classes\.ymirland").'(default)' -ne "YmirLand.Project") { throw ".ymirland is not tied to the app" }
+          Start-Process "$dir\unins000.exe" -Wait -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES"
+          for ($i = 0; $i -lt 30 -and (Test-Path "$dir\ymirland-cli.exe"); $i++) { Start-Sleep 1 }
+          if (Test-Path "$dir\ymirland-cli.exe") { throw "uninstall left the program behind" }
+          if ((Test-Path "$classes\YmirLand.Project") -or (Test-Path -LiteralPath "$classes\CLSID\$handler")) {
+            throw "the uninstaller left the file type behind"
+          }
+          if (Test-OnPath $dir) { throw "the uninstaller left ymirland-cli on the PATH" }
+          Write-Output "installer: PATH entry added and removed"
+          # The zip's add-to-path.cmd, from the program folder (the Zip step copies it again).
+          $env:YMIRLAND_NO_PAUSE = "1"
+          $folder = (Resolve-Path dist\ymirland).Path
+          Copy-Item packaging\add-to-path.cmd $folder
+          & cmd /c "$folder\add-to-path.cmd"
+          if (-not (Test-OnPath $folder)) { throw "add-to-path.cmd did not add the folder" }
+          & cmd /c "$folder\add-to-path.cmd" /remove
+          if (Test-OnPath $folder) { throw "add-to-path.cmd /remove left the folder" }
+          Write-Output "add-to-path.cmd: added and removed"
+          Get-ChildItem release
+      - name: macOS disk image
+        if: runner.os == 'macOS'
+        run: |
+          app=dist/YmirLand.app
+          test -x "$app/Contents/MacOS/ymirland"
+          dmg="release/ymirland-${VERSION}-macos-arm64.dmg"
+          mkdir -p release dmg
+          ditto "$app" dmg/YmirLand.app
+          ln -s /Applications dmg/Applications
+          cp packaging/add-to-path.sh "dmg/Add ymirland-cli to PATH.command"
+          chmod +x "dmg/Add ymirland-cli to PATH.command"
+          for i in 1 2 3; do
+            hdiutil create -volname "YmirLand ${VERSION}" -srcfolder dmg -ov -format UDZO "$dmg" && break
+            sleep 5
+          done
+          test -f "$dmg"
+          # Open the image and use the app from it, the way someone dragging it to Applications would.
+          mnt="$(hdiutil attach -nobrowse -readonly "$dmg" | tail -1 | cut -f3-)"
+          cli="$mnt/YmirLand.app/Contents/MacOS/ymirland-cli"
+          shown="$("$cli" --version)"
+          echo "from the dmg: $shown"
+          test "$shown" = "YmirLand $VERSION"
+          "$cli" manifest | grep -q '"slug": "ymirland"'
+          "$cli" --home smoke/dmghome new-project App > /dev/null
+          "$cli" --home smoke/dmghome build-terrain App --profile draft --tiles 2 --tile-resolution 65 > /dev/null
+          ls smoke/dmghome/projects/App/exports/terrain-*.zip
+          # The image's PATH script, with the app copied to a fake ~/Applications.
+          home="$RUNNER_TEMP/dmghome"
+          mkdir -p "$home/Applications"
+          ditto "$mnt/YmirLand.app" "$home/Applications/YmirLand.app"
+          HOME="$home" sh "$mnt/Add ymirland-cli to PATH.command" < /dev/null
+          grep -F "$home/Applications/YmirLand.app/Contents/MacOS" "$home/.zprofile"
+          test "$(HOME="$home" zsh -lc 'ymirland-cli --version')" = "YmirLand $VERSION"
+          HOME="$home" sh "$mnt/Add ymirland-cli to PATH.command" --remove < /dev/null
+          if grep -q ymirland "$home/.zprofile"; then echo "::error::--remove left the line"; exit 1; fi
+          hdiutil detach "$mnt"
+          ls -l release
+      - name: Zip
+        run: |
+          name="ymirland-${VERSION}-${{ matrix.platform }}"
+          mkdir -p release
+          mv dist/ymirland "dist/${name}"
+          # the user README (packaging/README.md), not the repository's: no source, build or licence notes
+          cp packaging/README.md "dist/${name}/README.md"
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            cp packaging/add-to-path.cmd "dist/${name}/"
+          else
+            cp packaging/add-to-path.sh "dist/${name}/"
+            chmod +x "dist/${name}/add-to-path.sh"
+            # its PATH line, in a fake home
+            home="$RUNNER_TEMP/ziphome"
+            mkdir -p "$home"
+            profile="$home/.profile"
+            if [ "$RUNNER_OS" = "macOS" ]; then profile="$home/.zprofile"; fi
+            HOME="$home" "dist/${name}/add-to-path.sh"
+            grep -F "$PWD/dist/${name}" "$profile"
+            HOME="$home" "dist/${name}/add-to-path.sh" --remove
+            if grep -q ymirland "$profile"; then echo "::error::--remove left the line"; exit 1; fi
+          fi
+          cd dist
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            7z a -tzip "../release/${name}.zip" "${name}" > /dev/null
+          else
+            zip -qry "../release/${name}.zip" "${name}"
+          fi
+          ls -l ../release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ymirland-${{ matrix.platform }}
+          path: release/*
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    permissions:
+      contents: write
+    name: Tag and publish
+    if: inputs.publish
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          # main only takes reviewed pull requests; this key may push the version commit.
+          ssh-key: ${{ secrets.RELEASE_DEPLOY_KEY }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Commit the version and tag it
+        run: |
+          python scripts/release.py apply "$VERSION"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ymirland/__init__.py CHANGELOG.md engine/unity/package.json
+          git diff --cached --quiet || git commit -m "Release v${VERSION}"
+          git tag -a "v${VERSION}" -m "YmirLand ${VERSION}"
+          git push origin "HEAD:${GITHUB_REF_NAME}" "v${VERSION}"
+      - uses: actions/download-artifact@v4
+        with:
+          path: release
+          pattern: ymirland-*
+          merge-multiple: true
+      - name: Package the Unity package from the release tag
+        run: |
+          git archive --format=zip --prefix=com.simsdev.ymirland/ -o "release/YmirLand-Unity-${VERSION}.zip" "v${VERSION}:engine/unity"
+      - name: Publish the release
+        run: |
+          cd release
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          cd ..
+          python scripts/release.py notes "$VERSION" > notes.md
+          gh release create "v${VERSION}" release/* \
+            --title "YmirLand ${VERSION}" --notes-file notes.md --verify-tag
+          echo "Released: $(gh release view "v${VERSION}" --json url -q .url)" >> "$GITHUB_STEP_SUMMARY"

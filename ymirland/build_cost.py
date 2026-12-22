@@ -1,0 +1,87 @@
+"""Approximate the high-water mark of a cold export worker, in bytes."""
+from .features import FeatureError
+from .graph import PORTS, validate_graph
+from .node_settings import TAPS
+from .parameters import resolve
+
+MIB = 1024**2
+# Scratch bytes per local sample, including interpolation and intermediate arrays.
+SCRATCH = {"mineralYL":108,"pigmentYL":140,"hydroYL":94,"sedimentYL":112,"floodYL":92,"depthYL":92,
+           "runoffYL":92,"streamYL":92,"ecologyYL":80,"mountain":31,"ridges":60,
+           "glacierYL":88,"polarYL":100,"floesYL":88,"modelYL":48,
+           "erodeYL":120,"snowfieldYL":84,"tapYL":16,"rampYL":96,"layerYL":96,"weatherYL":128,"carryYL":164,"rangeYL":48}
+
+
+def inputs(doc,profile):
+    settings = {k:v for k,v in doc.get("terrain",{}).items()
+                if k in ("size","seed","relief","roughness","erosion")}
+    graph = doc.get("graph") or {"nodes":[{"op":"ridges","amount":0},
+            {"op":"thermal","a":0,"amount":settings.get("erosion",4)}],"output":1}
+    if profile=="draft":
+        settings["size"]=257
+    return graph,settings
+
+
+def estimate(doc,options):
+    graph,settings = inputs(doc,options.get("profile"))
+    if not validate_graph(graph):
+        raise FeatureError("Invalid terrain graph")
+    size = settings.get("size",513)
+    pixels = size**2
+    nodes = resolve(graph,{"seed":42,"relief":600,"roughness":60,**settings})
+    seen = set()
+    retained = peak = 0
+
+    def visit(index):
+        nonlocal retained,peak
+        if index in seen:
+            return
+        seen.add(index)
+        node = nodes[index]
+        op = node["op"]
+        kind,ports = PORTS[op]
+        alias = node.get("bypass") and ports and ports[0]==kind and "a" in node
+        if alias or op=="switchYL":
+            source = "a" if alias or node["amount"]<50 else "b"
+            if source in node:
+                visit(node[source])
+            return
+        for key,port in zip(("a","b","mask","c"),ports):
+            if port!="-" and key in node:
+                visit(node[key])
+        local = min(node.get("resolution") or size,size)
+        if op not in ("cacheYL","surfaceYL","portalYL","receiveYL"):
+            retained += pixels*(12 if kind=="t" else 4)
+        if op in TAPS:  # the maps its taps read, at the terrain's own resolution
+            retained += pixels*4*len({n.get("set",{}).get("map","flow") for n in nodes if n["op"]=="tapYL" and n.get("a")==index})
+        peak = max(peak,retained+local**2*SCRATCH.get(op,58 if kind=="t" else 20))
+
+    visit(graph["output"])
+    for index,node in enumerate(nodes):
+        if node.get("export"):
+            visit(index)
+    kind = PORTS[nodes[graph["output"]]["op"]][0]
+    side = round((size-1)*(options.get("extent") or [0,0,1])[2])+1 if kind=="h" else size
+    peak = max(peak,retained+pixels*(24 if kind=="t" else 14))
+    package = tile_resolution = 0
+    if kind=="h":
+        target = options.get("target","generic")
+        extra = {"generic":0,"unreal":20,"houdini":14,"both":28}[target]
+        vertices = min(side,200 if options.get("tolerance") else 129)**2
+        # ZIP output streams to disk. Raster and mesh workspaces are used sequentially.
+        package = pixels*10 + max(side**2*(70+extra),side**2*(19+extra)+vertices*1240)
+        count = options.get("tiles",0)
+        if count:
+            from .tiles import resolution
+            tile_resolution = resolution(side-1,count,options.get("tile_resolution",0))
+            strip = min(128,tile_resolution)*tile_resolution
+            package = max(package,pixels*10+side**2*38+tile_resolution**2*14+strip*104)
+    surface = nodes[graph["output"]]
+    if surface.get("overhang") and not surface.get("bypass"):
+        peak += pixels*16
+        package += pixels*4 + side**2*12
+    payload = sum(len(n.get("image",""))+len(n.get("model","")) for n in nodes)
+    base = 39*MIB + payload*4
+    return {"version":1,"tile_resolution":tile_resolution,"size":size,"side":side,"active_nodes":len(seen),"retained_bytes":retained,
+            "graph_bytes":peak,"package_bytes":package,"base_bytes":base,
+            "estimated_peak_bytes":base+max(peak,package)}

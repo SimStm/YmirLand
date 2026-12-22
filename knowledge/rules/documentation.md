@@ -1,0 +1,22 @@
+---
+type: Playbook
+title: Documentation in English and Portuguese
+description: The app's documentation is an Astro Starlight site in English and Brazilian Portuguese, simple and step by step, with screenshots, and keeps original names untranslated.
+tags: [agents, rules, documentation]
+---
+
+# Documentation in English and Portuguese
+
+- Do keep the user documentation in `docs/site/`: English at the root, Brazilian Portuguese in `pt-BR/`, the same
+  files with the same headings, code blocks and images (`npm run check` fails otherwise).
+- Do write simply: what it is for, then numbered steps, then an example the reader can copy. Show the desktop app
+  and the matching command.
+- Do keep original names in both languages: commands, features, MCP tools, arguments, JSON fields, file and folder
+  names. Name menus and buttons as the app shows them in that language.
+- Do regenerate the reference after changing a feature (`python scripts/docs_reference.py`) and the screenshots after
+  changing the interface (`node scripts/docs_screenshots.mjs`, English in `public/images/ui/`, Portuguese in
+  `public/images/ui-pt/`). Screenshots never show a real user name or path.
+- Do add a short video when a flow is easier to watch than to read (`public/videos/`, recorded with the hub's
+  `tools/demo_capture.py`), with the same steps written below it.
+- Do run `npm run build:forge` in `docs/site/` before finishing; CI runs it too.
+- See also: `knowledge/product/docs.md`.

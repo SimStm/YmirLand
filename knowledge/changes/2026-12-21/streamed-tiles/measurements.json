@@ -1,0 +1,18 @@
+[
+  {
+    "side": 4097,
+    "tiles": 16,
+    "peak_bytes": 67911680,
+    "estimate_bytes": 81880126,
+    "zip_bytes": 26506840,
+    "seconds": 12.74
+  },
+  {
+    "side": 8193,
+    "tiles": 64,
+    "peak_bytes": 67657728,
+    "estimate_bytes": 81880126,
+    "zip_bytes": 83817425,
+    "seconds": 38.03
+  }
+]

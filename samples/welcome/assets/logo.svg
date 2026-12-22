@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+ <defs><linearGradient id="ice" x2="0" y2="1"><stop stop-color="#38bdf8"/><stop offset="1" stop-color="#063656"/></linearGradient>
+ <clipPath id="rim"><circle cx="64" cy="64" r="50"/></clipPath></defs>
+ <circle cx="64" cy="64" r="61" fill="#0c1d31" stroke="#d7aa63" stroke-width="4"/>
+ <circle cx="64" cy="64" r="55" fill="none" stroke="#f6cf87" stroke-width="6" stroke-dasharray="2 6.64"/>
+ <g clip-path="url(#rim)"><circle cx="64" cy="64" r="50" fill="url(#ice)"/>
+ <circle cx="86" cy="43" r="13" fill="#ffe1a3"/>
+ <path fill="#173553" d="M0 80 32 42 43 55 62 21 84 60 98 47 128 84V128H0Z"/>
+ <path fill="#5186a5" d="M12 83 32 42 28 71 62 21 53 68 39 85 98 47 87 74 77 79Z"/>
+ <path fill="#f4fbff" d="M43 55 62 21 84 60 66 46 61 53 58 43ZM19 58 32 42 43 55 32 51ZM86 59 98 47 110 62 98 56Z"/>
+ <path fill="#071e32" d="M0 68Q58 94 128 67V128H0Z"/>
+ <path fill="#71ddff" d="M68 76Q34 82 65 89T35 115L90 116Q105 96 70 88T68 76Z"/></g></svg>

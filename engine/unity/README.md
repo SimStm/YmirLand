@@ -1,0 +1,54 @@
+# YmirLand Terrain Importer
+
+1. Extract the entire export. Keep the unity directory intact. Use a stable location for Package, outside Assets.
+2. In the Unity Package Manager choose Install package from disk and select unity/Package/package.json. Install once per project.
+3. Open the destination scene. Choose Tools → YmirLand → Import Terrain Grid and select unity/terrain.json. Save the scene.
+4. Select the grid root to move all tiles together. Keep unit scale and avoid rotating the root. Use Reconnect Terrains on TerrainGrid to refresh neighbors after enabling tiles.
+
+Each import creates a new uniquely named folder under Assets. Undo removes the scene root. The generated assets stay on disk. Keep the package installed so TerrainGrid can reconnect after loading. Each tile uses a single baked colour layer and a TerrainCollider. The source archive retains provider credits. Preserve these when sharing derived content.
+
+Rows start in the north. The importer flips height rows for Unity's positive Z north. World X increases eastward. Origin coordinates are local metres. All tiles share the same elevation encoding. Adjacent height borders are checked before creating assets. Nonstandard crop sizes are resampled onto the nearest supported tile grid.
+
+## Join independent world exports
+
+In YmirLand enable World grid and export a full Ridges or Noise cell. Step one column east or one row south and repeat. Keep seed, operator, amount, roughness, elevation range, width, resolution, refinement and grid layout identical. Each ZIP can contain multiple Unity Terrains.
+
+Import each terrain.json with the same installed package. Roots initially overlap at the local origin. In the Hierarchy select all the grid roots, selecting the desired anchor last. Choose Tools → YmirLand → Join Selected World Cells. The selected region must connect through shared edges. The importer checks the touching heights and grid dimensions before moving the roots. Save the scene. To extend a joined region, include all previously linked roots in the selection.
+
+Cell indices increase east and south. Local Unity Z increases north. The importer subtracts integer cell indices before converting offsets to float. The active root stays in place. Keep the loaded region small and near the local origin. This feature does not stream or automatically rebase a running scene. Avoid rotating or scaling the grids. Filtered graphs and separate erosion passes can change edge heights. Export them together as a single multi-tile grid if edges differ.
+
+## Add building masses
+
+Enable OSM vectors before extracting a map. Save city.json and use that area as nodes. Export a full Unity grid from the geographic height file or its Surface. Select the imported grid root and choose Tools → YmirLand → Import City Buildings. Pick city.json. The frame identifier must match. Avoid cropping or transforming the footprint. Older exports without an identifier need a fresh extraction.
+
+The importer creates one mesh per rendered footprint, including courtyard walls and flat roofs. Parts replace enclosing outlines. The base sits on the lowest ring vertex. On a steep site the building rises until one storey (3 m) clears the highest ground under it, and a Foundation child closes the gap down to the slope. Modular buildings first fill that gap with up to three storeys, and their door sits on the storey that meets the ground. The generated asset folder includes city.json with its OSM attribution. Preserve that file and the source credits. Undo removes the scene objects and keeps generated assets.
+
+## Surface roads
+
+The first city layer you import (buildings, roads or trees) also levels the terrain under streets: flat across, smooth along, with a bank of 5 m or more on each side. Trails, footways, steps, bridges and tunnels keep the measured relief. Turn it off in Tools → YmirLand → Level Terrain Under Roads before importing. A terrain that already has city layers is left as it is; import the terrain again to level it.
+
+Select the grid root and choose Tools → YmirLand → Import Road Splines. Choose the matching city.json. Unity Splines 2.9.2 supplies editable centerlines. The static pavement uses the source width and samples terrain every 0.75 m or less with 20–29 cm clearance. The importer caps terrain heightmap pixel error at 1 for road visibility. Editing spline knots does not regenerate the mesh. Bridges and tunnels are excluded.
+
+### Road materials
+
+Place a textures directory beside city.json before importing roads. Use road_asphalt_new for asphalt and unspecified streets, trim_concrete for footways, pedestrian areas and steps, road_gravel for gravel, rock, ice and snow, road_rural_dirt for earth and for trails (path, track, bridleway, via ferrata) without a surface tag and road_cobblestone for stone setts. Each folder accepts albedo.png, normal.png, ao.png and metallic_smoothness.png. The last map stores metallic in red and smoothness in alpha. The color repeats every four metres. Without albedo the importer uses a solid fallback.
+
+### Plant AskrGarden trees
+
+1. Export a tree as FBX from AskrGarden and drag the FBX into Assets in Unity. The example package includes Vegetation/english_oak.fbx.
+2. Select the imported grid root. Open **Tools → YmirLand → Import Vegetation** and assign the FBX or a prefab in **AskrGarden model**.
+3. Choose **Choose city.json and plant** and select the matching file. Save the scene. The model stays linked to its source asset.
+
+One model is used for all individual tree points. Height defaults to 7 m when missing. A second import creates another group. Undo the first import before replacing it. Forest polygons are not filled automatically. A map with no tree points (above the tree line, a desert, a dense centre) imports without trees and logs a warning. Areas extracted with photo_trees can hold up to 4,000 trees, each a separate object. In URP or HDRP, export the tree from AskrGarden with **Include impostor**, install the AskrGarden Unity package and plant the prefab ending in _Tree that it creates. With AskrGarden 1.5.1 or older, also raise the height where the last mesh gives way to the impostor to about 12% in its LOD Group; newer versions export it that way. The height of a tree is measured on its first LOD.
+
+### Modular facades
+
+1. Extract the sample and copy YmirLandKit into Assets. Keep the seven style folders intact.
+2. Select the grid root and choose **Tools → YmirLand → Import Modular Buildings** instead of the massing command. Open city.json.
+3. Inspect the children of a building. Each mesh groups modules sharing a finish. A new import creates a separate group.
+
+Building use and floor count select the style. When the map only says building=yes, size decides: up to 250 m² and four floors is a house, up to 1,500 m² a block of flats, seven floors or more a tower, and larger low buildings stay generic. Those buildings get one of six wall colours (half of the flats keep brick), always the same for the same map. Apartment towers start at seven floors. When levels are absent, the importer estimates them from height. Modules fit the edges and repeat around courtyards. For rectangular buildings without courtyards, gabled, hipped and skillion roofs fit within the total height. Tools → YmirLand → Pitched Roofs on Untagged Houses (off by default) also puts gables on houses up to 250 m² and four floors whose roof the map does not describe. Extract the area again if city.json has no roof_source. Roof rise is capped at 40% of the building height. Other footprints retain flat roofs. Fresh extracts favor an exterior edge facing a surface street within 100 m. Without a suitable street the longest exterior edge is used. This estimate does not verify pedestrian access. To keep dense cities light, window frames and sills appear on the three storeys nearest the street. Higher storeys, and walls less than 3 m from a neighbour, use a simpler window, and a wall that touches a neighbour has none up to that neighbour's roof. Turn on **Tools → YmirLand → Full Facade Detail** before importing to keep the frames everywhere. Each building has two levels of detail: beyond about 150 m the facade gives way to the plain mass with windows drawn on its walls, lit ones included. Raise LOD Bias in the project's Quality settings to switch farther away.
+
+### Building materials
+
+Keep textures next to city.json when extracting the sample. Each finish uses its matching folder, for example facade_brick_red, window_glass or roof_tiles_clay. The importer reads albedo.png as color, normal.png as a normal map and ao.png and metallic_smoothness.png as linear data. A missing albedo keeps the solid finish. Flat roofs repeat gravel every four metres. Roofs are tinted by the map's roof colour, else by the colour seen in a high-resolution aerial photo; flat roofs with neither get one of six quiet tones, always the same for the same map. Window glass is transparent and glossy (Built-in Standard and URP Lit). Each glazed opening is cut through the wall, with a dark window_interior backing 10 cm behind the glass, so the glass never shows the wall. Doors stay opaque.

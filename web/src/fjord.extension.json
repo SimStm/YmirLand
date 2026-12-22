@@ -1,0 +1,19 @@
+{
+  "api": 1,
+  "id": "fjord-strata",
+  "name": "Fjord Strata",
+  "inputs": {"terrain": "h"},
+  "controls": {
+    "terraces": {"label": "Terraces", "min": 2, "max": 28, "default": 9},
+    "altitude": {"label": "Altitude", "min": 0, "max": 90, "default": 32},
+    "color": {"label": "Palette", "min": 0, "max": 100, "default": 72}
+  },
+  "nodes": [
+    {"op": "altitudeYL", "amount": "$altitude", "a": "$terrain"},
+    {"op": "terraces", "amount": "$terraces", "a": "$terrain", "mask": 0},
+    {"op": "swatchYL", "amount": "$color", "a": 1,
+      "colors": ["#0c3440", "#246461", "#9c9567", "#d5c8a4", "#f0f7fc"]},
+    {"op": "surfaceYL", "amount": 100, "a": 1, "b": 2}
+  ],
+  "output": 3
+}

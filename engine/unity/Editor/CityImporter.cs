@@ -1,0 +1,676 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Splines;
+
+namespace YmirLand.Editor
+{
+    public static partial class CityImporter
+    {
+#pragma warning disable 0649
+        [Serializable] sealed class Frame
+        {
+            public string frame_id, origin, units;
+            public float width_m, depth_m;
+        }
+        [Serializable] sealed class Ring { public float[] xz; }
+        [Serializable] sealed class Building
+        {
+            public string id;
+            public bool render, part;
+            public Ring[] rings, roof_frames;
+            public float[] roof_xz, roof_frame;
+            public float height, min_height;
+            public string use, roof_source, roof_shape, facade_color, material, roof_color, roof_material, roof_photo;
+            public float roof_height;
+            public int levels, entrance_edge;
+            [NonSerialized] public string paint;   // wall colour picked for a building the map does not describe
+            [NonSerialized] public int basement;   // storeys added below the mapped ones on a slope
+        }
+        [Serializable] sealed class Road
+        {
+            public string id;
+            public string surface, @class;
+            public int segment;
+            public float width;
+            public float[] xyz;
+            public bool tunnel, bridge;
+        }
+        [Serializable] sealed class Plant
+        {
+            public string id,species,leaf;
+            public float x,z,height;
+        }
+        [Serializable] sealed class Vegetation { public Plant[] instances; }
+        [Serializable] sealed class City
+        {
+            public string format;
+            public int version;
+            public Frame frame;
+            public Building[] buildings;
+            public Road[] roads;
+            public Vegetation vegetation;
+        }
+#pragma warning restore 0649
+
+        [MenuItem("Tools/YmirLand/Import City Buildings...")]
+        static void Buildings() => Choose(false);
+
+        [MenuItem("Tools/YmirLand/Import Road Splines...")]
+        static void Roads() => Choose(true);
+
+        [MenuItem("Tools/YmirLand/Import Modular Buildings...")]
+        static void Modular() => Choose(false,true);
+
+        static void Choose(bool roads,bool modular=false)
+        {
+            var grid = Selection.activeGameObject ? Selection.activeGameObject.GetComponent<TerrainGrid>() : null;
+            if (!grid)
+            {
+                EditorUtility.DisplayDialog("YmirLand","Select the imported terrain grid root first.","OK");
+                return;
+            }
+            string path = EditorUtility.OpenFilePanel("Select city.json","","json");
+            if (string.IsNullOrEmpty(path)) return;
+            try
+            {
+                var root = Import(path,grid,roads,(GameObject)null,modular);
+                Undo.RegisterCreatedObjectUndo(root,"Import city layer");
+                Selection.activeGameObject = root;
+            }
+            catch (Exception e) { EditorUtility.DisplayDialog("YmirLand",e.Message,"OK"); }
+        }
+
+        static Material SurfaceMaterial(string path,string output,Material material,string key,Color fallback)
+        {
+            // FBX material names must never become arbitrary filesystem paths.
+            if(!System.Text.RegularExpressions.Regex.IsMatch(key,@"\A[a-z0-9_]{1,64}\z"))
+                throw new InvalidDataException("Invalid material key.");
+            // Lit window interiors ("window_interior_lit") reuse the textures of their unlit slot.
+            // Tinted finishes ("<slot>__rrggbb") and lit window interiors reuse the textures of their plain slot.
+            string plain=key.Contains("__")?key.Substring(0,key.IndexOf("__")):key;
+            if(plain.EndsWith("_lit")) plain=plain.Substring(0,plain.Length-4);
+            var folder=Path.Combine(Path.GetDirectoryName(path),"textures",plain);
+            var mat=new Material(material) { name=key,color=fallback };
+            unsaved.Add((mat,output+"/"+key+".mat"));
+            Texture2D Load(string map)
+            {
+                var source=Path.Combine(folder,map+".png");
+                if(!File.Exists(source)) return null;
+                string asset=output+"/"+plain+"_"+map+".png";
+                var shared=AssetDatabase.LoadAssetAtPath<Texture2D>(asset);   // another tint of the same finish
+                if(shared) return shared;
+                File.Copy(source,asset);
+                AssetDatabase.ImportAsset(asset,ImportAssetOptions.ForceSynchronousImport);
+                var importer=(TextureImporter)AssetImporter.GetAtPath(asset);
+                if(map=="normal") importer.textureType=TextureImporterType.NormalMap;
+                importer.sRGBTexture=map=="albedo";
+                importer.wrapMode=TextureWrapMode.Repeat;
+                importer.anisoLevel=8;
+                importer.SaveAndReimport();
+                return AssetDatabase.LoadAssetAtPath<Texture2D>(asset);
+            }
+            void Bind(string map,string property,string keyword)
+            {
+                if(!mat.HasProperty(property)) return;
+                var tex=Load(map);
+                if(!tex) return;
+                mat.SetTexture(property,tex);
+                mat.EnableKeyword(keyword);
+            }
+            var color=Load("albedo");
+            if(color)
+            {
+                mat.mainTexture=color;
+                mat.color=Color.white;
+                Bind("normal","_BumpMap","_NORMALMAP");
+                Bind("ao","_OcclusionMap","_OCCLUSIONMAP");
+                Bind("metallic_smoothness","_MetallicGlossMap",
+                    mat.HasProperty("_BaseMap")?"_METALLICSPECGLOSSMAP":"_METALLICGLOSSMAP");
+                if(mat.HasProperty("_GlossMapScale")) mat.SetFloat("_GlossMapScale",1);
+                if(mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness",1);
+            }
+            if(key.Contains("__") && ColorUtility.TryParseHtmlString("#"+key.Substring(key.IndexOf("__")+2),out var tint))
+            {
+                mat.color=tint;
+                if(mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor",tint);
+            }
+            if(key=="window_glass") Glaze(mat);
+            if(key.EndsWith("_lit")) Glow(mat,Warm);
+            return mat;
+        }
+
+        // Materials become assets together at the end: each asset created halfway makes Unity look through every mesh
+        // made so far, up to half a second for one colour of a large district.
+        static readonly List<(Material material,string file)> unsaved=new List<(Material,string)>();
+
+        static void SaveMaterials()
+        {
+            AssetDatabase.StartAssetEditing();
+            try { foreach(var (material,file) in unsaved) AssetDatabase.CreateAsset(material,file); }
+            finally { AssetDatabase.StopAssetEditing(); unsaved.Clear(); }
+        }
+
+        /// <summary>One tree prefab per leaf class of city.json (broadleaved, needleleaved, palm); others use the fallback.</summary>
+        public sealed class TreePalette
+        {
+            public GameObject fallback, broadleaved, needleleaved, palm;
+            public GameObject Pick(string leaf)
+            {
+                GameObject chosen = leaf=="broadleaved" ? broadleaved : leaf=="needleleaved" ? needleleaved : leaf=="palm" ? palm : null;
+                return chosen ? chosen : fallback;
+            }
+            public bool Any => fallback || broadleaved || needleleaved || palm;
+        }
+
+        /// <summary>See-through, glossy glass for the Built-in Standard shader and URP Lit (the kit puts a dark recess
+        /// behind every glazed opening, so the glass never shows the wall).</summary>
+        public static void Glaze(Material mat)
+        {
+            var c=mat.color; c.a=.38f; mat.color=c;
+            if(mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor",c);
+            if(mat.HasProperty("_Glossiness")) mat.SetFloat("_Glossiness",.94f);
+            if(mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness",.94f);
+            if(mat.HasProperty("_GlossMapScale")) mat.SetFloat("_GlossMapScale",.94f);
+            if(mat.HasProperty("_Metallic")) mat.SetFloat("_Metallic",0);
+            var src=UnityEngine.Rendering.BlendMode.SrcAlpha;
+            if(mat.HasProperty("_Surface"))
+            {   // URP Lit, alpha blending.
+                mat.SetFloat("_Surface",1); mat.SetFloat("_Blend",0);
+                mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            }
+            else if(mat.HasProperty("_Mode"))
+            {   // Built-in Standard "Transparent": premultiplied, so reflections stay at full strength.
+                mat.SetFloat("_Mode",3);
+                mat.EnableKeyword("_ALPHAPREMULTIPLY_ON");
+                mat.DisableKeyword("_ALPHATEST_ON"); mat.DisableKeyword("_ALPHABLEND_ON");
+                src=UnityEngine.Rendering.BlendMode.One;
+            }
+            mat.SetOverrideTag("RenderType","Transparent");
+            if(mat.HasProperty("_SrcBlend")) mat.SetFloat("_SrcBlend",(float)src);
+            if(mat.HasProperty("_DstBlend")) mat.SetFloat("_DstBlend",(float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            if(mat.HasProperty("_ZWrite")) mat.SetFloat("_ZWrite",0);
+            mat.renderQueue=(int)UnityEngine.Rendering.RenderQueue.Transparent;
+        }
+
+        static readonly Color Warm=new Color(1f,.6f,.28f)*1.3f;   // a lit room
+
+        /// <summary>Emissive (HDR) colour for the Built-in Standard shader and URP Lit, also baked into lightmaps.</summary>
+        public static void Glow(Material mat,Color glow)
+        {
+            if(!mat.HasProperty("_EmissionColor")) return;
+            mat.SetColor("_EmissionColor",glow);
+            mat.EnableKeyword("_EMISSION");
+            mat.globalIlluminationFlags=MaterialGlobalIlluminationFlags.BakedEmissive;
+        }
+
+        const string LitWindowsMenu="Tools/YmirLand/Lit Windows (Night)";
+
+        /// <summary>Share of window bays (0 to 1) whose interior glows warm in modular buildings. 0 turns lit
+        /// windows off. The choice per window is stable: the same city.json lights the same windows.</summary>
+        public static float LitWindows
+        {
+            get => SessionState.GetFloat("YmirLand.LitWindows",0);
+            set => SessionState.SetFloat("YmirLand.LitWindows",Mathf.Clamp01(value));
+        }
+
+        [MenuItem(LitWindowsMenu,false,40)]
+        static void ToggleLitWindows() => LitWindows=LitWindows>0?0:.35f;
+
+        [MenuItem(LitWindowsMenu,true)]
+        static bool ToggleLitWindowsCheck() { Menu.SetChecked(LitWindowsMenu,LitWindows>0); return true; }
+
+        const string PitchedRoofsMenu="Tools/YmirLand/Pitched Roofs on Untagged Houses";
+
+        /// <summary>Draws a gabled roof on houses whose roof the map does not describe. Off by default: it suits
+        /// suburbs and villages, and is wrong where houses have flat roofs.</summary>
+        public static bool PitchedRoofs
+        {
+            get => SessionState.GetBool("YmirLand.PitchedRoofs",false);
+            set => SessionState.SetBool("YmirLand.PitchedRoofs",value);
+        }
+
+        [MenuItem(PitchedRoofsMenu,false,42)]
+        static void TogglePitchedRoofs() => PitchedRoofs=!PitchedRoofs;
+
+        [MenuItem(PitchedRoofsMenu,true)]
+        static bool TogglePitchedRoofsCheck() { Menu.SetChecked(PitchedRoofsMenu,PitchedRoofs); return true; }
+
+        static UnityEngine.Object meshes;
+        static string meshFile;
+
+        /// <summary>Adds a generated mesh to the import's single Meshes.asset. One file instead of one asset per road,
+        /// building and facade batch: a 9,000-building district otherwise spends most of its time refreshing assets.</summary>
+        static void Keep(UnityEngine.Object mesh)
+        {
+            if(!meshes) { meshes=ScriptableObject.CreateInstance<CityMeshes>(); AssetDatabase.CreateAsset(meshes,meshFile); }
+            AssetDatabase.AddObjectToAsset(mesh,meshes);
+        }
+
+        struct Packed { public Vector3 position; public short nx,ny,nz,nw; public sbyte tx,ty,tz,tw; public Vector2 uv; }
+
+        /// <summary>The same mesh in 32 bytes per vertex instead of 48, with 16-bit indices when they fit.</summary>
+        static Mesh Compact(Mesh source)
+        {
+            var points=source.vertices; var normals=source.normals; var tangents=source.tangents; var uv=source.uv;
+            if(normals.Length!=points.Length || tangents.Length!=points.Length || uv.Length!=points.Length) return source;
+            short S(float v)=>(short)Mathf.RoundToInt(Mathf.Clamp(v,-1,1)*32767);
+            sbyte B(float v)=>(sbyte)Mathf.RoundToInt(Mathf.Clamp(v,-1,1)*127);
+            var data=new Packed[points.Length];
+            for(int i=0;i<data.Length;i++)
+            {
+                var n=normals[i]; var t=tangents[i];
+                data[i]=new Packed{position=points[i],nx=S(n.x),ny=S(n.y),nz=S(n.z),tx=B(t.x),ty=B(t.y),tz=B(t.z),tw=B(t.w),uv=uv[i]};
+            }
+            var mesh=new Mesh{name=source.name,indexFormat=data.Length>65535?UnityEngine.Rendering.IndexFormat.UInt32:UnityEngine.Rendering.IndexFormat.UInt16};
+            mesh.SetVertexBufferParams(data.Length,
+                new UnityEngine.Rendering.VertexAttributeDescriptor(UnityEngine.Rendering.VertexAttribute.Position),
+                new UnityEngine.Rendering.VertexAttributeDescriptor(UnityEngine.Rendering.VertexAttribute.Normal,UnityEngine.Rendering.VertexAttributeFormat.SNorm16,4),
+                new UnityEngine.Rendering.VertexAttributeDescriptor(UnityEngine.Rendering.VertexAttribute.Tangent,UnityEngine.Rendering.VertexAttributeFormat.SNorm8,4),
+                new UnityEngine.Rendering.VertexAttributeDescriptor(UnityEngine.Rendering.VertexAttribute.TexCoord0,UnityEngine.Rendering.VertexAttributeFormat.Float32,2));
+            mesh.SetVertexBufferData(data,0,0,data.Length);
+            mesh.SetTriangles(source.triangles,0);
+            mesh.RecalculateBounds();
+            UnityEngine.Object.DestroyImmediate(source);
+            return mesh;
+        }
+
+        /// <summary>Plain walls from the floor of a raised building down into the slope.</summary>
+        static void Foundation(GameObject building,Building b,Func<float,float,Vector3> point,float depth,Material material)
+        {
+            var vertices=new List<Vector3>(); var uv=new List<Vector2>(); var indices=new List<int>();
+            foreach(var ring in b.rings)
+            {
+                var v=ring.xz;
+                var a=point(v[v.Length-2],v[v.Length-1]);
+                for(int i=0;i<v.Length;i+=2)
+                {
+                    var c=point(v[i],v[i+1]);
+                    float length=Vector3.Distance(a,c);
+                    int k=vertices.Count;
+                    vertices.AddRange(new[]{a+Vector3.down*depth,c+Vector3.down*depth,c,a});
+                    uv.AddRange(new[]{new Vector2(0,-depth)/4f,new Vector2(length,-depth)/4f,new Vector2(length,0)/4f,Vector2.zero});
+                    indices.AddRange(new[]{k,k+1,k+2,k,k+2,k+3});
+                    a=c;
+                }
+            }
+            var mesh=new Mesh {name="Foundation "+b.id,indexFormat=UnityEngine.Rendering.IndexFormat.UInt32};
+            mesh.SetVertices(vertices); mesh.SetUVs(0,uv); mesh.SetTriangles(indices,0);
+            mesh.RecalculateNormals(); mesh.RecalculateTangents();
+            Keep(mesh);
+            var obj=new GameObject("Foundation",typeof(MeshFilter),typeof(MeshRenderer));
+            obj.transform.SetParent(building.transform,false);
+            obj.GetComponent<MeshFilter>().sharedMesh=mesh;
+            obj.GetComponent<MeshRenderer>().sharedMaterial=material;
+        }
+
+        /// <summary>Road centre line sampled every 0.75 m or less. Between OSM nodes it follows a centripetal Catmull-Rom
+        /// curve, which passes through every node (so junctions stay joined) without loops or overshoot. Turns sharper
+        /// than CornerDegrees stay corners: the curve is not carried across them.</summary>
+        public const float CornerDegrees=50;
+
+        public static List<Vector3> SmoothRoad(List<Vector3> nodes)
+        {
+            var points=new List<Vector3>();
+            if(nodes.Count==0) return points;
+            points.Add(nodes[0]);
+            bool Corner(int k)=>k<=0 || k>=nodes.Count-1 ||
+                Vector3.Angle(nodes[k]-nodes[k-1],nodes[k+1]-nodes[k])>CornerDegrees;
+            for(int i=0;i+1<nodes.Count;i++)
+            {
+                Vector3 p1=nodes[i],p2=nodes[i+1];
+                // At corners, mirror the neighbour so the curve leaves straight along the segment. At a road end, a
+                // neighbour extrapolated from the next three nodes keeps the bend going (straight if those turn hard).
+                bool Bend(int k)=>k>0 && k<nodes.Count-1 && !Corner(k);
+                Vector3 p0=i>0 && !Corner(i)?nodes[i-1]:i==0 && Bend(1) && nodes.Count>2?3*p1-3*p2+nodes[2]:p1+(p1-p2);
+                Vector3 p3=i+2<nodes.Count && !Corner(i+1)?nodes[i+2]:i+2==nodes.Count && Bend(i) && i>0?3*p2-3*p1+nodes[i-1]:p2+(p2-p1);
+                int steps=Mathf.Max(1,Mathf.CeilToInt(Vector3.Distance(p1,p2)/.75f));
+                if(points.Count+steps>100001) break;
+                for(int j=1;j<=steps;j++) points.Add(j==steps?p2:CatmullRom(p0,p1,p2,p3,j/(float)steps));
+            }
+            return points;
+        }
+
+        static Vector3 CatmullRom(Vector3 p0,Vector3 p1,Vector3 p2,Vector3 p3,float u)
+        {
+            float Knot(float t,Vector3 a,Vector3 b)=>t+Mathf.Sqrt(Mathf.Max(Vector3.Distance(a,b),1e-4f));
+            float t0=0,t1=Knot(t0,p0,p1),t2=Knot(t1,p1,p2),t3=Knot(t2,p2,p3);
+            float t=Mathf.Lerp(t1,t2,u);
+            var a1=(t1-t)/(t1-t0)*p0+(t-t0)/(t1-t0)*p1;
+            var a2=(t2-t)/(t2-t1)*p1+(t-t1)/(t2-t1)*p2;
+            var a3=(t3-t)/(t3-t2)*p2+(t-t2)/(t3-t2)*p3;
+            var b1=(t2-t)/(t2-t0)*a1+(t-t0)/(t2-t0)*a2;
+            var b2=(t3-t)/(t3-t1)*a2+(t-t1)/(t3-t1)*a3;
+            return (t2-t)/(t2-t1)*b1+(t-t1)/(t2-t1)*b2;
+        }
+
+        public static GameObject Import(string path, TerrainGrid grid, bool roads=false, GameObject tree=null,bool modular=false)
+            => Import(path,grid,roads,tree?new TreePalette{fallback=tree}:null,modular);
+
+        public static GameObject Import(string path, TerrainGrid grid, bool roads, TreePalette palette, bool modular=false)
+        {
+            bool tree=palette!=null && palette.Any;
+            var city = JsonUtility.FromJson<City>(File.ReadAllText(path));
+            if (city == null || city.format!="ymirland.city" || city.version!=1 || city.frame==null ||
+                city.buildings==null || city.frame.units!="m" || city.frame.origin!="northwest")
+                throw new InvalidDataException("Expected a YmirLand city.json v1 file.");
+            var frame=city.frame;
+            if (!grid || !grid.At(0,0) || string.IsNullOrEmpty(grid.frameId) || frame.frame_id!=grid.frameId)
+                throw new InvalidDataException("Select the terrain exported from the same geographic area.");
+            float side=grid.At(0,0).terrainData.size.x;
+            float width=side*grid.columns, depth=side*grid.rows;
+            if (!(frame.width_m>0 && frame.depth_m>0 && Mathf.Abs(Mathf.Max(frame.width_m,frame.depth_m)-width)<.1f
+                && Mathf.Abs(width-depth)<.1f))
+                throw new InvalidDataException("Use the full geographic terrain without cropping.");
+            if (roads && (city.roads==null || !Array.Exists(city.roads,r=>r!=null && !r.tunnel && !r.bridge)))
+                throw new InvalidDataException("No surface roads in this area.");
+            if (!tree && !roads && !Array.Exists(city.buildings,b=>b!=null && b.render))
+                throw new InvalidDataException("No building footprints in this area.");
+
+            Vector3 Point(float x,float south)
+            {
+                if (!(x>=-.002f && x<=frame.width_m+.002f && south>=-.002f && south<=frame.depth_m+.002f))
+                    throw new InvalidDataException("Building coordinates outside terrain.");
+                return new Vector3(Mathf.Clamp01(x/frame.width_m)*width,0,(1-Mathf.Clamp01(south/frame.depth_m))*depth);
+            }
+            float Ground(Vector3 p)
+            {
+                int x=Mathf.Min((int)(p.x/side),grid.columns-1);
+                int z=Mathf.Min((int)(p.z/side),grid.rows-1);
+                var tile=grid.At(x,grid.rows-1-z);
+                return tile.transform.localPosition.y+tile.terrainData.GetInterpolatedHeight(p.x/side-x,p.z/side-z);
+            }
+            Level(city,grid,Point,side);
+            var plants=city.vegetation?.instances;
+            if(tree && (plants==null || plants.Length==0))
+            {   // Above the tree line, in deserts or in dense centres the map has no tree points.
+                Debug.LogWarning("YmirLand: this map has no tree points, so no trees were planted.");
+                return null;
+            }
+            if(tree)
+            {
+                foreach(var model in new[]{palette.fallback,palette.broadleaved,palette.needleleaved,palette.palm})
+                    if(model && !PrefabUtility.IsPartOfPrefabAsset(model))
+                        throw new InvalidDataException("Tree models must be prefab or model assets.");
+                var group=new GameObject("YmirLand Vegetation");
+                group.transform.SetParent(grid.transform,false);
+                try
+                {
+                    int skipped=0;
+                    foreach(var plant in plants)
+                    {
+                        if(!(plant.height>0 && plant.height<=200))
+                            throw new InvalidDataException("Invalid tree height.");
+                        var model=palette.Pick(plant.leaf);
+                        if(!model) { skipped++; continue; }
+                        var p=Point(plant.x,plant.z);
+                        p.y=Ground(p);
+                        var instance=(GameObject)PrefabUtility.InstantiatePrefab(model,group.transform);
+                        instance.name=plant.id+" "+plant.species+(string.IsNullOrEmpty(plant.leaf)?"":" "+plant.leaf);
+                        var t=instance.transform;
+                        t.localPosition=p;
+                        uint seed=17;
+                        foreach(char c in plant.id) seed=unchecked(seed*31+c);
+                        t.localRotation=Quaternion.Euler(0,seed%360,0)*t.localRotation;
+                        // The first LOD is the tree. An impostor card carries wider bounds, so that it is never culled early.
+                        var levels=instance.GetComponentInChildren<LODGroup>();
+                        var renderers=levels && levels.lodCount>0
+                            ?Array.FindAll(levels.GetLODs()[0].renderers,r=>r is MeshRenderer)
+                            :instance.GetComponentsInChildren<MeshRenderer>();
+                        if(renderers.Length==0) throw new InvalidDataException("Tree requires a mesh renderer.");
+                        Bounds bounds=renderers[0].bounds;
+                        foreach(var r in renderers) bounds.Encapsulate(r.bounds);
+                        if(bounds.size.y<.001f) throw new InvalidDataException("Empty tree mesh.");
+                        float factor=plant.height/bounds.size.y;
+                        float bottom=bounds.min.y-t.position.y;
+                        t.localScale*=factor;
+                        t.localPosition=p-Vector3.up*(bottom*factor);
+                    }
+                    if(skipped==plants.Length) throw new InvalidDataException("No tree model matches these leaf classes. Set the fallback model.");
+                    if(skipped>0) Debug.Log($"YmirLand: {skipped} trees without a model for their leaf class were skipped.");
+                    UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(group.scene);
+                    return group;
+                }
+                catch
+                {
+                    UnityEngine.Object.DestroyImmediate(group);
+                    throw;
+                }
+            }
+            var output=AssetDatabase.GenerateUniqueAssetPath("Assets/YmirLand City");
+            string guid=AssetDatabase.CreateFolder("Assets",Path.GetFileName(output));
+            if (string.IsNullOrEmpty(guid)) throw new IOException("Cannot create city assets.");
+            output=AssetDatabase.GUIDToAssetPath(guid);
+            var root=new GameObject(roads?"YmirLand Roads":"YmirLand City");
+            root.transform.SetParent(grid.transform,false);
+            meshes=null; unsaved.Clear();
+            meshFile=output+"/Meshes.asset";
+            Facades kit=null;
+            try
+            {
+                var pipeline=UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline;
+                var material=pipeline ? pipeline.defaultMaterial : AssetDatabase.GetBuiltinExtraResource<Material>("Default-Material.mat");
+                kit=modular ? new Facades(output,material,path,new Neighbours(city.buildings,Point,Ground)) : null;
+                int serial=0;
+                if (roads)
+                {
+                    var library=new Dictionary<string,Material>();
+                    Material Pavement(string surface,string kind)
+                    {
+                        // Without a surface tag, only the class tells a trail from a street.
+                        if(string.IsNullOrEmpty(surface) && (kind=="path" || kind=="track" || kind=="bridleway" || kind=="via_ferrata"))
+                            surface="ground";
+                        // Pavements and stairs beside the street are concrete unless the map says otherwise.
+                        if((kind=="footway" || kind=="pedestrian" || kind=="steps") && (string.IsNullOrEmpty(surface) || surface=="paved"))
+                            surface="concrete";
+                        string key;
+                        switch (surface)
+                        {
+                            case "gravel": case "fine_gravel": case "compacted": case "pebblestone":
+                            case "rock": case "stone": case "ice": case "snow": key="road_gravel"; break;
+                            case "dirt": case "ground": case "earth": case "unpaved": case "mud": case "sand":
+                            case "grass": case "woodchips": key="road_rural_dirt"; break;
+                            case "sett": case "cobblestone": case "unhewn_cobblestone": key="road_cobblestone"; break;
+                            case "concrete" when kind=="footway" || kind=="pedestrian" || kind=="steps":
+                            case "paving_stones" when kind=="footway" || kind=="pedestrian" || kind=="steps": key="trim_concrete"; break;
+                            default: key="road_asphalt_new"; break;
+                        }
+                        if(library.TryGetValue(key,out var cached)) return cached;
+                        var mat=SurfaceMaterial(path,output,material,key,key=="trim_concrete"?new Color(.62f,.61f,.58f):new Color(.19f,.21f,.24f));
+                        if(key=="trim_concrete")
+                        {   // The facade trim is near white; worn pavement is darker.
+                            var worn=mat.mainTexture?new Color(.72f,.71f,.69f):mat.color;
+                            mat.color=worn;
+                            if(mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor",worn);
+                            EditorUtility.SetDirty(mat);
+                        }
+                        library.Add(key,mat);
+                        return mat;
+                    }
+                    foreach (var road in city.roads)
+                    {
+                        if (road==null || road.bridge || road.tunnel) continue;
+                        if (road.xyz==null || road.xyz.Length<6 || road.xyz.Length%3!=0 || !(road.width>0 && road.width<=200))
+                            throw new InvalidDataException("Invalid road geometry.");
+                        // Separate overlapping pavement layers at mixed-surface intersections.
+                        var pavement=Pavement(road.surface,road.@class);
+                        float lift=.2f+(pavement.name=="road_asphalt_new"?.09f:
+                            pavement.name=="road_cobblestone"?.06f:pavement.name=="road_gravel"?.03f:0f);
+                        var nodes=new List<Vector3>();
+                        for(int i=0;i<road.xyz.Length;i+=3)
+                        {
+                            var node=Point(road.xyz[i],road.xyz[i+2]);
+                            if(nodes.Count==0 || Vector3.Distance(nodes[nodes.Count-1],node)>=.001f) nodes.Add(node);
+                        }
+                        var points=SmoothRoad(nodes);
+                        if(points.Count>100000) throw new InvalidDataException("Road exceeds sample budget.");
+                        if(points.Count<2) continue;
+                        var obj=new GameObject(road.id+" #"+road.segment,typeof(SplineContainer),typeof(MeshFilter),typeof(MeshRenderer));
+                        obj.transform.SetParent(root.transform,false);
+                        var spline=new Spline();
+                        var vertices=new List<Vector3>();
+                        var triangles=new List<int>();
+                        var uv=new List<Vector2>();
+                        float distance=0;
+                        int strips=Mathf.CeilToInt(road.width/.75f);
+                        for(int i=0;i<points.Count;i++)
+                        {
+                            var p=points[i];
+                            if(i>0) distance+=Vector3.Distance(points[i-1],p);
+                            var prev=i>0?(p-points[i-1]).normalized:(points[1]-p).normalized;
+                            var next=i+1<points.Count?(points[i+1]-p).normalized:prev;
+                            var direction=(prev+next).normalized;
+                            if(direction.sqrMagnitude<.5f) direction=next;
+                            var lateral=Vector3.Cross(Vector3.up,direction)/Mathf.Max(.5f,Vector3.Dot(direction,next));
+                            spline.Add(new BezierKnot(p+Vector3.up*(Ground(p)+lift)),TangentMode.Linear);
+                            for(int j=0;j<=strips;j++)
+                            {
+                                var q=p+lateral*(road.width*(j/(float)strips-.5f));
+                                q.x=Mathf.Clamp(q.x,0,width);
+                                q.z=Mathf.Clamp(q.z,0,depth);
+                                q.y=Ground(q)+lift;
+                                int k=vertices.Count;
+                                vertices.Add(q);
+                                uv.Add(new Vector2(road.width*j/strips,distance)/4f);
+                                if(i>0 && j>0)
+                                {
+                                    int a=k-strips-2;
+                                    triangles.AddRange(new[]{a,k-1,k,a,k,a+1});
+                                }
+                            }
+                        }
+                        obj.GetComponent<SplineContainer>().Spline=spline;
+                        var mesh=new Mesh {name=obj.name,indexFormat=UnityEngine.Rendering.IndexFormat.UInt32};
+                        mesh.SetVertices(vertices);
+                        mesh.SetUVs(0,uv);
+                        mesh.SetTriangles(triangles,0);
+                        mesh.RecalculateNormals();
+                        mesh.RecalculateTangents();
+                        serial++; Keep(mesh);
+                        obj.GetComponent<MeshFilter>().sharedMesh=mesh;
+                        obj.GetComponent<MeshRenderer>().sharedMaterial=pavement;
+                    }
+                }
+                else foreach (var b in city.buildings)
+                {
+                    if (b==null || !b.render) continue;
+                    if (b.rings==null || b.rings.Length==0 || b.roof_xz==null || b.roof_xz.Length<6 ||
+                        b.roof_xz.Length%6!=0 || !(b.min_height>=0 && b.height>b.min_height && b.height<=10000))
+                        throw new InvalidDataException("Invalid building footprint or height.");
+                    var vertices=new List<Vector3>();
+                    var indices=new List<int>();
+                    var bays=new List<float>();   // position along the wall, in facade modules
+                    if(kit!=null && PitchedRoofs) Facades.Pitch(b,Point);
+                    float rise=kit==null?0:Facades.Rise(b,Point);
+                    b.height-=rise;
+                    float ground=float.PositiveInfinity, low=ground, high=float.NegativeInfinity;
+                    void Sample(Vector3 p) { float y=Ground(p); low=Mathf.Min(low,y); high=Mathf.Max(high,y); }
+                    foreach (var ring in b.rings)
+                    {
+                        var coords=ring.xz;
+                        if (coords==null || coords.Length<6 || coords.Length%2!=0)
+                            throw new InvalidDataException("Invalid building ring.");
+                        var a=Point(coords[coords.Length-2],coords[coords.Length-1]);
+                        for (int i=0;i<coords.Length;i+=2)
+                        {
+                            var c=Point(coords[i],coords[i+1]);
+                            ground=Mathf.Min(ground,Ground(c));
+                            int samples=Mathf.Clamp(Mathf.CeilToInt(Vector3.Distance(a,c)/2),1,500);
+                            for(int s=1;s<=samples;s++) Sample(Vector3.Lerp(a,c,s/(float)samples));
+                            int k=vertices.Count;
+                            vertices.Add(a+Vector3.up*b.min_height);
+                            vertices.Add(c+Vector3.up*b.min_height);
+                            vertices.Add(c+Vector3.up*b.height);
+                            vertices.Add(a+Vector3.up*b.height);
+                            indices.AddRange(new[]{k,k+1,k+2,k,k+2,k+3});
+                            float span=Vector3.Distance(a,c), count=span<.5f?0:Mathf.Max(1,Mathf.RoundToInt(span/3));
+                            int turn=bays.Count/4*3;   // each wall starts at other windows of the texture
+                            bays.AddRange(new float[]{turn+count,turn,turn,turn+count});   // modules run from this corner back to the last
+                            a=c;
+                        }
+                    }
+                    int wallIndices=indices.Count;
+                    for (int i=0;i<b.roof_xz.Length;i+=6)
+                    {
+                        int k=vertices.Count;
+                        for (int j=i;j<i+6;j+=2)
+                            vertices.Add(Point(b.roof_xz[j],b.roof_xz[j+1])+Vector3.up*b.height);
+                        bool up=Vector3.Cross(vertices[k+1]-vertices[k],vertices[k+2]-vertices[k]).y>0;
+                        indices.AddRange(new[]{k,up?k+1:k+2,up?k+2:k+1});
+                        Sample((vertices[k]+vertices[k+1]+vertices[k+2])/3);
+                    }
+                    // On a steep site a building set on its lowest corner disappears into the slope. Raise it until one
+                    // storey clears the highest ground, and close the gap below with a foundation.
+                    float floorY=b.min_height>0?ground:Mathf.Max(ground,high+Mathf.Min(3,b.height)-b.height);
+                    if(kit!=null && floorY>ground)
+                    {   // The downhill side gets up to three real storeys; the foundation only covers what is left.
+                        int floors=Facades.Floors(b);
+                        float storey=b.height/floors;
+                        b.basement=Mathf.Min(3,Mathf.FloorToInt((floorY-ground)/storey));
+                        if(b.basement>0)
+                        {
+                            float extra=b.basement*storey;
+                            for(int i=0;i<vertices.Count;i++) if(vertices[i].y>0) vertices[i]+=Vector3.up*extra;
+                            b.height+=extra; b.levels=floors+b.basement; floorY-=extra;
+                        }
+                    }
+                    var mesh=new Mesh {name=b.id};
+                    if (vertices.Count>65535) mesh.indexFormat=UnityEngine.Rendering.IndexFormat.UInt32;
+                    mesh.SetVertices(vertices);
+                    bool gravel=kit!=null && rise==0;
+                    if(kit!=null)
+                    {   // Walls count bays and storeys for the distant windows; the roof repeats every four metres.
+                        var start=Facades.Offset(b);
+                        float storey=(b.height-b.min_height)/Facades.Floors(b);
+                        var uv=new List<Vector2>();
+                        for(int i=0;i<vertices.Count;i++)
+                            uv.Add(i<bays.Count?(start+new Vector2(bays[i],(vertices[i].y-b.min_height)/storey))/Cells:
+                                new Vector2(vertices[i].x,vertices[i].z)/4f);
+                        mesh.SetUVs(0,uv);
+                    }
+                    if(gravel)
+                    {
+                        mesh.subMeshCount=2;
+                        mesh.SetTriangles(indices,0,wallIndices,0);
+                        mesh.SetTriangles(indices,wallIndices,indices.Count-wallIndices,1);
+                    }
+                    else mesh.SetTriangles(indices,0);
+                    mesh.RecalculateNormals();
+                    if(gravel) mesh.RecalculateTangents();
+                    serial++; Keep(mesh);
+                    var obj=new GameObject(b.id,typeof(MeshFilter),typeof(MeshRenderer));
+                    obj.transform.SetParent(root.transform,false);
+                    obj.transform.localPosition=Vector3.up*floorY;
+                    obj.GetComponent<MeshFilter>().sharedMesh=mesh;
+                    obj.GetComponent<MeshRenderer>().sharedMaterials=gravel?
+                        new[]{kit.Distant(b,Point),kit.Finish(Facades.Remap("roof_flat_gravel",b))}:new[]{kit!=null?kit.Distant(b,Point):material};
+                    kit?.Build(obj,b,Point,serial,rise,p=>Ground(p)-floorY,floorY);
+                    if(floorY-ground>.05f)
+                        Foundation(obj,b,Point,floorY-low+.3f,kit!=null?kit.Finish("facade_concrete"):material);
+                    if(kit!=null) Levels(obj);
+                }
+                if (roads) foreach(var tile in grid.tiles)
+                {
+                    Undo.RecordObject(tile,"Road terrain precision");
+                    tile.heightmapPixelError=Mathf.Min(1,tile.heightmapPixelError);
+                    EditorUtility.SetDirty(tile);
+                }
+                SaveMaterials(); kit?.Report();
+                AssetDatabase.SaveAssets();   // writes Meshes.asset once
+                File.Copy(path,output+"/city.json");
+                AssetDatabase.ImportAsset(output+"/city.json");
+                UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(root.scene);
+                return root;
+            }
+            catch
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+                AssetDatabase.DeleteAsset(output);
+                throw;
+            }
+            finally { kit?.Dispose(); }
+        }
+    }
+}

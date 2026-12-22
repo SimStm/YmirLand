@@ -1,0 +1,1 @@
+{"name":"YmirLand.Editor","references":["YmirLand.Runtime","Unity.Splines","Unity.Mathematics"],"includePlatforms":["Editor"]}

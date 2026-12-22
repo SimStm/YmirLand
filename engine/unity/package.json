@@ -1,0 +1,14 @@
+{
+  "name": "com.simsdev.ymirland",
+  "version": "0.1.0",
+  "displayName": "YmirLand Terrain Importer",
+  "description": "Import and connect tiled YmirLand terrain packages.",
+  "unity": "2022.3",
+  "license": "MIT",
+  "dependencies": {
+    "com.unity.splines": "2.9.2",
+    "com.unity.modules.terrain": "1.0.0",
+    "com.unity.modules.terrainphysics": "1.0.0",
+    "com.unity.modules.imageconversion": "1.0.0"
+  }
+}
