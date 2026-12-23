@@ -2,6 +2,8 @@
 
 ## 0.1.0 — Unreleased
 
+- [Guessed road widths respect the buildings](knowledge/changes/2026-12-22/fitted-roads/README.md) in extracted cities.
+- [Roads by Arcade Road Builder when it is installed](knowledge/changes/2026-12-22/arcade-roads/README.md): Import Road Splines builds its network, with intersections and bridges; without the asset nothing changes.
 - [Stations, platforms and unbuilt roads are no longer drawn as roads](knowledge/changes/2026-12-22/not-roads/README.md) in extracted cities.
 - [One giant building no longer stops a city import](knowledge/changes/2026-12-22/giant-buildings/README.md): above 5,000 window modules a building gets painted windows and the rest of the city imports normally.
 - [Distant level of detail for modular buildings in Unity](knowledge/changes/2026-12-22/building-lods/README.md): beyond about 150 m a building is its plain mass with the windows drawn on the walls, lit ones included.

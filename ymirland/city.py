@@ -226,6 +226,26 @@ def road(tags):
             **traffic(tags)}
 
 
+def fit_widths(buildings, footprints, roads):
+    """Narrow roads whose width is only a guess (from the class or the lanes) where buildings stand closer than that.
+    Never below 65 % of the guess: beyond it, the map itself puts the line too near the wall."""
+    standing = [shape for item, shape in zip(buildings, footprints) if item["min_height"] < 4]
+    tree = sh.STRtree(standing)
+    for item in roads:
+        if item["width_source"] == "width" or item["bridge"] or item["tunnel"]:
+            continue
+        line, guess = sh.LineString(list(zip(item["xyz"][::3], item["xyz"][2::3]))), item["width"]
+        room = guess
+        for i in tree.query(line, predicate="dwithin", distance=guess/2+.5):
+            near = sh.distance(line, standing[i])
+            at = sh.line_locate_point(line, sh.Point(sh.shortest_line(line, standing[i]).coords[0]))
+            # Through the building, or ending at its door: its side says nothing about the width.
+            if near > 0 and .01 < at < line.length-.01:
+                room = min(room, 2*(near-.5))
+        if room < guess:
+            item.update(width=max(guess*.65, math.floor(room*2)/2), width_source="buildings")
+
+
 def roof_photos(buildings, photo, width, depth):
     """Median colour of each untagged roof in an aerial ``photo`` (RGB image over the whole frame) as ``roof_photo``.
     Only sunlit pixels without foliage count: a tower's shadow or a tree over the roof says nothing about its colour.
@@ -566,6 +586,7 @@ def derive(data, meta, field, forest_spacing=0, photo=None, photo_trees=False):
                 item["parent"] = parent["id"]
                 parent["render"] = False
 
+    fit_widths(buildings,footprints,roads)
     entrances(buildings,roads)
     if photo is not None:
         roof_photos(buildings,photo,width,depth)

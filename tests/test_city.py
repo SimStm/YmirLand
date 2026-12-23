@@ -244,6 +244,20 @@ def test_default_road_widths():
     assert road({"highway":"steps","width":"4"})["width"]==4
 
 
+def test_guessed_widths_respect_buildings():
+    f=lambda x0,z0,x1,z1:[(x0,z0),(x1,z0),(x1,z1),(x0,z1),(x0,z0)]
+    m=lambda *p:[(x/UNIT,z/UNIT) for x,z in p]
+    wall=way(1,m(*f(20,10,30,17.5)),building="yes")
+    get=lambda points,**t:next(r for r in sample(wall,way(2,m(*points),highway="residential",**t))["roads"])
+    along=[(5,20),(60,20)]   # 2.5 m from the wall, guessed 6 m wide
+    fitted=get(along)
+    assert (fitted["width"],fitted["width_source"])==(4,"buildings")
+    assert get([(5,19),(60,19)])["width"]==pytest.approx(3.9)   # the map is too tight: not below 65 %
+    assert get(along,width="6")["width"]==6 and get(along,bridge="yes")["width"]==6
+    assert get([(25,40),(25,18)])["width"]==6   # ends at the door
+    assert get([(5,25),(60,25)])["width_source"]=="class"
+
+
 def test_road_traffic_attributes():
     get=lambda **t: road({"highway":"secondary",**{k.replace("__",":"):v for k,v in t.items()}})
     two=get(lanes="4",maxspeed="50",name="Rua A",ref="SP-1")

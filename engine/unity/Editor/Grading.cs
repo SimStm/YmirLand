@@ -29,10 +29,11 @@ namespace YmirLand.Editor
             "unclassified","residential","busway","road","living_street","service"};
         static readonly int Local=Array.IndexOf(Streets,"unclassified");
 
-        /// <summary>Levels once per grid, whichever layer comes first, so buildings, roads and trees share one ground.</summary>
+        /// <summary>Levels once per grid, whichever layer comes first, so buildings, roads and trees share one ground.
+        /// An Arcade Road Builder network shapes the ground itself.</summary>
         static void Level(City city,TerrainGrid grid,Func<float,float,Vector3> point,float side)
         {
-            if(!LevelRoads || grid.roadsLevelled || city.roads==null) return;
+            if(!LevelRoads || grid.roadsLevelled || grid.roadNetwork || city.roads==null) return;
             var streets=Array.FindAll(city.roads,r=>r!=null && !r.bridge && !r.tunnel && r.@class!=null && Array.IndexOf(Streets,r.@class)>=0
                 && r.xyz!=null && r.xyz.Length>=6 && r.xyz.Length%3==0 && r.width>0 && r.width<=200);
             if(streets.Length==0) return;

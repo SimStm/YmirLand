@@ -11,6 +11,7 @@ namespace YmirLand
         public int rows;
         public bool worldMode, fullCell;
         [HideInInspector] public bool roadsLevelled;
+        [HideInInspector] public GameObject roadNetwork;   // Arcade Road Builder network shaping this terrain
         public int cellX, cellSouth, cellWidth;
         [HideInInspector] public TerrainGrid west, north, east, south;
 

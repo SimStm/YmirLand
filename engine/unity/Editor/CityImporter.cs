@@ -77,7 +77,7 @@ namespace YmirLand.Editor
             try
             {
                 var root = Import(path,grid,roads,(GameObject)null,modular);
-                Undo.RegisterCreatedObjectUndo(root,"Import city layer");
+                if(root!=grid.roadNetwork) Undo.RegisterCreatedObjectUndo(root,"Import city layer");   // the network registers itself
                 Selection.activeGameObject = root;
             }
             catch (Exception e) { EditorUtility.DisplayDialog("YmirLand",e.Message,"OK"); }
@@ -382,6 +382,7 @@ namespace YmirLand.Editor
                 var tile=grid.At(x,grid.rows-1-z);
                 return tile.transform.localPosition.y+tile.terrainData.GetInterpolatedHeight(p.x/side-x,p.z/side-z);
             }
+            if(roads && ArcadeRoads && ArcadeRoadsInstalled) return ArcadeNetwork(path,city,grid,width,depth);
             Level(city,grid,Point,side);
             var plants=city.vegetation?.instances;
             if(tree && (plants==null || plants.Length==0))
