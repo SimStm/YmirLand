@@ -53,9 +53,10 @@ One model is used for all individual tree points. Height defaults to 7 m when mi
 
 ### Modular facades
 
-1. Extract the sample and copy YmirLandKit into Assets. Keep the seven style folders intact.
-2. Select the grid root and choose **Tools → YmirLand → Import Modular Buildings** instead of the massing command. Open city.json.
-3. Inspect the children of a building. Each mesh groups modules sharing a finish. A new import creates a separate group.
+1. Select the grid root and choose **Tools → YmirLand → Import Modular Buildings** instead of the massing command. Open city.json.
+2. Inspect the children of a building. Each mesh groups modules sharing a finish. A new import creates a separate group.
+
+The modules come with this package, in Kit (seven styles). To use your own, put a folder YmirLandKit with the same style folders and names under Assets: it wins over the package.
 
 Building use and floor count select the style. When the map only says building=yes, size decides: up to 250 m² and four floors is a house, up to 1,500 m² a block of flats, seven floors or more a tower, and larger low buildings stay generic. Those buildings get one of six wall colours (half of the flats keep brick), always the same for the same map. Apartment towers start at seven floors. When levels are absent, the importer estimates them from height. Modules fit the edges and repeat around courtyards. For rectangular buildings without courtyards, gabled, hipped and skillion roofs fit within the total height. Tools → YmirLand → Pitched Roofs on Untagged Houses (off by default) also puts gables on houses up to 250 m² and four floors whose roof the map does not describe. Extract the area again if city.json has no roof_source. Roof rise is capped at 40% of the building height. Other footprints retain flat roofs. Fresh extracts favor an exterior edge facing a surface street within 100 m. Without a suitable street the longest exterior edge is used. This estimate does not verify pedestrian access. To keep dense cities light, window frames and sills appear on the three storeys nearest the street. Higher storeys, and walls less than 3 m from a neighbour, use a simpler window, and a wall that touches a neighbour has none up to that neighbour's roof. Turn on **Tools → YmirLand → Full Facade Detail** before importing to keep the frames everywhere. Each building has two levels of detail: beyond about 150 m the facade gives way to the plain mass with windows drawn on its walls, lit ones included. Raise LOD Bias in the project's Quality settings to switch farther away.
 

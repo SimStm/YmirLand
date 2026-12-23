@@ -1,0 +1,46 @@
+WEBVTT
+
+00:00:02.150 --> 00:00:06.881
+Em Mapa real, ache um bairro. Aqui: Russian
+Hill, em San Francisco, 1 km de lado.
+
+00:00:06.941 --> 00:00:09.811
+Relevo do USGS, foto NAIP
+com o dobro do detalhe,
+
+00:00:09.851 --> 00:00:12.645
+Incluir ruas e prédios e
+Árvores vistas na foto.
+
+00:00:12.705 --> 00:00:16.834
+Clique em Importar área e confira
+ruas e prédios sobre a foto.
+
+00:00:16.894 --> 00:00:21.187
+Salve o city.json: ele leva ruas,
+prédios e árvores. Depois, Novo projeto.
+
+00:00:21.247 --> 00:00:25.129
+Na aba Saída, escolha 2 × 2 Terrains
+da Unity e clique em Exportar.
+
+00:00:25.189 --> 00:00:30.246
+Na Unity, instale o pacote que vem no ZIP e
+use Tools → YmirLand → Import Terrain Grid.
+
+00:00:30.306 --> 00:00:35.187
+Import Road Splines lê o city.json: malhas
+de ruas simples que acompanham o terreno.
+
+00:00:35.247 --> 00:00:39.893
+Import Modular Buildings levanta cada
+construção com portas, janelas e telhados.
+
+00:00:39.953 --> 00:00:43.995
+Import Vegetation planta as suas
+árvores. Estas vieram do AskrGarden.
+
+00:00:44.055 --> 00:00:51.105
+O bairro real, na altura da
+rua. Imagens feitas na Unity 6.
+

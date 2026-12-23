@@ -1,0 +1,55 @@
+1
+00:00:02,123 --> 00:00:07,475
+Abra Mapa real, digite um lugar e aperte Enter.
+Aqui: Telluride, uma cidade entre montanhas.
+
+2
+00:00:07,535 --> 00:00:12,181
+O retângulo é a área: 4 km de lado. Arraste
+o retângulo ou os cantos para mudar.
+
+3
+00:00:12,241 --> 00:00:17,592
+Escolha as fontes. Nos Estados Unidos: relevo
+do USGS e foto aérea NAIP, livres e sem chave.
+
+4
+00:00:17,652 --> 00:00:22,239
+Ligue Incluir ruas e prédios para trazer
+ruas, prédios e água do OpenStreetMap.
+
+5
+00:00:22,299 --> 00:00:27,181
+Clique em Importar área. O app mostra cada
+etapa; leva de segundos a poucos minutos.
+
+6
+00:00:27,241 --> 00:00:32,122
+Confira a imagem: azul marca prédios, dourado
+marca ruas, verde marca o uso do solo.
+
+7
+00:00:32,182 --> 00:00:35,490
+“3D” mostra a mesma área
+em relevo, na escala real.
+
+8
+00:00:35,550 --> 00:00:40,255
+Novo projeto transforma a área em nodes.
+Tudo o que vale para terrenos vale aqui.
+
+9
+00:00:40,315 --> 00:00:45,212
+Por exemplo, inverno: adicione Neve sobre
+as montanhas reais e pegue a máscara Neve.
+
+10
+00:00:45,272 --> 00:00:53,379
+Ponha uma cor de neve sobre a foto usando
+essa máscara e conecte tudo em Superfície.
+
+11
+00:00:53,439 --> 00:01:02,826
+Olhe em volta. Os créditos das fontes
+ficam na imagem e em toda exportação.
+

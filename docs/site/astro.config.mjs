@@ -3,9 +3,9 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 
-const group = (label, pt, directory) => ({
-  label, translations: { 'pt-BR': pt }, items: [{ autogenerate: { directory } }],
-});
+import { groups } from './scripts/pages.mjs';
+
+const slug = (id) => id.replace(/(^|\/)index$/, '');
 
 export default defineConfig({
   site: 'https://forge.sims.dev.br',
@@ -19,13 +19,10 @@ export default defineConfig({
       root: { label: 'English', lang: 'en' },
       'pt-br': { label: 'Português (Brasil)', lang: 'pt-BR' },
     },
+    customCss: ['./src/styles/docs.css'],
     sidebar: [
       { slug: '' },
-      group('Getting started', 'Primeiros passos', 'guide'),
-      group('Other Forge apps', 'Outros apps do Forge', 'apps'),
-      group('MCP', 'MCP', 'mcp'),
-      group('Reference', 'Referência', 'reference'),
-      { slug: 'limitations' },
+      ...groups.map((g) => ({ label: g.label, translations: { 'pt-BR': g.pt }, items: g.pages.map((id) => ({ slug: slug(id) })) })),
     ],
   })],
 });

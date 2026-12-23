@@ -1,0 +1,44 @@
+1
+00:00:02,123 --> 00:00:07,466
+Add Canyon and delete the starter nodes.
+
+2
+00:00:07,526 --> 00:00:10,290
+In the Terrain tab, set
+Peak elevation to 450 m.
+
+3
+00:00:10,350 --> 00:00:14,869
+Add Rock layers and choose “Steps”:
+hard and soft beds cut the walls.
+
+4
+00:00:14,929 --> 00:00:19,693
+A light River erosion opens side gorges
+and drops debris at the foot of the walls.
+
+5
+00:00:19,753 --> 00:00:22,457
+Add Satellite colour with
+a dry, brown palette.
+
+6
+00:00:22,517 --> 00:00:29,116
+Another palette, desert red,
+goes only on the steep walls.
+
+7
+00:00:29,176 --> 00:00:32,822
+Colour carried by water drags the
+wall colour down the gullies.
+
+8
+00:00:32,882 --> 00:00:36,410
+Colour weathering lightens worn
+edges and darkens the cracks.
+
+9
+00:00:36,470 --> 00:00:45,849
+Join height and colour in
+Surface and look around.
+

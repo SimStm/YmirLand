@@ -1,0 +1,36 @@
+# Arcade Road Builder (em breve)
+
+O Arcade Road Builder é um produto separado da SIMSDEV para a Unity, que monta redes de ruas completas. Ele ainda não foi lançado, e o YmirLand não precisa dele.
+
+## TL;DR
+
+1. O YmirLand sozinho entrega **malhas de ruas simples e prédios modulares** na Unity.
+2. O Arcade Road Builder será vendido à parte e sai **em breve**.
+3. Quando os dois estão no mesmo projeto da Unity, **Import Road Splines** entrega as ruas ao Arcade Road Builder sozinho.
+
+## O que cada um monta {#compare}
+
+| Na Unity | Pacote do YmirLand | Com o Arcade Road Builder |
+| --- | --- | --- |
+| Ruas | malhas simples com um piso, sobre o terreno | rede de ruas com pistas e marcações |
+| Cruzamentos | as malhas se sobrepõem | cruzamentos de verdade e faixas de pedestre |
+| Pontes e túneis | ficam de fora | montados, com o terreno cortado e aterrado |
+| Prédios | modulares, dentro dos contornos reais | os mesmos: vêm do YmirLand |
+| Árvores | os seus modelos nos pontos mapeados | as mesmas |
+
+## Usando os dois {#both}
+
+Esta parte vale para quem já tem o asset. Não é preciso configurar nada.
+
+Se o asset Arcade Road Builder estiver no projeto da Unity, **Import Road Splines** monta a rede de ruas dele: cruzamentos de verdade, faixas de pedestre, pistas, pontes e o terreno cortado e aterrado para receber as ruas. É um produto separado e não faz parte do YmirLand; sem ele, valem as ruas descritas acima. Não é preciso configurar nada.
+
+1. Importe o terreno.
+2. Importe as ruas. A rede cobre só a grade selecionada e leva os créditos do mapa.
+3. Importe prédios e árvores, que então se apoiam no chão já moldado. Se vierem antes das ruas, ficam na altura antiga e o Console avisa.
+
+Desfazer remove a rede e devolve o relevo. Para importar de novo sem desfazer, apague primeiro as ruas da rede e depois a rede. Túneis de rua também são montados e abrem buracos no terreno; desfazer os fecha. Duas opções em **Tools → YmirLand**, válidas até fechar o Editor: **Use Arcade Road Builder** (ligada) volta às ruas do YmirLand quando desligada, e **Footways in Arcade Road Builder** (ligada) também monta calçadões, trilhas e escadas; a calçada que só acompanha uma rua fica de fora.
+
+## Veja também
+
+- [Ruas, prédios e árvores na Unity](../export/unity-city.md)
+- [Do mapa para a Unity](../tutorials/map-to-unity.md)

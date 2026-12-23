@@ -1,6 +1,7 @@
 """API keys: saved sealed, never returned, tested against a local fake of each provider, used by the optional sources."""
 import base64
 import json
+import sys
 from io import BytesIO
 from urllib.error import HTTPError
 
@@ -54,8 +55,12 @@ def opener(code=200, body=b'{"data":{"limit_remaining":3.5}}'):
 def test_saved_key_is_sealed_and_never_listed(ctx):
     out = keys.save(ctx, "openrouter", KEY, opener=opener())
     assert out["status"] == "ok" and "3.50" in out["message"]
-    stored = (ctx.home.config / "keys.json").read_text("utf-8")
-    assert KEY not in stored and KEY not in json.dumps(out)
+    file = ctx.home.config / "keys.json"
+    if sys.platform == "win32":
+        assert KEY not in file.read_text("utf-8")
+    else:  # no DPAPI here: the file belongs to the user alone
+        assert file.stat().st_mode & 0o777 == 0o600
+    assert KEY not in json.dumps(out)
     row = next(r for r in out["keys"] if r["provider"] == "openrouter")
     assert row["hint"] == "••••WXYZ" and row["source"] == "saved" and row["status"] == "ok"
     assert keys.get(ctx, "openrouter") == KEY

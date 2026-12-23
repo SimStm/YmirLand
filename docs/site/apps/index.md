@@ -4,12 +4,18 @@ SIMSDEV Forge apps work together: YmirLand can use AskrGarden, PBrokkR or any ot
 YmirLand. Each app runs the other as a separate program, through its command line, so it does not matter whether the
 other app is installed or is a source folder.
 
+## TL;DR
+
+1. Install the other Forge app, or keep its source folder beside this one.
+2. Open **File → Preferences → Forge apps**. It should be in the list.
+3. If it is not, click **Link a folder…** and choose where it is.
+
 ## Find the other apps {#find}
 
 Open **File → Preferences**, tab **Forge apps**. It lists every Forge app found on this computer, how it was found
 and where it is.
 
-![Preferences, Forge apps tab](/images/ui/prefs-apps.png)
+![Preferences, Forge apps tab](/images/ui/prefs-apps.webp)
 
 The app looks in this order and uses the first one it finds:
 

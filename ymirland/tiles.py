@@ -139,5 +139,5 @@ def write_tiles(archive,manifest,field,albedo,count,requested=0,detail=0,seed=42
     archive.writestr("unity/terrain.json",json.dumps(info,indent=2,ensure_ascii=False))
     root=Path(__file__).resolve().parents[1]/"engine"/"unity"
     for path in sorted(root.rglob("*")):
-        if path.is_file() and path.suffix in {".cs",".json",".asmdef",".md",".meta"}:
+        if path.is_file() and path.suffix in {".cs",".json",".asmdef",".md",".meta",".fbx"}:
             archive.write(path,"unity/Package/"+path.relative_to(root).as_posix())

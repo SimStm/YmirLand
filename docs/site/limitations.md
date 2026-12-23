@@ -2,6 +2,13 @@
 
 What YmirLand does not do, so you know before you plan around it. Keep this page honest as the app grows.
 
+## TL;DR
+
+1. YmirLand runs on your computer and is still in development.
+2. It makes terrain to look at and play on, not surveys or forecasts.
+3. In Unity it builds simple streets and modular buildings.
+4. Read the part about the engine you use before planning a project.
+
 ## Local only {#local}
 
 The page server listens on `127.0.0.1` only. The MCP server over HTTP listens on `127.0.0.1` by default; to listen on
@@ -20,4 +27,22 @@ contract) is still found and can be called with raw arguments (`argv`), but its 
 
 ## Terrain {#example}
 
-Up to 64 nodes, 1025 pixels per side above 20 nodes or 2049 pixels per side and 16 tile pairs per region. Map selections are temporary. If Overpass fails, the ZIP includes only rasters and metadata.
+- A graph holds up to 64 nodes and computes up to 8193 × 8193 heights.
+- A height grid has one height per point. Overhangs exist only in the exported meshes, and caves are not possible.
+- The simulations are made to look right. They do not predict how a real place will erode.
+
+## Real maps {#maps}
+
+- An import covers at most 16 tiles and, with streets and buildings, 0.1° per side: a neighbourhood or a small town, not a region.
+- What is missing from the map is missing in the result. Heights of buildings are often estimated.
+- Map services can be slow or stop. [Fallbacks](maps/fallbacks.md) help, but the import needs the internet.
+
+## Unity, Unreal and Houdini {#engines}
+
+- The Unity package builds simple road meshes and modular buildings. It has no lanes, real crossings, bridges, tunnels, traffic or water ([what it builds](export/unity-city.md#what)).
+- The Unreal and Houdini paths have local tests but were not checked inside those programs yet.
+- Large worlds are not streamed while the game runs.
+
+## No public release yet {#release}
+
+Version 0.1.0 is in development. There is no installer to download, and files may change before the first release.

@@ -1,0 +1,73 @@
+1
+00:00:02,131 --> 00:00:06,836
+Start with Ridges. Delete the Thermal node:
+this terrain gets a stronger erosion.
+
+2
+00:00:06,896 --> 00:00:10,465
+In Properties, change Kind to
+“Natural (ridges and valleys)”.
+
+3
+00:00:10,505 --> 00:00:12,659
+The ridges now branch like real ones.
+
+4
+00:00:12,719 --> 00:00:16,836
+In the Terrain tab, raise Peak elevation
+to 900 m and try another Seed.
+
+5
+00:00:16,896 --> 00:00:20,004
+Press Tab over the graph and
+type “River erosion 62”.
+
+6
+00:00:20,044 --> 00:00:23,483
+Its kind, “Open valleys”, cuts
+the slopes like real rivers.
+
+7
+00:00:23,543 --> 00:00:26,600
+Add Satellite colour and
+pick a green forest palette.
+
+8
+00:00:26,660 --> 00:00:29,659
+Add a second Satellite
+colour, now for bare granite.
+
+9
+00:00:29,719 --> 00:00:32,474
+Texture layer puts the
+granite over the forest.
+
+10
+00:00:32,514 --> 00:00:35,483
+Gentlest slope at 46 keeps
+it on steep ground only.
+
+11
+00:00:35,543 --> 00:00:38,895
+Add Snowfield on the eroded
+terrain and set the Snow line.
+
+12
+00:00:38,955 --> 00:00:43,542
+Click “Snow” under Maps of this simulation:
+this mask says where the snow lies.
+
+13
+00:00:43,602 --> 00:00:48,811
+Give the snow its colour and
+lay it on top through the mask.
+
+14
+00:00:48,871 --> 00:00:52,399
+Surface joins height and colour.
+This is the node you export.
+
+15
+00:00:52,459 --> 00:01:00,543
+Raise the detail of the view and look around.
+

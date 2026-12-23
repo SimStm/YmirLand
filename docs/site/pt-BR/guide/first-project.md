@@ -1,61 +1,64 @@
-# Seu primeiro projeto
+# Seu primeiro terreno
 
-Em cinco minutos: crie um projeto a partir de um exemplo, adicione um item, salve e exporte. Cada passo mostra
-primeiro o app desktop e depois a mesma coisa na linha de comando.
+Vá de um modelo até um terreno que você pode usar em outro programa, em cerca de cinco minutos.
 
-## 1. Abra um exemplo {#open}
+## TL;DR
 
-A janela de [boas-vindas](interface.md#welcome) começa um terreno a partir de um modelo com um clique. Para seguir esta
-página com um exemplo, feche-a e escolha **Arquivo → Abrir projeto** (`Ctrl+O`). A janela lista os seus projetos e, abaixo deles, os **Exemplos** que
-vêm com o app.
+1. Na janela de boas-vindas, clique no modelo **Serra**.
+2. Selecione **Erosão por rios** no grafo e mova a intensidade em **Propriedades**.
+3. Na aba **Terreno**, mude **Altitude máxima** e **Semente**.
+4. Aperte `Ctrl+S`, digite um nome e salve.
+5. Aperte `Ctrl+E` para gravar um ZIP na pasta `exports` do projeto.
 
-![A janela Abrir projeto com o exemplo Welcome](/images/ui/open-project.png)
+## Antes de começar {#before}
 
-Clique em **Usar como novo projeto** ao lado de **Welcome** e digite um nome, por exemplo `Garden`. O app cria a pasta do
-projeto `projects/Garden/` na [pasta do app](app-folder.md), com uma cópia do exemplo dentro.
+[Instale o app](install.md) ou rode a partir da pasta do código-fonte. Não é preciso mais nada: esta página funciona sem internet.
 
-```powershell
-ymirland-cli list-projects --samples
-ymirland-cli new-project "Garden" --sample welcome
-```
+## 1. Abra um modelo {#open}
 
-## 2. Adicione e altere itens {#items}
+1. Abra o YmirLand. Se a [janela de boas-vindas](interface.md#welcome) estiver fechada, escolha **Arquivo → Boas-vindas**.
+2. Clique em **Serra**. Os nodes aparecem embaixo e o terreno na vista 3D.
+3. Arraste a vista 3D para girar e use a roda do mouse para chegar mais perto.
 
-Abra **Notas** no **Explorador**, clique com o botão direito e escolha **Novo item** (`Ctrl+N`), ou use o botão **+**. Selecione o item e
-mude **Nome**, **Tipo**, **Cor** e **Tamanho** no painel **Propriedades**.
+![A janela de boas-vindas](/images/ui/welcome.webp)
 
-![O menu de contexto de um item: Renomear, Duplicar, Mover, Apagar](/images/ui/context-menu.png)
+## 2. Mude o terreno {#change}
 
-O mesmo na linha de comando. `read-project` mostra os ids dos itens (`i1`, `i2`…) que os outros comandos usam:
+1. Clique em um node do grafo. As vistas mostram o resultado dele, e **Propriedades** mostra os ajustes.
+2. Selecione **Erosão por rios** e leve a intensidade a 0 e depois a 80. Os vales devem sumir e voltar.
+3. Abra a aba **Terreno**. **Altitude máxima** é a altura em metros e **Largura** é o tamanho do chão.
+4. Mude o número da **Semente** para ter outro terreno com a mesma receita.
 
-```powershell
-ymirland-cli add-item Garden "Water the roses" --kind task --color green
-ymirland-cli read-project Garden
-ymirland-cli update-item Garden i2 --size 80 --no-enabled
-```
+Aperte `Ctrl+Z` para desfazer qualquer mudança.
 
 ## 3. Salve {#save}
 
-**Arquivo → Salvar** (`Ctrl+S`) grava `projects/Garden/Garden.ymirland`. A barra de título mostra **salvo** ou
-**não salvo**, e um aviso verde confirma cada salvamento.
-
-![Avisos: informação, sucesso, alerta e erro](/images/ui/toasts.png)
-
-Os comandos salvam sozinhos: todo comando que altera um projeto grava o arquivo antes de responder. Um valor que não
-cabe (um `--size` de 150, um `--kind` desconhecido) é recusado e nada é gravado.
+`Ctrl+S` grava `projects/<nome>/<nome>.ymirland` na [pasta do app](app-folder.md). A barra de título mostra **salvo** ou **não salvo**. Cada salvamento guarda a versão anterior ([Versões](../projects/history.md)).
 
 ## 4. Exporte {#export}
 
-**Arquivo → Exportar** (`Ctrl+E`) gera um ZIP da saída selecionada em projects/Garden/exports/. Para exportar a lista de itens em CSV use a CLI.
+1. Confira se a bandeira está no node que você quer. O modelo a deixa na **Superfície**, que junta altura e cor.
+2. Em **Propriedades**, abra a aba **Saída** para escolher o destino 3D e mais arquivos.
+3. Aperte `Ctrl+E`. O ZIP vai para `projects/<nome>/exports/`.
+4. Escolha **Arquivo → Mostrar a pasta do projeto** para ver o arquivo.
+
+O mesmo na linha de comando:
 
 ```powershell
-ymirland-cli export-project Garden --format csv
+ymirland-cli list-projects
+ymirland-cli build-terrain Fjord
 ```
 
-**Arquivo → Mostrar a pasta do projeto** abre a pasta no gerenciador de arquivos.
+## Resolução de problemas
 
-## Próximos passos {#next}
+| O que você vê | Por quê | Como resolver |
+| --- | --- | --- |
+| A vista não muda quando movo um controle | a vista está presa a outro node | escolha o node selecionado na lista do alto da vista |
+| O ZIP só tem uma imagem | a saída final é uma máscara ou uma textura | clique com o botão direito em um node de altura ou na **Superfície** e escolha **Usar como saída final** |
+| O terreno parece plano | a **Largura** é grande e a **Altitude máxima** é baixa | suba a **Altitude máxima** ou diminua a **Largura** |
 
-- Conheça os painéis, menus e atalhos: [Tour pela interface](interface.md).
-- Veja o que tem dentro do arquivo do projeto: [Arquivos de projeto](file-format.md).
-- Todos os comandos e argumentos: [Referência da linha de comando](../reference/cli.md).
+## Veja também
+
+- [Como os nodes funcionam](../terrain/nodes.md)
+- [Terreno montanhoso](../tutorials/mountains.md), a mesma ideia a partir de um grafo vazio
+- [Formatos](../export/formats.md)

@@ -44,7 +44,8 @@ web/                 the page (see knowledge/product/architecture.md)
   tests/             node tests
 docs/site/           user documentation, English at the root, Portuguese in pt-BR/
 tests/               pytest
-scripts/             rename_app.py, docs_reference.py (CLI and MCP reference pages), docs_screenshots.mjs, release.py
+scripts/             rename_app.py, docs_reference.py (CLI and MCP reference pages), docs_pictures.mjs,
+                     docs_screenshots.mjs (visual checks), tutorials/ (videos), release.py
                      (versions and release notes), make_icons.py (packaging icons from the app icon)
 packaging/           PyInstaller spec, Windows installer script, entry points, add-to-PATH scripts, user README, icons
 ymirland.cmd ymirland.sh ymirland-cli.cmd ymirland-cli.sh   launchers from a checkout
@@ -93,7 +94,7 @@ cd web; npm install; npm run build; cd ..
 .venv\Scripts\python -m pytest -q          # server tests
 cd web; npm test; cd ..                     # page tests
 .venv\Scripts\python scripts\docs_reference.py   # regenerate the CLI / MCP reference pages (--check in CI)
-node scripts\docs_screenshots.mjs           # retake the documentation screenshots (needs web/dist)
+node scripts\docs_pictures.mjs              # retake the documentation pictures (needs web/dist)
 cd docs\site; npm ci; npm run build:forge; cd ..\..   # build the documentation
 .venv\Scripts\python -m pip install -r requirements-build.txt   # then the desktop programs (knowledge/product/desktop-release.md)
 .venv\Scripts\python -m PyInstaller --noconfirm --clean packaging\ymirland.spec   # -> dist\ymirland\ (needs web/dist)

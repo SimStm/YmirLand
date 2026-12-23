@@ -4,6 +4,13 @@ The MCP server lets an AI assistant (Claude Code, Claude Desktop, Codex, Cursorâ
 per feature, the same features as the command line, so anything you can ask the assistant you can also script
 ([MCP tools](tools.md)).
 
+## TL;DR
+
+1. Add the command `ymirland-cli mcp` to the MCP settings of your assistant ([examples](#stdio)).
+2. Restart the assistant.
+3. Ask for something, for example: "Create a terrain with seed 42 and export it for Unity".
+4. The files appear in the app folder.
+
 ## Pick a transport {#transport}
 
 | Transport | When | How it runs |

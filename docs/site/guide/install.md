@@ -3,6 +3,13 @@
 YmirLand runs on Windows, macOS and Linux. There are two ways to get it: the installed program, or the source folder.
 Both work the same, and other Forge apps can use either one ([Other Forge apps](../apps/index.md)).
 
+## TL;DR
+
+1. There is no public installer yet. Get the source folder.
+2. Create the Python environment and build the page once ([commands](#source)).
+3. Start `ymirland.cmd` on Windows, or `ymirland.sh` on macOS and Linux.
+4. The welcome window appears. Pick a template.
+
 ## Installed program {#installer}
 
 When the app has releases, download the installer from its page on forge.sims.dev.br and run it. On Windows it
@@ -49,3 +56,8 @@ ymirland-cli app-info
 
 It prints the version and the [app folder](app-folder.md) as JSON. The first run creates that folder in your
 Documents and copies the examples into it.
+
+## Related
+
+- [Your first terrain](first-project.md)
+- [The app folder](app-folder.md)

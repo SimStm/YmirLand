@@ -830,7 +830,7 @@ export const STRINGS = {
   area_map: { pt: "Mapa", en: "Map" },
   area_photo: { pt: "Foto", en: "Photo" },
   area_3d: { pt: "3D", en: "3D" },
-  getAgain: { pt: "Extrair de novo", en: "Get it again" },
+  getAgain: { pt: "Importar de novo", en: "Import again" },
   useNewProject: { pt: "Novo projeto", en: "New project" },
   useAdd: { pt: "Somar ao grafo", en: "Add to the graph" },
   useReplace: { pt: "Trocar o grafo", en: "Replace the graph" },

@@ -4,12 +4,18 @@ Os apps do SIMSDEV Forge trabalham juntos: o YmirLand pode usar o AskrGarden, o 
 Forge, e eles podem usar o YmirLand. Cada app roda o outro como um programa separado, pela linha de comando, então
 não importa se o outro app está instalado ou é uma pasta de código-fonte.
 
+## TL;DR
+
+1. Instale o outro app do Forge, ou deixe a pasta do código-fonte dele ao lado desta.
+2. Abra **Arquivo → Preferências → Apps do Forge**. Ele deve estar na lista.
+3. Se não estiver, clique em **Vincular pasta…** e escolha onde ele está.
+
 ## Encontrar os outros apps {#find}
 
 Abra **Arquivo → Preferências**, aba **Apps do Forge**. Ela lista todo app do Forge encontrado neste computador, como
 ele foi encontrado e onde está.
 
-![Preferências, aba Apps do Forge](/images/ui/prefs-apps.png)
+![Preferências, aba Apps do Forge](/images/ui/prefs-apps.webp)
 
 O app procura nesta ordem e usa o primeiro que achar:
 

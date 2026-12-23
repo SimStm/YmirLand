@@ -15,36 +15,52 @@ docs the same way.
 ```
 docs/site/
   index.md, limitations.md            English pages (site root)
-  guide/ apps/ mcp/ reference/        English sections (sidebar groups in astro.config.mjs)
+  guide/ tutorials/ terrain/ view/ maps/ export/ projects/ apps/ mcp/ reference/ help/ about/
   pt-BR/...                           the same files in Brazilian Portuguese
-  public/brand/app-icon.svg           favicon
-  public/images/ui/, ui-pt/           screenshots (English / Portuguese interface)
-  public/videos/                      short demo videos, when a flow needs one
-  scripts/check-locales.mjs           en and pt-BR have the same files, headings, code blocks and images
+  public/images/ui/, ui-pt/           pictures (English / Portuguese interface), WebP
+  public/videos/                      subtitles of the tutorials: <name>-<en|pt>.vtt and .srt
+  scripts/pages.mjs                   the one list of pages: groups, order and titles of the sidebar
+  scripts/check-locales.mjs           en and pt-BR have the same files, headings, steps, tables, code and images; every
+                                      page has a TL;DR; every link, anchor and picture exists
   scripts/prepare.mjs                 Markdown → src/content/docs (git-ignored): {#id} anchors, ::: info / warning,
-                                      relative links, Portuguese screenshots, sidebar order
+                                      relative links, Portuguese pictures, video players, search descriptions,
+                                      HowTo and VideoObject data, public/llms.txt
+  src/styles/docs.css                 the video player and small adjustments
   astro.config.mjs                    Starlight; base /<slug>/docs/, locales root (en) + pt-br
 ```
 
-Pages are plain Markdown with a `# Title` line (no front matter), so they read well on GitHub too. Images are written
-once as `/images/ui/<name>.png` in both languages; `prepare.mjs` points the Portuguese page at `ui-pt/` when that file
-exists.
+Pages are plain Markdown with a `# Title` line (no front matter), so they read well on GitHub too. The first paragraph
+is the description of the page for search engines. Images are written once as `/images/ui/<name>.webp` in both
+languages; `prepare.mjs` points the Portuguese page at `ui-pt/` when that file exists.
+
+A new page goes in `scripts/pages.mjs` and in both languages. One task per page: a page that needs a second TL;DR is two
+pages.
+
+A tutorial video is one line, `[![Watch the video](<cdn>/<name>-en.jpg)](<cdn>/<name>-en.mp4)`: a picture that links to
+the film on GitHub, a player with subtitles on the site. The films live on the CDN
+(`forge/media/ymirland/<version>/`), not in the repository.
 
 ## Generated parts
 
 | What | Command | Source |
 | --- | --- | --- |
 | `reference/cli.md`, `mcp/tools.md` (en + pt-BR) | `python scripts/docs_reference.py` (`--check` in CI) | the feature registry |
-| `public/images/ui*/*.png` | `node scripts/docs_screenshots.mjs [--only a,b] [--lang en\|pt\|both]` | the real app in headless Edge/Chrome over CDP, with a scratch app folder; user paths replaced by `C:/Users/you` |
-| videos | hub `tools/demo_capture.py` (OBS) | a recorded run of the real app |
+| `public/images/ui*/*.webp` | `node scripts/docs_pictures.mjs [--only a,b] [--lang en\|pt\|both]`, then `--net` (map data) and `--busy` (Overpass out of reach) | the real app in a 1920 × 1080 headless window, with a scratch app folder; user paths replaced by `C:/Users/you` |
+| tutorial films | `node scripts/tutorials/record.mjs --only <name> --lang en\|pt --obs <hub>/tools/demo_capture.py`, then `python scripts/tutorials/edit.py` | the real app, driven step by step; `--rehearse` takes one picture per step instead of recording |
+| the Unity part of the films | `python scripts/tutorials/unity_film.py <Unity.exe>` | the package imports the exported city in a scratch project |
 
-When an app adds panels or dialogs, add shots to `SHOTS` in `docs_screenshots.mjs` (each gets a fresh page with the
-sample project open and item `i1` selected).
+`edit.py` runs the waits faster, burns the captions into the picture and writes the same text as `.srt` and `.vtt`. Do
+not run anything heavy while recording: the app slows down and steps can miss.
+
+A new panel or dialog gets a picture: one block in `SHOTS` of `docs_pictures.mjs`. `docs_screenshots.mjs` keeps the
+visual checks of the interface, which write to `out/visual`.
 
 ## Writing
 
-Every hand-written page: what it is for in one or two sentences, a picture, numbered steps, the matching command, an
-example to copy. Keep command, feature, tool, argument, field and file names in English in both languages; name menus
+Every hand-written page: what it is for in one or two sentences, a TL;DR of three to six numbered steps, a picture,
+numbered steps, the matching command, what can go wrong (table: what you see, why, fix) and related pages. The person
+is the subject ("Click", not "the user can click"); words of everyday use; no story of how the feature was made or
+tested. Keep command, feature, tool, argument, field and file names in English in both languages; name menus
 and buttons as the interface shows them in that language. Keep `limitations.md` honest.
 
 ## Build and publish

@@ -1,0 +1,49 @@
+WEBVTT
+
+00:00:02.133 --> 00:00:07.191
+Open Real map, type a place and press Enter.
+Here: Telluride, a town between mountains.
+
+00:00:07.251 --> 00:00:11.661
+The rectangle is the area: 4 km a side.
+Drag it or its corners to change it.
+
+00:00:11.721 --> 00:00:14.128
+Choose the sources. In the United States:
+
+00:00:14.168 --> 00:00:17.838
+USGS relief and NAIP aerial photo,
+both free and without a key.
+
+00:00:17.898 --> 00:00:23.014
+Turn on Include roads and buildings for streets,
+buildings and water from OpenStreetMap.
+
+00:00:23.074 --> 00:00:27.955
+Click Import area. The app shows each stage;
+it takes from seconds to a few minutes.
+
+00:00:28.015 --> 00:00:32.779
+Check the picture: blue marks buildings,
+gold marks streets, green marks land use.
+
+00:00:32.839 --> 00:00:35.955
+“3D” shows the same area as
+relief, at its real scale.
+
+00:00:36.015 --> 00:00:40.661
+New project turns it into nodes. Everything
+you know about terrains works on it.
+
+00:00:40.721 --> 00:00:45.367
+For example, winter: add Snowfield on the
+real mountains and take its Snow mask.
+
+00:00:45.427 --> 00:00:52.853
+Lay a snow colour over the photo through
+that mask and connect both to Surface.
+
+00:00:52.913 --> 00:01:02.274
+Look around. The credits of the sources
+stay on the picture and in every export.
+

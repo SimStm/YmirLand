@@ -1,0 +1,73 @@
+1
+00:00:02,132 --> 00:00:06,954
+Comece com Cristas. Apague o node Térmica:
+este terreno terá uma erosão mais forte.
+
+2
+00:00:07,014 --> 00:00:10,645
+Em Propriedades, troque Tipo para
+“Natural (cristas e vales)”.
+
+3
+00:00:10,685 --> 00:00:13,307
+As cristas passam a se dividir como as reais.
+
+4
+00:00:13,367 --> 00:00:17,425
+Na aba Terreno, suba Altitude máxima
+para 900 m e teste outra Semente.
+
+5
+00:00:17,485 --> 00:00:20,711
+Aperte Tab sobre o grafo e
+digite “Erosão por rios 62”.
+
+6
+00:00:20,751 --> 00:00:24,366
+O tipo “Vales abertos” corta as
+encostas como rios de verdade.
+
+7
+00:00:24,426 --> 00:00:28,131
+Adicione Cor de satélite e escolha
+uma paleta verde de floresta.
+
+8
+00:00:28,191 --> 00:00:31,719
+Adicione outra Cor de satélite,
+agora para o granito exposto.
+
+9
+00:00:31,779 --> 00:00:34,770
+A Camada de textura põe o
+granito sobre a floresta.
+
+10
+00:00:34,810 --> 00:00:38,307
+Com Inclinação mínima em 46,
+ele fica só no terreno íngreme.
+
+11
+00:00:38,367 --> 00:00:42,190
+Adicione Neve sobre o terreno com
+erosão e ajuste a Linha da neve.
+
+12
+00:00:42,250 --> 00:00:46,484
+Clique em “Neve” em Mapas desta
+simulação: essa máscara diz onde há neve.
+
+13
+00:00:46,544 --> 00:00:51,866
+Dê cor à neve e ponha essa camada
+por cima usando a máscara.
+
+14
+00:00:51,926 --> 00:00:55,513
+A Superfície junta altura e cor.
+É esse node que você exporta.
+
+15
+00:00:55,573 --> 00:01:03,886
+Aumente o detalhe da vista e olhe em volta.
+

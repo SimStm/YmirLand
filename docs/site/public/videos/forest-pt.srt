@@ -1,0 +1,63 @@
+1
+00:00:02,148 --> 00:00:07,572
+Comece com Cristas no tipo
+natural, com 420 m de altura.
+
+2
+00:00:07,632 --> 00:00:12,572
+Adicione Erosão por rios e suba Encher os
+vales: a água também precisa de chão plano.
+
+3
+00:00:12,632 --> 00:00:16,690
+Adicione Rio sinuoso antes da rocha:
+ele decide por onde a água passa.
+
+4
+00:00:16,750 --> 00:00:19,972
+Agora Camadas de rocha: as
+camadas duras viram degraus.
+
+5
+00:00:20,012 --> 00:00:22,984
+Onde o rio cruza um degrau,
+nasce uma queda d'água.
+
+6
+00:00:23,044 --> 00:00:28,655
+Adicione Vegetação em cadeia. As árvores crescem
+onde há solo e umidade, não nos paredões.
+
+7
+00:00:28,715 --> 00:00:32,302
+Clique em “Floresta madura” para
+ganhar a máscara da floresta.
+
+8
+00:00:32,362 --> 00:00:38,522
+Duas paletas: prado para o campo aberto
+e verde de mata para as árvores,
+
+9
+00:00:38,562 --> 00:00:40,260
+unidas pela máscara.
+
+10
+00:00:40,320 --> 00:00:47,812
+Granito nas paredes íngremes,
+com outra Camada de textura.
+
+11
+00:00:47,872 --> 00:00:56,283
+Volte ao Rio sinuoso: clique em
+“Água do rio” e pinte o rio de azul.
+
+12
+00:00:56,343 --> 00:01:04,524
+A espuma: branco, a mesma máscara do rio,
+só onde é íngreme. São as quedas d'água.
+
+13
+00:01:04,584 --> 00:01:14,474
+Junte tudo na Superfície e olhe em volta.
+

@@ -4,6 +4,13 @@ O YmirLand roda no Windows, no macOS e no Linux. Há dois jeitos de ter o app: o
 código-fonte. Os dois funcionam igual, e outros apps do Forge conseguem usar qualquer um deles
 ([Outros apps do Forge](../apps/index.md)).
 
+## TL;DR
+
+1. Ainda não há instalador público. Pegue a pasta do código-fonte.
+2. Crie o ambiente do Python e monte a página uma vez ([comandos](#source)).
+3. Abra `ymirland.cmd` no Windows, ou `ymirland.sh` no macOS e no Linux.
+4. A janela de boas-vindas aparece. Escolha um modelo.
+
 ## Programa instalado {#installer}
 
 Quando o app tiver releases, baixe o instalador na página dele em forge.sims.dev.br e execute. No Windows ele instala,
@@ -50,3 +57,8 @@ ymirland-cli app-info
 
 Ele mostra a versão e a [pasta do app](app-folder.md) em JSON. A primeira execução cria essa pasta nos seus Documentos
 e copia os exemplos para dentro dela.
+
+## Veja também
+
+- [Seu primeiro terreno](first-project.md)
+- [A pasta do app](app-folder.md)

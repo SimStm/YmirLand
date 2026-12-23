@@ -3,6 +3,12 @@
 A YmirLand project is a folder. Inside it, the document `<name>.ymirland` is plain JSON with its own extension: you
 can read it in any text editor, keep it in Git and compare versions.
 
+## TL;DR
+
+1. A project is a folder. Copy the folder to copy the project.
+2. The `.ymirland` file inside is plain JSON. Keep it in Git if you like.
+3. The `exports` folder can be deleted: the app writes it again.
+
 ## The project folder {#folder}
 
 ```text

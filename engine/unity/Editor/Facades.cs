@@ -44,8 +44,10 @@ namespace YmirLand.Editor
                 string key=style+"_"+type+(type.StartsWith("roof_")?"_12000_L":"_3000_L")+(simple?1:0);
                 if(!modules.ContainsKey(key))
                 {
+                    // A kit in the project (your own modules) wins over the one in this package.
                     var model=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/YmirLandKit/"+style+"/kit.fbx");
-                    if(!model) throw new InvalidDataException("Install YmirLandKit under Assets. Missing "+style);
+                    if(!model) model=AssetDatabase.LoadAssetAtPath<GameObject>("Packages/com.simsdev.ymirland/Kit/"+style+"/kit.fbx");
+                    if(!model) throw new InvalidDataException("Building modules not found: "+style+". Reinstall the YmirLand package.");
                     foreach(var f in model.GetComponentsInChildren<MeshFilter>()) modules[f.name]=f;
                 }
                 if(!modules.TryGetValue(key,out var result)) throw new InvalidDataException("Missing module "+key);

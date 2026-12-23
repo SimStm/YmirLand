@@ -1,14 +1,13 @@
 #!/usr/bin/env node
-// Screenshots of the app for the documentation site: drives the system Edge or Chrome headless through the DevTools
-// protocol (Node's built-in WebSocket, no npm package), as AskrGarden's docs_screenshots.mjs does.
+// Visual checks of the app: drives the system Edge or Chrome headless through the DevTools protocol (Node's built-in
+// WebSocket, no npm package) and writes to out/visual/. One mode per run:
 //
-//   node scripts/docs_screenshots.mjs [--lang en|pt|both] [--only name,name]
+//   node scripts/docs_screenshots.mjs --interaction | --extensions | --erosion | --photo | --cliff | --library
+//                                     --world | --lod | --materials | --lighting | --map | --city | --gallery
 //
-// Writes docs/site/public/images/ui/<name>.png (English) and docs/site/public/images/ui-pt/<name>.png (Portuguese;
-// the Portuguese pages use them, scripts/prepare.mjs). Needs web/dist (npm run build in web/) and .venv. The app
-// folder and the Forge app registry are scratch folders under .cache/, so your own Documents/<App> is never touched,
-// and every path of this computer is replaced by a neutral one in the pictures.
-// Add a picture: one block in SHOTS below, then reference it in the pages as /images/ui/<name>.png.
+// The pictures of the documentation site come from docs_pictures.mjs. Needs web/dist (npm run build in web/) and
+// .venv. The app folder and the Forge app registry are scratch folders under .cache/, so your own Documents/<App> is
+// never touched.
 import { spawn, spawnSync } from "node:child_process";
 import { readFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -21,7 +20,6 @@ const SLUG = "ymirland";
 const NAME = "YmirLand";
 const args = process.argv.slice(2);
 const opt = (name, def) => (args.includes(name) ? args[args.indexOf(name) + 1] : def);
-const LANGS = { en: ["en"], pt: ["pt"], both: ["en", "pt"] }[opt("--lang", "both")];
 const ONLY = opt("--only", "") ? new Set(opt("--only", "").split(",")) : null;
 const PY = process.platform === "win32" ? join(ROOT, ".venv", "Scripts", "python.exe") : join(ROOT, ".venv", "bin", "python");
 const SCRATCH = join(ROOT, ".cache", "docs-shots");
@@ -176,92 +174,6 @@ class Cdp {
   }
 }
 
-// ---- the pictures -------------------------------------------------------------------------------------------------
-// Each: name -> async (cdp, run, dialog) => clip (or undefined for the whole window). The app starts on the project
-// "Fjord" (a copy of the welcome sample) with the item "Welcome" selected.
-const SHOTS = {
-  main: async () => undefined,
-  nodes: async (cdp) => {
-    await cdp.eval('document.querySelector("[data-op=terraces]").scrollIntoView({block:"center"})');
-    await cdp.click('[data-op="terraces"]');
-    await cdp.click('[data-op="mix"]');
-    await cdp.until("window.__app.selected === 3", 5000, "mix selected");
-    await cdp.eval("(()=>{const el=document.querySelector('[data-port=b]');el.value='0';el.dispatchEvent(new Event('change',{bubbles:true}))})()");
-    await cdp.until("window.__app.doc.graph.nodes[3].b === 0",5000,"original ridges on B");
-  },
-  welcome: async (cdp, run, dialog) => cdp.rect(await dialog("welcome", "welcome", 1200)),
-  "layout-graph": async (cdp, run) => {
-    await run("layout:graph");
-    await sleep(1500);
-  },
-  display: async (cdp) => {
-    await cdp.show("display");
-    return undefined;
-  },
-  "colour-ramps": async (cdp) => {
-    await cdp.click('[data-preset="mountains"]');
-    await cdp.until("window.__app.doc.graph.nodes.some((n) => n.op === 'rampYL')", 5000, "colour node");
-    await sleep(1500);
-    await cdp.click('[data-node="' + (await cdp.eval("window.__app.doc.graph.nodes.findIndex((n) => n.op === 'rampYL')")) + '"] header');
-    await cdp.until("!!document.querySelector('[data-ramp-open]')", 5000, "colour ramp");
-    await cdp.click("[data-ramp-open]");
-    await sleep(1500);
-  },
-  // needs the internet: the world picture and the outlines come from the map services
-  "real-map": async (cdp, run) => {
-    await run("areaMap");
-    await cdp.until("!!document.querySelector('[data-map-area] [data-extract]')", 8000, "map area");
-    await sleep(6000);
-  },
-  "quick-insert": async (cdp) => {
-    await cdp.click("[data-quick-add]");
-    await cdp.until("!!document.querySelector('[data-quick] input')", 5000, "quick insert");
-    await cdp.eval("document.querySelector('[data-quick] input').focus()");
-    await cdp.send("Input.insertText", { text: "erosion" });
-    await sleep(500);
-    return cdp.rect(['[data-quick]', '[data-nodes]'], 8);
-  },
-  "menu-file": async (cdp) => {
-    await cdp.click('[data-menu="file"]');
-    return cdp.rect(['[data-menu="file"]', '.menu[role="menu"]'], 10);
-  },
-  "context-menu": async (cdp) => {
-    await cdp.click('[data-item="i2"]', "right");
-    return cdp.rect(['[data-item="i2"]', '[data-context]'], 14);
-  },
-  palette: async (cdp, run) => {
-    await run("palette");
-    await sleep(300);
-    return cdp.rect(['[cmdk-root], .palette'], 14);
-  },
-  "open-project": async (cdp, run, dialog) => cdp.rect(await dialog("projects", "open", 900)),
-  "prefs-general": async (cdp, run, dialog) => cdp.rect(await dialog("prefs", "prefs")),
-  "prefs-files": async (cdp, run, dialog) => {
-    const sel = await dialog("prefs", "prefs");
-    await cdp.click('[data-tab-id="files"]');
-    return cdp.rect(sel);
-  },
-  "prefs-apps": async (cdp, run, dialog) => {
-    const sel = await dialog("prefs", "prefs");
-    await cdp.click('[data-tab-id="apps"]');
-    await cdp.until(`!document.querySelector('.app-list')?.textContent.includes('…')`, 30000, "apps listed");
-    return cdp.rect(sel);
-  },
-  "prefs-keys": async (cdp, run, dialog) => {
-    const sel = await dialog("prefs", "prefs");
-    await cdp.click('[data-tab-id="keys"]');
-    await cdp.until(`!!document.querySelector('[data-key="openrouter"]')`, 30000, "keys listed");
-    return cdp.rect(sel);
-  },
-  toasts: async (cdp, run) => {
-    for (const id of ["demoToastOk", "demoToastWarn", "demoToastError"]) await run(id);
-    await sleep(500);
-    return cdp.rect([".toasts"], 12);
-  },
-  about: async (cdp, run, dialog) => cdp.rect(await dialog("about", "about")),
-  feedback: async (cdp, run, dialog) => cdp.rect(await dialog("feedback", "feedback")),
-};
-
 const FIXED_GRAPH = {
   nodes: [
     { op: "mountain", amount: 38 },
@@ -273,7 +185,10 @@ const FIXED_GRAPH = {
   output: 4,
 };
 
+const MODES = ["interaction", "extensions", "erosion", "photo", "cliff", "library", "world", "lod", "materials", "lighting", "map", "city", "gallery"];
+
 async function main() {
+  if (!MODES.some((m) => args.includes("--" + m))) throw new Error(`choose a check: --${MODES.join(", --")} (documentation pictures: docs_pictures.mjs)`);
   if (!existsSync(join(ROOT, "web", "dist", "index.html"))) throw new Error("web/dist missing: run npm run build in web/");
   const browser = BROWSERS.find((b) => existsSync(b));
   if (!browser) throw new Error("no Edge or Chrome found (set FORGE_BROWSER)");
@@ -815,41 +730,6 @@ async function main() {
       }
       cdp.close();
       return;
-    }
-    for (const lang of LANGS) {
-      const dir = join(ROOT, "docs", "site", "public", "images", lang === "pt" ? "ui-pt" : "ui");
-      for (const [name, take] of Object.entries(SHOTS)) {
-        if (ONLY && !ONLY.has(name)) continue;
-        // a fresh page per picture: no menu, dialog or toast left over from the previous one
-        const query="?doc="+lang+"-"+name;
-        const {identifier}=await cdp.send("Page.addScriptToEvaluateOnNewDocument",{
-          source:"localStorage.setItem("+JSON.stringify(SLUG+".prefs")+","+JSON.stringify(JSON.stringify({lang,lastProject:project,welcome:false}))+")"
-        });
-        await cdp.send("Page.navigate", {url:base+"/"+query});
-        await cdp.until("location.search==="+JSON.stringify(query)+" && window.__app?.doc.name==='Fjord' && !!document.querySelector('[data-ready]')",60000,"open "+query);
-        await cdp.send("Page.removeScriptToEvaluateOnNewDocument",{identifier});
-        if (name === "context-menu") {
-          await cdp.click("[data-notes]");
-          await cdp.click('[data-item="i1"]');
-        }
-        await sleep(400);
-        const clip = await take(cdp, run, dialog);
-        await cdp.until("!!document.querySelector('[data-ready], [data-map-area]')", 60000, "terrain generated");
-        await new Promise(resolve => setTimeout(resolve, 350));
-        await cdp.shot(dir, name, clip);
-        if (name === "real-map") {
-          await run("areaTerrain"); // the app remembers the work area
-          await sleep(1000);
-        }
-        if (name === "nodes") {
-          await run("save");
-          await cdp.until("!window.__app.dirty", 6000, "graph saved");
-          if (JSON.parse(readFileSync(project, "utf8")).graph.nodes[3].b !== 0) throw new Error("graph not saved");
-          await cdp.send("Page.reload");
-          await cdp.until("window.__app?.doc.graph?.nodes[3]?.b === 0 && !!document.querySelector('[data-ready]')", 60000, "graph reopened");
-          writeFileSync(project, initial);
-        }
-      }
     }
     cdp.close();
   } finally {

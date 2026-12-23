@@ -4,6 +4,13 @@ O servidor MCP deixa um assistente de IA (Claude Code, Claude Desktop, Codex, Cu
 uma tool por feature, as mesmas features da linha de comando, então tudo o que você pede ao assistente também dá para
 automatizar ([Ferramentas MCP](tools.md)).
 
+## TL;DR
+
+1. Adicione o comando `ymirland-cli mcp` às configurações de MCP do seu assistente ([exemplos](#stdio)).
+2. Reinicie o assistente.
+3. Peça algo, por exemplo: "Crie um terreno com semente 42 e exporte para a Unity".
+4. Os arquivos aparecem na pasta do app.
+
 ## Escolha o transporte {#transport}
 
 | Transporte | Quando | Como roda |

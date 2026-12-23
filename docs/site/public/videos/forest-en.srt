@@ -1,0 +1,61 @@
+1
+00:00:02,130 --> 00:00:07,501
+Start with natural Ridges, 420 m high.
+
+2
+00:00:07,561 --> 00:00:11,618
+Add River erosion and raise Fill
+valleys: water needs flat ground too.
+
+3
+00:00:11,678 --> 00:00:15,736
+Add Meandering river before the rock:
+it decides where the water runs.
+
+4
+00:00:15,796 --> 00:00:18,142
+Now Rock layers: hard beds become steps.
+
+5
+00:00:18,182 --> 00:00:21,265
+Where the river crosses a
+step, there is a waterfall.
+
+6
+00:00:21,325 --> 00:00:26,716
+Add Plant succession. Trees grow where there
+is soil and moisture, not on the cliffs.
+
+7
+00:00:26,776 --> 00:00:29,599
+Click “Old forest” to get
+the mask of the forest.
+
+8
+00:00:29,659 --> 00:00:33,116
+Two palettes: meadow for the open ground,
+
+9
+00:00:33,156 --> 00:00:37,403
+rainforest green for the
+trees, joined by the mask.
+
+10
+00:00:37,463 --> 00:00:44,315
+Granite on the steep walls,
+with another Texture layer.
+
+11
+00:00:44,375 --> 00:00:51,184
+Back to Meandering river: click “River
+water” and paint the river blue.
+
+12
+00:00:51,244 --> 00:00:58,650
+The foam: white, same river mask, only where
+it is steep. Those are the waterfalls.
+
+13
+00:00:58,710 --> 00:01:08,397
+Join everything in Surface and look around.
+

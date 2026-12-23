@@ -1,0 +1,43 @@
+WEBVTT
+
+00:00:02.125 --> 00:00:05.282
+Start with Ridges alone and delete Thermal.
+
+00:00:05.342 --> 00:00:10.022
+Change Kind to “Natural (ridges and
+valleys)” and lower Peak elevation to 180 m:
+
+00:00:10.062 --> 00:00:11.694
+a river needs gentle ground.
+
+00:00:11.754 --> 00:00:16.223
+Add River erosion. Raise Fill valleys
+and Deposition for a flat valley floor.
+
+00:00:16.283 --> 00:00:20.223
+Add Meandering river. It finds the
+low ground and carves its curves.
+
+00:00:20.283 --> 00:00:22.423
+Make it wider with River width.
+
+00:00:22.483 --> 00:00:27.070
+Click “River water” under Maps of this
+simulation: you get a mask of the river.
+
+00:00:27.130 --> 00:00:30.364
+Add Satellite colour with a
+meadow palette for the land.
+
+00:00:30.424 --> 00:00:33.188
+Add Linear palette with
+two blues for the water.
+
+00:00:33.248 --> 00:00:36.658
+Texture layer: land on A, water
+on B and the river on Mask.
+
+00:00:36.718 --> 00:00:45.956
+Finish with Surface and look
+at the river from above.
+

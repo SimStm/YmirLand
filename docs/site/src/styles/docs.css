@@ -1,0 +1,4 @@
+/* Tutorial videos: full width of the page, 16:9 before the poster arrives. */
+.tutorial { margin: 1.5rem 0; }
+.tutorial video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 0.5rem; background: #0c0e11; }
+.tutorial figcaption { margin-top: 0.5rem; font-size: var(--sl-text-sm); color: var(--sl-color-gray-3); }

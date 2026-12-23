@@ -38,7 +38,9 @@ docs/site/           bilingual Astro Starlight documentation                    
 tests/               pytest
 scripts/rename_app.py      turns the boilerplate into a new app
 scripts/docs_reference.py  generates the CLI and MCP reference pages from the features
-scripts/docs_screenshots.mjs  takes the documentation screenshots from the real app
+scripts/docs_pictures.mjs     takes the documentation pictures from the real app
+scripts/docs_screenshots.mjs  visual checks of the app, one mode per run
+scripts/tutorials/            records, edits and subtitles the tutorial videos
 ymirland.cmd / .sh, ymirland-cli.cmd / .sh   launchers from a checkout
 ```
 

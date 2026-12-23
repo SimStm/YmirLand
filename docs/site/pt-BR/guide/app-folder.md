@@ -3,6 +3,13 @@
 Tudo o que o YmirLand guarda fica numa pasta que você vê, copia e faz backup: os seus projetos, os exemplos, as
 configurações e os layouts salvos. Por padrão ela é `Documents/YmirLand` (a pasta Documentos).
 
+## TL;DR
+
+1. Seus projetos ficam em `Documents/YmirLand/projects`, uma pasta para cada um.
+2. As exportações vão para a pasta `exports` do projeto.
+3. Para mudar tudo de lugar, abra **Arquivo → Preferências → Pasta do app** e clique em **Alterar…**.
+4. Faça backup da pasta inteira para proteger o seu trabalho.
+
 ## O que tem dentro {#layout}
 
 ```text
@@ -33,7 +40,7 @@ de novo não precisa de rede. O cache fica abaixo de 2 GB: acima disso os downlo
 3. Responda se quer **copiar** o que a pasta atual tem para a nova. Nada é apagado da pasta atual, em nenhum dos
    casos.
 
-![Preferências, aba Pasta do app](/images/ui/prefs-files.png)
+![Preferências, aba Pasta do app](/images/ui/prefs-files.webp)
 
 **Usar o padrão** volta para `Documents/YmirLand`, e **Abrir pasta** mostra a pasta no gerenciador de arquivos. O
 mesmo na linha de comando:

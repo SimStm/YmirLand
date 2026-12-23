@@ -1,0 +1,44 @@
+1
+00:00:02,133 --> 00:00:07,363
+Adicione Cânion e apague os nodes iniciais.
+
+2
+00:00:07,423 --> 00:00:10,128
+Na aba Terreno, ponha
+Altitude máxima em 450 m.
+
+3
+00:00:10,188 --> 00:00:15,363
+Adicione Camadas de rocha e escolha “Degraus”:
+camadas duras e moles recortam as paredes.
+
+4
+00:00:15,423 --> 00:00:20,539
+Uma Erosão por rios leve abre desfiladeiros
+laterais e deixa detritos ao pé das paredes.
+
+5
+00:00:20,599 --> 00:00:23,716
+Adicione Cor de satélite com
+uma paleta seca e marrom.
+
+6
+00:00:23,776 --> 00:00:30,415
+Outra paleta, vermelho de deserto,
+vai só nas paredes íngremes.
+
+7
+00:00:30,475 --> 00:00:34,121
+A Cor levada pela água arrasta a
+cor das paredes pelas ravinas.
+
+8
+00:00:34,181 --> 00:00:37,885
+O Desgaste da cor clareia as bordas
+gastas e escurece as fendas.
+
+9
+00:00:37,945 --> 00:00:47,248
+Junte altura e cor na
+Superfície e olhe em volta.
+

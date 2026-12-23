@@ -25,7 +25,7 @@ def test_grid(count,extent):
         spec=json.loads(archive.read("unity/terrain.json"))
         assert spec==json.loads(archive.read("manifest.json"))["unity"]
         assert json.loads(archive.read("unity/Package/package.json"))["name"]=="com.simsdev.ymirland"
-        for file in ("Runtime/TerrainGrid.cs","Editor/TerrainImporter.cs","LICENSE.md"):
+        for file in ("Runtime/TerrainGrid.cs","Editor/TerrainImporter.cs","LICENSE.md","Kit/house/kit.fbx","Kit/house/kit.fbx.meta"):
             assert archive.read("unity/Package/"+file)
         n=spec["resolution"]
         assert n==estimate(SOURCE,options)["tile_resolution"]

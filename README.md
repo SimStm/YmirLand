@@ -6,7 +6,7 @@ Create reusable graph panels with the [extension SDK](knowledge/product/extensio
 
 A local SIMSDEV Forge terrain editor for artists and game developers. Source preview 0.1.0. No installer yet.
 
-![Terrain editor](docs/site/public/images/ui/main.png)
+![Terrain editor](docs/site/public/images/ui/main.webp)
 
 ## Run from source
 
@@ -23,9 +23,9 @@ and [Português](docs/site/pt-BR/index.md) for export, privacy and cache instruc
 
 Run ymirland-cli.cmd generate-terrain --seed 42 for JSON with a base64 PNG. Run ymirland-cli.cmd mcp for stdio.
 Address lookup is manual only. The Forge app registry supports discovery of PBrokkR and AskrGarden.
-Connect heights, masks and textures in a React Flow graph with 83 node types. Edit properties, draw paths and export terrain bundles. Enable [Unity tiles](engine/unity/README.md) to import up to 16 × 16 connected Terrains with baked colour layers. Choose Unreal Landscape or Houdini to include [Landscape staging](engine/unreal/README.md) or a [Python SOP](engine/houdini/README.md) in the ZIP. Native editor verification is pending. See the [node tutorials](docs/site/guide/nodes.md).
+Connect heights, masks and textures in a React Flow graph with 104 node types. Edit properties, draw paths and export terrain bundles. Enable [Unity tiles](engine/unity/README.md) to import up to 16 × 16 connected Terrains with baked colour layers. Choose Unreal Landscape or Houdini to include [Landscape staging](engine/unreal/README.md) or a [Python SOP](engine/houdini/README.md) in the ZIP. Native editor verification is pending. See the [node guide](docs/site/terrain/nodes.md) and the [video tutorials](docs/site/tutorials/index.md).
 
-Preview quality ranges from 65 to 1025 samples per side. Unity grid export supports a streaming refinement pass up to 32769 samples per side. Synthetic detail is opt-in. Base graph output supports 257–2049 pixels per side (1025 above 20 nodes, 64 nodes maximum). Real extracts are
+A graph holds up to 64 nodes and exports up to 8193 × 8193 heights ([large terrains](docs/site/terrain/large-terrains.md)). Unity grid export supports a streaming refinement pass up to 32769 samples per side. Synthetic detail is opt-in. Real extracts are
 limited to 16 tile pairs. Project save stores procedural settings and notes. Keep imported ZIP files separately.
 See [verification notes](knowledge/references/README.md). Run pytest, npm --prefix web test and npm --prefix docs/site run build:forge.
 

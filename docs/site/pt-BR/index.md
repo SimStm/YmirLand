@@ -1,37 +1,46 @@
 # YmirLand
 
-[Aprenda a criar terrenos com nodes](guide/nodes.md)
+O YmirLand cria terrenos para jogos. Monte uma paisagem com nodes, ou transforme um lugar real do mapa em terreno, ruas, prédios e árvores, e leve o resultado para Unity, Unreal, Houdini, Blender ou qualquer programa que leia alturas.
 
-Crie um terreno para um jogo ou explore o relevo de uma região real.
+![A janela do YmirLand: vistas 3D e 2D acima dos nodes, biblioteca à esquerda, propriedades à direita](/images/ui/main.webp)
 
-1. Use **Semente** 42, **Altitude** 1600 e **Erosão** 4. Arraste para girar e use a roda para aproximar.
-2. Salve os parâmetros procedurais em um projeto .ymirland. Baixe **PNG · 16 bit** e **Dados e créditos**. Os painéis laterais guardam notas e arquivos. Arquivo → Exportar gera um ZIP da saída selecionada.
-3. Escolha **Mapa real**, busque Parque Ibirapuera, selecione o resultado e clique em **Importar área**. Também é possível digitar sul, oeste, norte e leste em graus decimais.
-4. Arraste um retângulo na imagem e importe novamente. Alterne para **3D** ou baixe o ZIP com imagem, relevo, metadados e geometria opcional do OSM. A seleção geográfica é temporária.
+O YmirLand está em desenvolvimento. Ainda não há instalador público: esta documentação acompanha a versão 0.1.0.
 
-O Nominatim recebe a busca. Faça apenas consultas manuais ocasionais e evite endereços privados. AWS e EOX recebem a localização dos blocos. Para vetores, o Overpass recebe os limites e pode haver nova tentativa via private.coffee. A pasta cache/geography do app armazena respostas, inclusive endereços. Remova essa pasta para limpar o cache. Mantenha os créditos ao compartilhar. Altura em metros = min_m + pixel / 65535 × (max_m − min_m).
+## TL;DR
 
-![A janela do YmirLand com o Explorador, o Editor, as Propriedades e o Registro](/images/ui/main.png)
+1. [Abra o app](guide/install.md). A janela de boas-vindas aparece.
+2. Clique em um modelo, por exemplo **Serra**. O terreno aparece em 3D em poucos segundos.
+3. Clique em um node, mova os controles em **Propriedades** e veja o terreno mudar.
+4. Aperte `Ctrl+S` para salvar o projeto e `Ctrl+E` para exportar um ZIP com alturas, cor e malhas.
 
-## O que dá para fazer {#what}
+## Assista e acompanhe {#watch}
+
+Cada tutorial é um vídeo de cerca de um minuto, com legendas, e os mesmos passos escritos logo abaixo.
+
+| Você quer fazer… | Tutorial |
+| --- | --- |
+| montanhas com floresta, rocha e neve | [Terreno montanhoso](tutorials/mountains.md) |
+| um rio sinuoso em um vale | [Um rio cortando um vale](tutorials/river.md) |
+| uma floresta com paredões e quedas d'água | [Floresta, paredões e quedas d'água](tutorials/forest.md) |
+| desfiladeiros com camadas de rocha | [Cânions e desfiladeiros](tutorials/canyon.md) |
+| o terreno de um lugar real | [Um lugar real como terreno](tutorials/real-map.md) |
+| um bairro real na Unity | [Do mapa para a Unity](tutorials/map-to-unity.md) |
+
+## Formas de usar {#what}
 
 | Você quer… | Use |
 | --- | --- |
 | trabalhar com o mouse, com painéis que você organiza | o **app desktop** ([Tour pela interface](guide/interface.md)) |
 | automatizar ou rodar num pipeline de build | a **linha de comando**, `ymirland-cli` ([Referência da linha de comando](reference/cli.md)) |
 | deixar um assistente de IA (Claude, Codex, Cursor…) usar o app | o **servidor MCP** ([Configurar o servidor MCP](mcp/index.md)) |
-| usar o app a partir de outro app do Forge, ou usar outro app a partir dele | o **contrato de apps do Forge** ([Outros apps do Forge](apps/index.md)) |
-
-Toda feature existe em todos eles: o que o servidor MCP faz, a linha de comando também faz, e vice-versa.
+| usar com outro app do Forge | o **contrato de apps do Forge** ([Outros apps do Forge](apps/index.md)) |
 
 ## Comece por aqui {#start}
 
-1. [Instale](guide/install.md) o app, ou rode a partir da pasta do código-fonte.
-2. Siga [Seu primeiro projeto](guide/first-project.md): crie um projeto a partir de um exemplo, altere e exporte.
-3. Veja onde cada coisa fica guardada: [A pasta do app](guide/app-folder.md) e [Arquivos de projeto](guide/file-format.md).
+1. [Seu primeiro terreno](guide/first-project.md) vai de um modelo até o ZIP exportado.
+2. [Seu primeiro mapa real](guide/first-map.md) vai de um endereço até o terreno.
+3. [Como os nodes funcionam](terrain/nodes.md) explica o grafo.
 
 ## Nomes nesta documentação {#names}
 
-Comandos, features, tools do MCP, campos do arquivo e argumentos mantêm o nome original em inglês em todos os idiomas,
-escritos como `new-project`, `items` ou `--sample`. Assim a página e a linha de comando usam sempre a mesma palavra. Os
-menus e botões aparecem com o nome que o app mostra no idioma escolhido, como **Arquivo → Abrir projeto**.
+Comandos, features, tools do MCP, campos do arquivo e argumentos mantêm o nome original em inglês em todos os idiomas, escritos como `new-project`, `items` ou `--sample`. Os menus e botões aparecem com o nome que o app mostra no idioma escolhido, como **Arquivo → Abrir projeto**.

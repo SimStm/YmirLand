@@ -1,0 +1,94 @@
+// The four terrain tutorials. A caption names controls as {key}: the word the app shows in the language of the video.
+const NATURAL = { style: "natural" };
+
+/** A new project opens with Ridges and Thermal; the tutorials start from one landform. */
+async function clean(t) {
+  await t.select(1);
+  await t.app.key("Delete");
+  await t.app.until("window.__app.doc.graph.nodes.length===1", 8000);
+  await t.ready();
+}
+/** Starts from another landform instead of Ridges. */
+async function base(t, op, o) {
+  await clean(t);
+  await t.add(op, o);
+  await t.select(0);
+  await t.app.key("Delete");
+  await t.app.until("window.__app.doc.graph.nodes.length===1", 8000);
+  await t.ready();
+}
+const DAY = { sky: "day", light: 300, angle: 48, ambient: 90, exposure: 150, samples: 513 };
+
+export const mountains = {
+  view: DAY,
+  title: { en: "Mountain terrain", pt: "Terreno montanhoso" },
+  sub: { en: "Ridges, valleys cut by rivers, forest, rock and snow", pt: "Cristas, vales abertos por rios, floresta, rocha e neve" },
+  steps: [
+    [{ en: "Start with {ridges}. Delete the {thermal} node: this terrain gets a stronger erosion.", pt: "Comece com {ridges}. Apague o node {thermal}: este terreno terá uma erosão mais forte." }, clean],
+    [{ en: "In Properties, change {set_style} to “{pick_natural}”. The ridges now branch like real ones.", pt: "Em Propriedades, troque {set_style} para “{pick_natural}”. As cristas passam a se dividir como as reais." }, async (t) => { await t.select(0); await t.tab("node"); await t.settings(NATURAL); await t.ready(); }],
+    [{ en: "In the Terrain tab, raise {heightScale} to 900 m and try another {seed}.", pt: "Na aba Terreno, suba {heightScale} para 900 m e teste outra {seed}." }, (t) => t.terrain({ relief: 900, seed: 21 })],
+    [{ en: "Press Tab over the graph and type “{erodeYL} 62”. Its kind, “{pick_valleys}”, cuts the slopes like real rivers.", pt: "Aperte Tab sobre o grafo e digite “{erodeYL} 62”. O tipo “{pick_valleys}” corta as encostas como rios de verdade." }, (t) => t.add("erodeYL", { amount: 62, a: 0, set: { style: "valleys" } })],
+    [{ en: "Add {rampYL} and pick a green forest palette.", pt: "Adicione {rampYL} e escolha uma paleta verde de floresta." }, (t) => t.add("rampYL", { amount: 45, a: 1, set: { ramp: "tropical" } })],
+    [{ en: "Add a second {rampYL}, now for bare granite.", pt: "Adicione outra {rampYL}, agora para o granito exposto." }, (t) => t.add("rampYL", { amount: 55, a: 1, set: { ramp: "granite" } })],
+    [{ en: "{layerYL} puts the granite over the forest. {set_slopeLow} at 46 keeps it on steep ground only.", pt: "A {layerYL} põe o granito sobre a floresta. Com {set_slopeLow} em 46, ele fica só no terreno íngreme." }, (t) => t.add("layerYL", { amount: 100, a: 2, b: 3, c: 1, set: { slopeLow: 46, soft: 22 } })],
+    [{ en: "Add {snowfieldYL} on the eroded terrain and set the {set_line}.", pt: "Adicione {snowfieldYL} sobre o terreno com erosão e ajuste a {set_line}." }, (t) => t.add("snowfieldYL", { amount: 60, a: 1, set: { line: 55 } })],
+    [{ en: "Click “{pick_snow}” under {tapsTitle}: this mask says where the snow lies.", pt: "Clique em “{pick_snow}” em {tapsTitle}: essa máscara diz onde há neve." }, (t) => t.tap(5, "snow")],
+    [{ en: "Give the snow its colour and lay it on top through the mask.", pt: "Dê cor à neve e ponha essa camada por cima usando a máscara." }, async (t) => { await t.add("rampYL", { amount: 15, a: 5, set: { ramp: "ice-cap" } }); await t.add("layerYL", { amount: 100, a: 4, b: 7, mask: 6 }); }],
+    [{ en: "{surfaceYL} joins height and colour. This is the node you export.", pt: "A {surfaceYL} junta altura e cor. É esse node que você exporta." }, (t) => t.add("surfaceYL", { amount: 100, a: 5, b: 8 })],
+    [{ en: "Raise the detail of the view and look around.", pt: "Aumente o detalhe da vista e olhe em volta." }, async (t) => { await t.quality(1025); await t.show(); }],
+  ],
+};
+
+export const river = {
+  view: DAY,
+  title: { en: "A river across a valley", pt: "Um rio cortando um vale" },
+  sub: { en: "A wide valley, a winding river and its water painted by a mask", pt: "Um vale largo, um rio sinuoso e a água pintada por uma máscara" },
+  steps: [
+    [{ en: "Start with {ridges} alone and delete {thermal}.", pt: "Comece só com {ridges} e apague {thermal}." }, clean],
+    [{ en: "Change {set_style} to “{pick_natural}” and lower {heightScale} to 180 m: a river needs gentle ground.", pt: "Troque {set_style} para “{pick_natural}” e baixe {heightScale} para 180 m: um rio pede terreno suave." }, async (t) => { await t.select(0); await t.tab("node"); await t.settings(NATURAL); await t.terrain({ relief: 180 }); }],
+    [{ en: "Add {erodeYL}. Raise {set_fill} and {set_deposit} for a flat valley floor.", pt: "Adicione {erodeYL}. Suba {set_fill} e {set_deposit} para ter um fundo de vale plano." }, (t) => t.add("erodeYL", { amount: 60, a: 0, set: { style: "valleys", deposit: 70, fill: 80 } })],
+    [{ en: "Add {meanderYL}. It finds the low ground and carves its curves.", pt: "Adicione {meanderYL}. Ele acha a parte baixa e escava as curvas." }, (t) => t.add("meanderYL", { amount: 70, a: 1 })],
+    [{ en: "Make it wider with {set_river}.", pt: "Deixe o rio mais largo em {set_river}." }, async (t) => { await t.settings({ river: 60 }); await t.ready(); }],
+    [{ en: "Click “{pick_water}” under {tapsTitle}: you get a mask of the river.", pt: "Clique em “{pick_water}” em {tapsTitle}: você ganha uma máscara do rio." }, (t) => t.tap(2, "water")],
+    [{ en: "Add {rampYL} with a meadow palette for the land.", pt: "Adicione {rampYL} com uma paleta de prado para o solo." }, (t) => t.add("rampYL", { amount: 50, a: 2, set: { ramp: "meadow" } })],
+    [{ en: "Add {swatchYL} with two blues for the water.", pt: "Adicione {swatchYL} com dois azuis para a água." }, (t) => t.add("swatchYL", { amount: 50, a: 2, colors: ["#134a63", "#23718c"] })],
+    [{ en: "{layerYL}: land on A, water on B and the river on {maskYL}.", pt: "{layerYL}: solo em A, água em B e o rio em {maskYL}." }, (t) => t.add("layerYL", { amount: 100, a: 4, b: 5, mask: 3 })],
+    [{ en: "Finish with {surfaceYL} and look at the river from above.", pt: "Termine com {surfaceYL} e veja o rio do alto." }, async (t) => { await t.add("surfaceYL", { amount: 100, a: 2, b: 6 }); await t.quality(1025); await t.show(); }],
+  ],
+};
+
+export const forest = {
+  view: DAY,
+  title: { en: "Forest, cliffs and waterfalls", pt: "Floresta, paredões e quedas d'água" },
+  sub: { en: "Rock steps turn a river into waterfalls; plants fill the rest", pt: "Degraus de rocha criam quedas no rio; as plantas ocupam o resto" },
+  steps: [
+    [{ en: "Start with natural {ridges}, 420 m high.", pt: "Comece com {ridges} no tipo natural, com 420 m de altura." }, async (t) => { await clean(t); await t.settings(NATURAL); await t.terrain({ relief: 420 }); }],
+    [{ en: "Add {erodeYL} and raise {set_fill}: water needs flat ground too.", pt: "Adicione {erodeYL} e suba {set_fill}: a água também precisa de chão plano." }, (t) => t.add("erodeYL", { amount: 45, a: 0, set: { style: "valleys", fill: 60 } })],
+    [{ en: "Add {meanderYL} before the rock: it decides where the water runs.", pt: "Adicione {meanderYL} antes da rocha: ele decide por onde a água passa." }, (t) => t.add("meanderYL", { amount: 60, a: 1, set: { river: 70, bed: 60 } })],
+    [{ en: "Now {bedsYL}: hard beds become steps. Where the river crosses a step, there is a waterfall.", pt: "Agora {bedsYL}: as camadas duras viram degraus. Onde o rio cruza um degrau, nasce uma queda d'água." }, (t) => t.add("bedsYL", { amount: 85, a: 2, set: { style: "steps", spacing: 70, hard: 70, tilt: 4, warp: 45 } })],
+    [{ en: "Add {plantsYL}. Trees grow where there is soil and moisture, not on the cliffs.", pt: "Adicione {plantsYL}. As árvores crescem onde há solo e umidade, não nos paredões." }, (t) => t.add("plantsYL", { amount: 75, a: 3, set: { treeLine: 100, moisture: 85, deadZones: 0, canopy: 60 } })],
+    [{ en: "Click “{pick_forest}” to get the mask of the forest.", pt: "Clique em “{pick_forest}” para ganhar a máscara da floresta." }, (t) => t.tap(4, "forest")],
+    [{ en: "Two palettes: meadow for the open ground, rainforest green for the trees, joined by the mask.", pt: "Duas paletas: prado para o campo aberto e verde de mata para as árvores, unidas pela máscara." }, async (t) => { await t.add("rampYL", { amount: 50, a: 4, set: { ramp: "meadow" } }); await t.add("rampYL", { amount: 40, a: 4, set: { ramp: "tropical" } }); await t.add("layerYL", { amount: 100, a: 6, b: 7, mask: 5 }); }],
+    [{ en: "Granite on the steep walls, with another {layerYL}.", pt: "Granito nas paredes íngremes, com outra {layerYL}." }, async (t) => { await t.add("rampYL", { amount: 60, a: 4, set: { ramp: "granite" } }); await t.add("layerYL", { amount: 100, a: 8, b: 9, c: 4, set: { slopeLow: 62, breakup: 20 } }); }],
+    [{ en: "Back to {meanderYL}: click “{pick_water}” and paint the river blue.", pt: "Volte ao {meanderYL}: clique em “{pick_water}” e pinte o rio de azul." }, async (t) => { await t.tap(2, "water"); await t.add("swatchYL", { amount: 50, a: 4, colors: ["#2f7f95", "#2f7f95"] }); await t.add("layerYL", { amount: 100, a: 10, b: 12, mask: 11 }); }],
+    [{ en: "The foam: white, same river mask, only where it is steep. Those are the waterfalls.", pt: "A espuma: branco, a mesma máscara do rio, só onde é íngreme. São as quedas d'água." }, async (t) => { await t.add("swatchYL", { amount: 50, a: 4, colors: ["#f4f9fb", "#ffffff"] }); await t.add("layerYL", { amount: 100, a: 13, b: 14, c: 4, mask: 11, set: { slopeLow: 62, soft: 10, breakup: 0 } }); }],
+    [{ en: "Join everything in {surfaceYL} and look around.", pt: "Junte tudo na {surfaceYL} e olhe em volta." }, async (t) => { await t.add("surfaceYL", { amount: 100, a: 4, b: 15 }); await t.quality(1025); await t.show(); }],
+  ],
+};
+
+export const canyon = {
+  view: DAY,
+  title: { en: "Canyons and gorges", pt: "Cânions e desfiladeiros" },
+  sub: { en: "Rock layers in steps, colour bands and dust carried by water", pt: "Camadas de rocha em degraus, faixas de cor e poeira levada pela água" },
+  steps: [
+    [{ en: "Add {canyon} and delete the starter nodes.", pt: "Adicione {canyon} e apague os nodes iniciais." }, (t) => base(t, "canyon", { amount: 60 })],
+    [{ en: "In the Terrain tab, set {heightScale} to 450 m.", pt: "Na aba Terreno, ponha {heightScale} em 450 m." }, async (t) => { await t.terrain({ relief: 450 }); }],
+    [{ en: "Add {bedsYL} and choose “{pick_steps}”: hard and soft beds cut the walls.", pt: "Adicione {bedsYL} e escolha “{pick_steps}”: camadas duras e moles recortam as paredes." }, (t) => t.add("bedsYL", { amount: 85, a: 0, set: { style: "steps", spacing: 65, hard: 80, depth: 40 } })],
+    [{ en: "A light {erodeYL} opens side gorges and drops debris at the foot of the walls.", pt: "Uma {erodeYL} leve abre desfiladeiros laterais e deixa detritos ao pé das paredes." }, (t) => t.add("erodeYL", { amount: 20, a: 1, set: { style: "valleys", deposit: 60 } })],
+    [{ en: "Add {rampYL} with a dry, brown palette.", pt: "Adicione {rampYL} com uma paleta seca e marrom." }, (t) => t.add("rampYL", { amount: 60, a: 2, set: { ramp: "atlas" } })],
+    [{ en: "Another palette, desert red, goes only on the steep walls.", pt: "Outra paleta, vermelho de deserto, vai só nas paredes íngremes." }, async (t) => { await t.add("rampYL", { amount: 60, a: 2, set: { ramp: "outback" } }); await t.add("layerYL", { amount: 100, a: 3, b: 4, c: 2, set: { slopeLow: 35, soft: 14 } }); }],
+    [{ en: "{carryYL} drags the wall colour down the gullies.", pt: "A {carryYL} arrasta a cor das paredes pelas ravinas." }, (t) => t.add("carryYL", { amount: 60, a: 5, b: 2 })],
+    [{ en: "{weatherYL} lightens worn edges and darkens the cracks.", pt: "O {weatherYL} clareia as bordas gastas e escurece as fendas." }, (t) => t.add("weatherYL", { amount: 60, a: 6, b: 2 })],
+    [{ en: "Join height and colour in {surfaceYL} and look around.", pt: "Junte altura e cor na {surfaceYL} e olhe em volta." }, async (t) => { await t.add("surfaceYL", { amount: 100, a: 2, b: 7 }); await t.quality(1025); await t.show(); }],
+  ],
+};

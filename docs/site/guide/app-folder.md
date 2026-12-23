@@ -3,6 +3,13 @@
 Everything YmirLand keeps is in one folder you can see, copy and back up: your projects, the examples, the settings
 and the saved layouts. By default it is `Documents/YmirLand`.
 
+## TL;DR
+
+1. Your projects are in `Documents/YmirLand/projects`, one folder each.
+2. Exports go to the `exports` folder of the project.
+3. To move everything, open **File → Preferences → App folder** and click **Change…**.
+4. Back up the whole folder to keep your work safe.
+
 ## What is inside {#layout}
 
 ```text
@@ -33,7 +40,7 @@ Download cache** shows its size, and **Clear cache** empties it.
 3. Answer whether to **copy** what the current folder holds into the new one. Nothing is deleted from the current
    folder either way.
 
-![Preferences, App folder tab](/images/ui/prefs-files.png)
+![Preferences, App folder tab](/images/ui/prefs-files.webp)
 
 **Use the default** goes back to `Documents/YmirLand`, and **Open folder** shows the folder in your file manager. The
 same on the command line:

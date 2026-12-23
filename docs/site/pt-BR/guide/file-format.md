@@ -3,6 +3,12 @@
 Um projeto do YmirLand é uma pasta. Dentro dela, o documento `<name>.ymirland` é JSON comum com extensão própria: dá
 para ler em qualquer editor de texto, guardar no Git e comparar versões.
 
+## TL;DR
+
+1. Um projeto é uma pasta. Copie a pasta para copiar o projeto.
+2. O arquivo `.ymirland` dentro dela é JSON comum. Guarde no Git se quiser.
+3. A pasta `exports` pode ser apagada: o app a cria de novo.
+
 ## A pasta do projeto {#folder}
 
 ```text

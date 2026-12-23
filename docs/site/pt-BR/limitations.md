@@ -3,6 +3,13 @@
 O que o YmirLand não faz, para você saber antes de planejar em cima dele. Mantenha esta página honesta conforme o app
 cresce.
 
+## TL;DR
+
+1. O YmirLand roda no seu computador e ainda está em desenvolvimento.
+2. Ele faz terrenos para ver e jogar, não levantamentos nem previsões.
+3. Na Unity ele monta ruas simples e prédios modulares.
+4. Leia a parte sobre a engine que você usa antes de planejar um projeto.
+
 ## Só local {#local}
 
 O servidor de páginas escuta só em `127.0.0.1`. O servidor MCP por HTTP escuta em `127.0.0.1` por padrão; para escutar
@@ -21,4 +28,22 @@ aparecem na lista ([Outros apps do Forge](apps/index.md)).
 
 ## Terreno {#example}
 
-Até 64 nodes, 1025 pixels por lado acima de 20 nodes ou 2049 pixels por lado e 16 pares de blocos por região. A seleção de mapa é temporária. Se o Overpass falhar, o ZIP contém apenas os rasters e os metadados.
+- Um grafo tem até 64 nodes e calcula até 8193 × 8193 alturas.
+- Uma grade de alturas tem uma altura por ponto. Saliências só existem nas malhas exportadas, e cavernas não são possíveis.
+- As simulações são feitas para parecer certas. Elas não preveem como um lugar real vai erodir.
+
+## Mapas reais {#maps}
+
+- Uma importação cobre no máximo 16 blocos e, com ruas e prédios, 0,1° de lado: um bairro ou uma cidade pequena, não uma região.
+- O que falta no mapa falta no resultado. A altura dos prédios muitas vezes é estimada.
+- Os serviços de mapa podem ficar lentos ou parar. As [reservas](maps/fallbacks.md) ajudam, mas a importação precisa de internet.
+
+## Unity, Unreal e Houdini {#engines}
+
+- O pacote da Unity monta malhas de ruas simples e prédios modulares. Não tem pistas, cruzamentos de verdade, pontes, túneis, trânsito nem água ([o que ele monta](export/unity-city.md#what)).
+- Os caminhos da Unreal e do Houdini têm testes locais, mas ainda não foram conferidos dentro desses programas.
+- Mundos grandes não são carregados aos poucos com o jogo rodando.
+
+## Ainda sem release pública {#release}
+
+A versão 0.1.0 está em desenvolvimento. Não há instalador para baixar, e os arquivos podem mudar antes da primeira release.

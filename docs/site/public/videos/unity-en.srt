@@ -1,0 +1,54 @@
+1
+00:00:02,138 --> 00:00:07,078
+In Real map, find a neighbourhood. Here:
+Russian Hill, in San Francisco, 1 km a side.
+
+2
+00:00:07,138 --> 00:00:09,543
+USGS relief, NAIP photo at double detail,
+
+3
+00:00:09,583 --> 00:00:12,843
+Include roads and buildings
+and Trees seen in the photo.
+
+4
+00:00:12,903 --> 00:00:17,079
+Click Import area and check streets
+and buildings over the photo.
+
+5
+00:00:17,139 --> 00:00:21,432
+Save city.json: it carries streets,
+buildings and trees. Then New project.
+
+6
+00:00:21,492 --> 00:00:25,632
+In the Output tab, choose 2 × 2
+Unity Terrains and click Export.
+
+7
+00:00:25,692 --> 00:00:30,926
+In Unity, install the package from the ZIP and
+use Tools → YmirLand → Import Terrain Grid.
+
+8
+00:00:30,986 --> 00:00:35,573
+Import Road Splines reads city.json:
+simple road meshes that follow the ground.
+
+9
+00:00:35,633 --> 00:00:40,165
+Import Modular Buildings raises each
+footprint with doors, windows and roofs.
+
+10
+00:00:40,225 --> 00:00:44,182
+Import Vegetation plants your
+trees. These come from AskrGarden.
+
+11
+00:00:44,242 --> 00:00:51,297
+The real neighbourhood at street
+level. Rendered in Unity 6.
+
