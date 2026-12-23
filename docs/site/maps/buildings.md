@@ -45,6 +45,20 @@ From the command line: `ymirland-cli extract-area --south -23.550 --west -46.680
 
 The release is found automatically. Each area is kept in the download cache for 30 days, and importing it again needs no network. The data is ODbL 1.0, like OpenStreetMap.
 
+## False hills under tall buildings {#bare-ground}
+
+World relief was measured from above, so a block of towers is a hill in it, and its streets climb slopes that do not exist. With roads and buildings on, **Take buildings out of the relief** (on by default) lowers those hills before the city is built.
+
+1. In **Real map**, turn on **Include roads and buildings**.
+2. Leave **Take buildings out of the relief** on.
+3. **Import area**. **Area ready** says how far the ground went down at most.
+
+It changes only bumps narrower than about 240 m, near buildings of 18 m or more. It applies to **Copernicus** and to **Terrarium** where its survey saw the roofs (SRTM and EU-DEM). National models of the bare ground, and Terrarium where it uses one, as in the United States, stay as they are.
+
+The result is an estimate. In three central areas of São Paulo, compared with the city's official spot heights, the worst false hill went from 34–66 m to 13–23 m. A narrow real hill covered with towers is lowered too: turn the option off there, or use a national source from [Map sources](sources.md).
+
+From the command line: `--bare-ground false` turns it off. `metadata.json` reports the change under `bare_ground`.
+
 ## Related
 
 - [Streets, buildings and trees in Unity](../export/unity-city.md)

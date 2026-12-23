@@ -937,9 +937,28 @@ def _limit(ctx, kind, name):
     return zooms[name]
 
 
+def without_buildings(ctx, elevation, tiles, field, data, unit, result):
+    """``field`` with the hills made by tall buildings taken off, and ``result`` brought in line with it."""
+    from . import bare_ground
+    meta = result["metadata"]
+    try:
+        if not bare_ground.holds_buildings(ctx, elevation, *tiles):
+            return field
+    except (OSError, ValueError) as e:  # not knowing the survey is no reason to touch the ground or lose the area
+        meta["bare_ground"] = {"unavailable": (str(e) or type(e).__name__)[:200]}
+        return field
+    field, report = bare_ground.clean(field, data, meta, unit)
+    if report:
+        meta["bare_ground"] = report
+        result.update(output(field))
+        meta.update(min_m=result["min_m"], max_m=result["max_m"])
+    return field
+
+
 def extract(ctx, south, west, north, east, zoom=12, vectors=False, fallback=True, forest_spacing=0,
             elevation="terrarium", imagery="eox", imagery_detail=0, buildings="osm", overture_read=None,
-            vector_sources=("osm", "overture"), photo_trees=False, elevation_fallbacks=(), imagery_fallbacks=()):
+            vector_sources=("osm", "overture"), photo_trees=False, elevation_fallbacks=(), imagery_fallbacks=(),
+            bare_ground=True):
     """``elevation_fallbacks``, ``imagery_fallbacks``: sources asked in order when the main one fails. Empty here, so a
     script that measures one source never gets another; the ``extract_area`` feature has its own defaults."""
     if not (-85.051128 <= south < north <= 85.051128 and -180 <= west < east <= 180):
@@ -998,6 +1017,7 @@ def extract(ctx, south, west, north, east, zoom=12, vectors=False, fallback=True
                           "credits": [*dict.fromkeys(c for c in credits if c),
                                       *(["https://creativecommons.org/licenses/by/4.0/"] if imagery == "eox" else []),
                                       "© OpenStreetMap contributors https://www.openstreetmap.org/copyright ODbL"]}
+    tiles, unit = frame, 156543.03392*math.cos(math.radians((north+south)/2))/2**zoom
     if own:
         result["metadata"]["custom_sources"] = [custom_sources.summary(source) for source in own]
     if relief_failures:
@@ -1022,6 +1042,8 @@ def extract(ctx, south, west, north, east, zoom=12, vectors=False, fallback=True
                     if merged.get("added") or merged.get("enriched"):
                         result["metadata"]["credits"].append(merged["credit"])
                 task.step("city")
+                if bare_ground:
+                    field = without_buildings(ctx, elevation, tiles, field, data, unit, result)
                 from .city import derive
                 result["city"] = derive(data,result["metadata"],field,forest_spacing,
                                         photo if aerial else None,  # Sentinel-2 is too coarse for roofs

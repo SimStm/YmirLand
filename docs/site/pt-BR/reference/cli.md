@@ -870,7 +870,7 @@ ymirland-cli find-address --query "Curitiba"
 **Extrair região.** Consulta relevo e imagem de uma região limitada. Muda arquivos.
 
 ```text
-ymirland-cli extract-area [-h] [--south SOUTH] [--west WEST] [--north NORTH] [--east EAST] [--zoom ZOOM] [--vectors | --no-vectors] [--forest-spacing FOREST_SPACING] [--photo-trees | --no-photo-trees] [--fallback | --no-fallback] [--elevation ELEVATION] [--elevation-fallbacks LIST] [--imagery IMAGERY] [--imagery-fallbacks LIST] [--imagery-detail IMAGERY_DETAIL] [--buildings {osm,osm+overture}] [--vector-sources LIST]
+ymirland-cli extract-area [-h] [--south SOUTH] [--west WEST] [--north NORTH] [--east EAST] [--zoom ZOOM] [--vectors | --no-vectors] [--forest-spacing FOREST_SPACING] [--photo-trees | --no-photo-trees] [--bare-ground | --no-bare-ground] [--fallback | --no-fallback] [--elevation ELEVATION] [--elevation-fallbacks LIST] [--imagery IMAGERY] [--imagery-fallbacks LIST] [--imagery-detail IMAGERY_DETAIL] [--buildings {osm,osm+overture}] [--vector-sources LIST]
 ```
 
 | Argumento | Tipo | Descrição |
@@ -883,6 +883,7 @@ ymirland-cli extract-area [-h] [--south SOUTH] [--west WEST] [--north NORTH] [--
 | `--vectors` | boolean | Incluir geometria do OSM e city.json em metros locais. (padrão: `false`) |
 | `--forest-spacing` | integer | Grade florestal em metros (0 desliga, mínimo 8). (padrão: `0`; 0–100) |
 | `--photo-trees` | boolean | Com vetores e foto aérea: também colocar as árvores vistas na foto (estimativa, até 4000). (padrão: `false`) |
+| `--bare-ground` | boolean | Com vetores: tirar os morros falsos que prédios altos deixam no relevo medido de cima (Copernicus, e Terrarium onde a medição pegou os telhados). Modelos do solo limpo não mudam. (padrão: `true`) |
 | `--fallback` | boolean | Permitir private.coffee. (padrão: `true`) |
 | `--elevation` | string | Fonte do relevo. terrarium (mundo, ~30 m), usgs3dep (Estados Unidos, lidar de 1 a 10 m) , ahn (Países Baixos, lidar de 0,5 m) , ign (França, RGE ALTI de 1 a 5 m), nrw (Renânia do Norte-Vestfália, DGM1 de 1 m), bavaria (Baviera, DGM1 de 1 m, Terrarium além da fronteira) e copernicus (mundo, Copernicus DEM GLO-30, modelo de superfície, com copas e prédios) não precisam de chave; as outras usam uma chave salva (veja list_keys). custom:<id>: uma fonte que você adicionou (veja list_sources). (valores: `terrarium`, `copernicus`, `usgs3dep`, `ahn`, `ign`, `nrw`, `bavaria`, `maptiler`, `opentopography`; padrão: `terrarium`) |
 | `--elevation-fallbacks` | list of string | Fontes de relevo consultadas em ordem quando a principal falha; lista vazia significa nenhuma. elevation_failures nos metadados diz o que falhou. (padrão: `['terrarium', 'copernicus']`) |

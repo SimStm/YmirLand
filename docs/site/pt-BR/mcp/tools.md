@@ -425,6 +425,7 @@ Sem argumentos.
 | `vectors` | boolean | Incluir geometria do OSM e city.json em metros locais. (padrão: `false`) |
 | `forest_spacing` | integer | Grade florestal em metros (0 desliga, mínimo 8). (padrão: `0`; 0–100) |
 | `photo_trees` | boolean | Com vetores e foto aérea: também colocar as árvores vistas na foto (estimativa, até 4000). (padrão: `false`) |
+| `bare_ground` | boolean | Com vetores: tirar os morros falsos que prédios altos deixam no relevo medido de cima (Copernicus, e Terrarium onde a medição pegou os telhados). Modelos do solo limpo não mudam. (padrão: `true`) |
 | `fallback` | boolean | Permitir private.coffee. (padrão: `true`) |
 | `elevation` | string | Fonte do relevo. terrarium (mundo, ~30 m), usgs3dep (Estados Unidos, lidar de 1 a 10 m) , ahn (Países Baixos, lidar de 0,5 m) , ign (França, RGE ALTI de 1 a 5 m), nrw (Renânia do Norte-Vestfália, DGM1 de 1 m), bavaria (Baviera, DGM1 de 1 m, Terrarium além da fronteira) e copernicus (mundo, Copernicus DEM GLO-30, modelo de superfície, com copas e prédios) não precisam de chave; as outras usam uma chave salva (veja list_keys). custom:<id>: uma fonte que você adicionou (veja list_sources). (valores: `terrarium`, `copernicus`, `usgs3dep`, `ahn`, `ign`, `nrw`, `bavaria`, `maptiler`, `opentopography`; padrão: `terrarium`) |
 | `elevation_fallbacks` | list of string | Fontes de relevo consultadas em ordem quando a principal falha; lista vazia significa nenhuma. elevation_failures nos metadados diz o que falhou. (padrão: `['terrarium', 'copernicus']`) |

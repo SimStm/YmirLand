@@ -43,6 +43,7 @@ export type Result = {
   city?: City;
   metadata?: {
     vectors_unavailable?: boolean;
+    bare_ground?: { lowered_max_m?: number; lowered_share?: number; unavailable?: string };
     vector_failures?: { source: VectorSource }[];
     elevation_failures?: { source: string; error: string }[];
     imagery_failures?: { source: string; error: string }[];

@@ -15,7 +15,7 @@ O Copernicus DEM GLO-30 cobre o mundo com cerca de 30 m, direto do bucket públi
 1. Em **Mapa real**, escolha **Copernicus GLO-30 · AWS** em **Relevo**. O zoom do bloco vai até 14.
 2. **Importar área**. Só são baixadas as partes dos arquivos que a região usa, e elas ficam em cache.
 
-Ele é um modelo de **superfície**: copas de árvores e prédios entram nas alturas. Numa cidade ou floresta, o chão fica abaixo do que você recebe. O mar vale 0 m. Alguns países (Armênia e Azerbaijão, por exemplo) não são publicados a 30 m; ali o YmirLand usa o modelo de 90 m.
+Ele é um modelo de **superfície**: copas de árvores e prédios entram nas alturas. Numa cidade ou floresta, o chão fica abaixo do que você recebe; com ruas e prédios ligados, [os morros sob prédios altos são tirados](buildings.md#bare-ground). O mar vale 0 m. Alguns países (Armênia e Azerbaijão, por exemplo) não são publicados a 30 m; ali o YmirLand usa o modelo de 90 m.
 
 O Terrarium continua sendo o padrão. Na mesma região de São Paulo os dois concordam bem (correlação 0,96); o Copernicus fica 5,7 m mais baixo em média e vai de 733 a 822 m, contra 739 a 835 m.
 

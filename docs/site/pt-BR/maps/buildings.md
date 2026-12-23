@@ -45,6 +45,20 @@ O `city.json` tem o mesmo formato nas duas fontes: prédios e `building:part`, r
 
 A versão é descoberta sozinha. Cada região fica no cache de downloads por 30 dias, e importá-la de novo não usa a rede. Os dados são ODbL 1.0, como os do OpenStreetMap.
 
+## Morros falsos sob prédios altos {#bare-ground}
+
+O relevo mundial foi medido de cima, então um quarteirão de torres vira um morro, e as ruas sobem ladeiras que não existem. Com ruas e prédios ligados, **Tirar prédios do relevo** (ligado por padrão) abaixa esses morros antes de montar a cidade.
+
+1. Em **Mapa real**, ligue **Incluir ruas e prédios**.
+2. Deixe **Tirar prédios do relevo** ligado.
+3. **Importar área**. **Área pronta** informa quanto o chão baixou no máximo.
+
+Só mudam elevações com menos de uns 240 m de largura, perto de prédios de 18 m ou mais. Vale para o **Copernicus** e para o **Terrarium** onde a medição pegou os telhados (SRTM e EU-DEM). Modelos nacionais do solo limpo, e o Terrarium onde ele usa um deles, como nos Estados Unidos, ficam como estão.
+
+O resultado é uma estimativa. Em três áreas centrais de São Paulo, comparadas com os pontos cotados oficiais da cidade, o pior morro falso caiu de 34–66 m para 13–23 m. Um morro real estreito e coberto de torres também abaixa: desligue a opção nesse caso ou use uma fonte nacional de [Fontes de mapas](sources.md).
+
+Pela linha de comando: `--bare-ground false` desliga. O `metadata.json` informa a mudança em `bare_ground`.
+
 ## Veja também
 
 - [Ruas, prédios e árvores na Unity](../export/unity-city.md)

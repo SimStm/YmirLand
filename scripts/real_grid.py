@@ -1,6 +1,6 @@
 """Real-area Unity fixture: DEM, imagery and OSM vectors from the public endpoints (with the OSM API fallback).
 
-Usage: python scripts/real_grid.py [south west north east] [--zoom 14] [--forest 20] [--elevation usgs3dep] [--imagery naip] [--detail 2] [--size 2049] [--vector-sources osm,overture] [--out RealGrid]
+Usage: python scripts/real_grid.py [south west north east] [--zoom 14] [--forest 20] [--elevation usgs3dep] [--imagery naip] [--detail 2] [--size 2049] [--vector-sources osm,overture] [--raw-ground] [--out RealGrid]
 Writes out/RealGrid/City.zip and the isolated project out/RealGrid/Check for RealGridCheck.Run (--out: another folder name
 under out/, so two sessions do not share a Unity project). No source falls back to another except the vector ones."""
 import base64
@@ -57,7 +57,8 @@ result=geography.extract(Cache(),south,west,north,east,area["zoom"],True,forest_
                           vector_sources=sys.argv[sys.argv.index("--vector-sources")+1].split(",") if "--vector-sources" in sys.argv else ["osm","overture"],
                           elevation=sys.argv[sys.argv.index("--elevation")+1] if "--elevation" in sys.argv else "terrarium",
                           imagery=sys.argv[sys.argv.index("--imagery")+1] if "--imagery" in sys.argv else "eox",
-                          imagery_detail=opt("--detail",0),photo_trees="--photo-trees" in sys.argv)
+                          imagery_detail=opt("--detail",0),photo_trees="--photo-trees" in sys.argv,
+                          bare_ground="--raw-ground" not in sys.argv)
 if "city" not in result:
     sys.exit("No vector data from any source")
 city=result["city"]
@@ -101,6 +102,6 @@ manifest={"dependencies":{"com.simsdev.ymirland":"file:../../Fixture/unity/Packa
 (project/"Packages/manifest.json").write_text(json.dumps(manifest),encoding="utf8")
 summary=dict(source=result["metadata"].get("vector_source"),width_m=city["frame"]["width_m"],
              buildings=len(city["buildings"]),roads=len(city["roads"]),trees=len(city["vegetation"]["instances"]),
-             generated=city["vegetation"]["generated"])
+             generated=city["vegetation"].get("generated",0))
 (work/"summary.json").write_text(json.dumps(summary,indent=2),encoding="utf8")
 print(json.dumps(summary))

@@ -627,6 +627,10 @@ def source_id(ids, en, pt, **kw):
                  "forest_spacing": i("Forest grid in metres (0 off, minimum 8).", "Grade florestal em metros (0 desliga, mínimo 8).", minimum=0, maximum=100, default=0),
                  "photo_trees": b("With vectors and an aerial photo: also place the trees seen in the photo (an estimate, up to 4000).",
                                   "Com vetores e foto aérea: também colocar as árvores vistas na foto (estimativa, até 4000).", False),
+                 "bare_ground": b("With vectors: take out the false hills that tall buildings leave in relief measured from above "
+                                  "(Copernicus, and Terrarium where its survey saw the roofs). Bare-ground models are not touched.",
+                                  "Com vetores: tirar os morros falsos que prédios altos deixam no relevo medido de cima "
+                                  "(Copernicus, e Terrarium onde a medição pegou os telhados). Modelos do solo limpo não mudam.", True),
                  "fallback": b("Allow private.coffee.", "Permitir private.coffee.", True),
                  "elevation": source_id(ELEVATION_IDS,"Elevation source. terrarium (world, ~30 m), usgs3dep (United States, lidar 1-10 m) , ahn (Netherlands, lidar 0.5 m) , ign (France, RGE ALTI 1-5 m), nrw (North Rhine-Westphalia, DGM1 1 m), bavaria (Bavaria, DGM1 1 m, Terrarium past the border) and copernicus (world, Copernicus DEM GLO-30, a surface model with tree crowns and buildings) need no key; the others use a saved key (see list_keys).",
                                 "Fonte do relevo. terrarium (mundo, ~30 m), usgs3dep (Estados Unidos, lidar de 1 a 10 m) , ahn (Países Baixos, lidar de 0,5 m) , ign (França, RGE ALTI de 1 a 5 m), nrw (Renânia do Norte-Vestfália, DGM1 de 1 m), bavaria (Baviera, DGM1 de 1 m, Terrarium além da fronteira) e copernicus (mundo, Copernicus DEM GLO-30, modelo de superfície, com copas e prédios) não precisam de chave; as outras usam uma chave salva (veja list_keys).",

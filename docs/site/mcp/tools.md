@@ -425,6 +425,7 @@ No arguments.
 | `vectors` | boolean | Include OSM geometry and city.json in local metres. (default: `false`) |
 | `forest_spacing` | integer | Forest grid in metres (0 off, minimum 8). (default: `0`; 0–100) |
 | `photo_trees` | boolean | With vectors and an aerial photo: also place the trees seen in the photo (an estimate, up to 4000). (default: `false`) |
+| `bare_ground` | boolean | With vectors: take out the false hills that tall buildings leave in relief measured from above (Copernicus, and Terrarium where its survey saw the roofs). Bare-ground models are not touched. (default: `true`) |
 | `fallback` | boolean | Allow private.coffee. (default: `true`) |
 | `elevation` | string | Elevation source. terrarium (world, ~30 m), usgs3dep (United States, lidar 1-10 m) , ahn (Netherlands, lidar 0.5 m) , ign (France, RGE ALTI 1-5 m), nrw (North Rhine-Westphalia, DGM1 1 m), bavaria (Bavaria, DGM1 1 m, Terrarium past the border) and copernicus (world, Copernicus DEM GLO-30, a surface model with tree crowns and buildings) need no key; the others use a saved key (see list_keys). custom:<id>: a source you added (see list_sources). (values: `terrarium`, `copernicus`, `usgs3dep`, `ahn`, `ign`, `nrw`, `bavaria`, `maptiler`, `opentopography`; default: `terrarium`) |
 | `elevation_fallbacks` | list of string | Elevation sources asked in order when the main one fails; an empty list means none. elevation_failures in the metadata says what failed. (default: `['terrarium', 'copernicus']`) |

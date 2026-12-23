@@ -102,6 +102,7 @@ export default function MapArea({ lang, view, graph, onUse, log }: { lang: Lang;
   const [vectors, setVectors] = useState(false);
   const [forest, setForest] = useState(0);
   const [photoTrees, setPhotoTrees] = useState(false);
+  const [bareGround, setBareGround] = useState(true);
   const [mirror, setMirror] = useState(true);
   const [sources, setSources] = useState<Sources | null>(null);
   const [data, setData] = useState<Result>();
@@ -187,7 +188,7 @@ export default function MapArea({ lang, view, graph, onUse, log }: { lang: Lang;
         imagery_fallbacks: imageryReserve,
         imagery_detail: src.imagery_detail,
         forest_spacing: vectors ? forest : 0,
-        ...(vectors ? { buildings: src.buildings, vector_sources: vectorSources, photo_trees: photoTrees && aerial } : {}),
+        ...(vectors ? { buildings: src.buildings, vector_sources: vectorSources, photo_trees: photoTrees && aerial, bare_ground: bareGround } : {}),
       });
       setData(made);
       setShow("photo");
@@ -401,6 +402,12 @@ export default function MapArea({ lang, view, graph, onUse, log }: { lang: Lang;
                 {failed.map((s) => VECTOR_SOURCES[s]).join(", ")}: {T("vectorFellBackYL")} {VECTOR_SOURCES[answered]}.{answered === "overture" && " " + T("vectorNoLanesYL")}
               </small>
             )}
+            {!!data.metadata?.bare_ground?.lowered_max_m && (
+              <small role="status" data-bare-ground-done>
+                {T("bareGroundDone")} {data.metadata.bare_ground.lowered_max_m.toFixed(0)} m.
+              </small>
+            )}
+            {data.metadata?.bare_ground?.unavailable && <small role="status">{T("bareGroundUnknown")}</small>}
             {data.metadata?.vectors_unavailable && <small role="alert">{T("osmFailed")}</small>}
             <div className="yl-downloads">
               {data.bundle && (
@@ -569,6 +576,11 @@ export default function MapArea({ lang, view, graph, onUse, log }: { lang: Lang;
                 <input type="checkbox" data-photo-trees disabled={!aerial} checked={photoTrees && aerial} onChange={(e) => setPhotoTrees(e.target.checked)} />
               </label>
               <small>{T("photoTreesHelp")}</small>
+              <label title={T("bareGroundHelp")}>
+                {T("bareGround")}
+                <input type="checkbox" data-bare-ground checked={bareGround} onChange={(e) => setBareGround(e.target.checked)} />
+              </label>
+              <small>{T("bareGroundHelp")}</small>
               {(vectorSources.includes("overture") || src.buildings === "osm+overture") && (
                 <small>
                   <a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noreferrer">
