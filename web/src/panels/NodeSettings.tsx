@@ -10,7 +10,7 @@ import { rampCss } from "../viewport";
 import { Check, Slider } from "./fields";
 import type { GraphProps } from "./Graph";
 
-const WIDE: Record<string, string> = { facing: "°", spread: "°", sun: "°", windFrom: "°" };
+const WIDE: Record<string, string> = { facing: "°", spread: "°", sun: "°", windFrom: "°", towards: "°", dip: "°", tilt: "°" };
 
 export function NodeSettings({ node, lang, patch }: { node: Block; lang: Lang; patch: (update: Partial<Block>) => void }) {
   const rules = nodeSettings[node.op];
@@ -29,6 +29,8 @@ export function NodeSettings({ node, lang, patch }: { node: Block; lang: Lang; p
     if (name === "drive" && node.mask !== undefined) return <small key={name}>{T("driveMask")}</small>;
     // The altitude and slope of a layer need the height port.
     if (node.op === "layerYL" && name !== "blend" && node.c === undefined) return name === "altLow" ? <small key={name}>{T("layerNeedsHeight")}</small> : null;
+    if (node.op === "talusYL" && name === "angle" && !["scree", "repose"].includes(String(node.set?.style))) return null;
+    if (node.op === "iceCutYL" && name === "line" && node.set?.style === "sheet") return null;
     if (node.op === "levelsYL" && node.set?.auto && (name === "inLow" || name === "inHigh")) return null;
     if (rule.choices)
       return (

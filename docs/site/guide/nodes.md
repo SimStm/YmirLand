@@ -32,8 +32,8 @@ Each node produces height, a mask or a texture. The **selected node** drives the
 
 ## 5. Choose quality and export {#help}
 
-- **Resolution** controls terrain computation. **On-screen quality**, in **Display** on the view, controls the displayed mesh from 65 to 1025 samples per side, capped by resolution. Start at 129 and switch to 513 to inspect roads. Try lighting, shadows and wireframe.
-- Graphs support 64 nodes. Above 20 use at most 1025 samples. Smaller graphs support 2049. The initial draft can change when computation finishes.
+- **Resolution** controls terrain computation. **On-screen quality**, in **Display** on the view, controls the displayed mesh from 65 to 4097 samples per side, capped by resolution. Start at 129 and switch to 513 to inspect roads. Try lighting, shadows and wireframe.
+- Graphs support 64 nodes and up to 8193 samples per side ([large terrains](#large-terrains)). The initial draft can change when computation finishes.
 - Ctrl+S saves your project. Check that the flag is on the output you want and use Ctrl+E to export a ZIP. Height outputs include terrain and materials. Masks and textures export the corresponding raster. Draft builds use 257. Height region crops retain the original density.
 
 ## 6. Erode a slope with rain {#rain}
@@ -286,6 +286,16 @@ Select the grid root again and choose **Tools → YmirLand → Import Road Splin
 
 ![Synthetic road network in Unity](/images/ui/roadsUnity.png)
 
+### Arcade Road Builder
+
+If the Arcade Road Builder asset is in the Unity project, **Import Road Splines** builds its road network instead: real intersections, crosswalks, lanes, bridges and a terrain cut and filled to fit the roads. It is a separate product and is not part of YmirLand; without it the roads above are used. Nothing has to be set up.
+
+1. Import the terrain.
+2. Import the roads. The network covers only the selected grid and carries the map credits.
+3. Import buildings and trees, which then stand on the shaped ground. Imported before the roads, they stay at the old height and the Console warns you.
+
+Undo removes the network and gives the relief back. To import again without undo, delete the roads of the network first and the network after them. Road tunnels are built too and open holes in the terrain; undo closes them. Two options in **Tools → YmirLand**, kept until the Editor closes: **Use Arcade Road Builder** (on) goes back to the YmirLand roads when off, and **Footways in Arcade Road Builder** (on) also builds footways, paths and steps; a pavement that only follows a street is left out.
+
 ### Road materials
 
 Place a textures directory beside city.json before importing roads. Use road_asphalt_new for asphalt and unspecified surfaces, road_gravel for gravel, road_rural_dirt for earth and road_cobblestone for stone setts. Each folder accepts albedo.png, normal.png, ao.png and metallic_smoothness.png. The last map stores metallic in red and smoothness in alpha. The color repeats every four metres. Without albedo the importer uses a solid fallback.
@@ -477,15 +487,26 @@ The licence asks for this notice, which YmirLand adds to the metadata and shows 
 
 ## 40. Erode with rivers and cover with snow {#rivers}
 
-1. **River erosion** cuts connected valleys. **Large valleys** and **Fine valleys** set the scale, **Downcutting** how
+1. **River erosion** cuts connected valleys. **Kind** chooses **Open valleys**, with clean plains and filled basins, or
+   **Fine gullies**. **Large valleys** and **Fine valleys** set the scale, **Downcutting** how
    deep the rivers go, **Deposition** how much settles, and **Angle of repose** how steep the banks stay. Change
-   **Variant** for another drainage with the same settings.
+   **Variant** for another drainage with the same settings. **Fill valleys** spreads the sediment over the valley floors
+   as nearly level ground. For debris below cliffs, add **Rockslide** and set **Kind** to **Scree slopes**: the crests
+   stay sharp and the material rests at the **Angle of repose**. **Rest at the angle** settles every slope at that
+   angle and fills the creases with fine debris.
 2. **Snowfield** adds snow above the **Snow line**. **Avalanches** moves it off steep slopes, **Melting** takes more from
-   the side facing the sun, and **Wind** piles it up in the lee.
+   the side facing the sun, and **Wind** piles it up in the lee. **Bury detail** lets a thick pack hide the relief, and
+   **Deep snow** adds up to three times as much.
 3. Both have **Maps of this simulation** in Properties: flow, wear and deposits, or snow and avalanches. One click
    inserts the map as a mask that uses the same run, so nothing is computed twice.
 4. **Levels** changes the range and curve of a height, **Combine heights** joins two with nine modes, and **Cells**
    makes peaks, cracks or plates.
+5. For rock, **Rock layers** cuts tilted steps, **Rock slabs** breaks blocks through the slopes (raise **Cover the
+   terrain** to break all of it into ledges), and **Fractures** opens cracks. **Glacial valleys** carves as ice does:
+   **U-shaped valleys** or a **Wide ice sheet**. **Ramp** makes a slope, a cone or a dome to start from.
+6. **Mountain**, **Ridges**, **Volcano**, **Canyon** and **Archipelago** have a **Kind**. **Natural (ridges and valleys)**
+   raises the ground while rivers cut it, so the shape starts with connected valleys. **Classic** is the earlier shape;
+   saved projects keep it, and tiled worlds always use it.
 
 These nodes are numerical models tuned for looks. They do not predict a real place.
 
@@ -499,6 +520,7 @@ Drop a height file on the graph, or insert **Height file** and choose it in Prop
 | `.asc` | Esri ASCII grid; gaps are filled from the ground around them |
 | `.hgt` | SRTM tile; name it like `S23W044.hgt` for the right width |
 | `.tif`, `.tiff` | 16-bit or 32-bit float |
+| `.exr` | first channel of a flat file, without compression or with ZIP |
 | `.r16`, `.raw`, `.r32` | square grid with no header, little-endian |
 | `.png` | 16-bit grey |
 
@@ -545,3 +567,71 @@ The new source is selected at once, and it can also be a fallback. Where it has 
 The key is sealed like the other API keys, only travels over HTTPS and is never shown again. Addresses on your computer or local network are refused, redirects included, and a system proxy is not used.
 
 From the command line: `ymirland-cli add-source "My city" --kind imagery --service wms --url https://example.org/wms --layer ortho --credit "City of Example, CC BY 4.0" --rights --lat -23.5 --lon -46.6`, then `--imagery custom:my-city`. `list-sources`, `test-source` and `remove-source` manage them. MCP clients can use a source but not add one: a person has to confirm the terms.
+
+## 44. Break the rock and let it fall {#rockfall}
+
+1. Add **Rock layers** after a landform. **Tilted sheets** draws long beds across the whole terrain, flat ground too, with a few faults; **Steps** follows the altitude, as before. **Relief strength** goes past the natural size: at 100 the layers reshape the terrain.
+2. In **Fractures**, **Shifted blocks** makes each piece between the cracks sink and lean on its own.
+3. Add **Rockfall** last. Pieces break off faces steeper than the **angle of repose**, roll down and stop. Small ones pile up as gravel; large ones stay as single stones.
+   - **Number of stones** goes up to 120,000 pieces, each followed on its own. **Stone size** is the largest one.
+   - **Bounce** sends them further and spreads them sideways.
+4. Under **Maps of this simulation**, add **Stones**, **Gravel**, **Paths** or **Scars** as masks, for example to colour only the debris.
+
+Stones and slopes are measured in metres: they use the ground width of the terrain. A stone smaller than one sample only counts as gravel, so raise the resolution to see small stones. For the same reason, River erosion in **Open valleys** softens the banks of terrain that is tall for its width.
+
+## 45. Dunes, wandering rivers and plants {#dunes-rivers-plants}
+
+Three simulations change the terrain and leave maps to colour it. Add each map as a mask under **Maps of this simulation**. Sizes and slopes are measured in metres, so the ground width of the terrain matters.
+
+**Wind-blown sand** carries sand from the side the wind blows from.
+
+1. Set **Wind from** with the compass: 270 is a west wind. The long side of every dune faces it.
+2. **Amount of sand** goes from single dunes on bare rock to a sea of sand. **Dune size** is the distance between crests.
+3. **Turning wind** makes it blow from two sides in turn, which breaks long crests into shorter, crossed ones.
+4. Behind a hill the air is calm and sand piles up there. **Calm air** is that zone; **Sand** and **Dune crests** are the other maps.
+
+**Meandering river** finds the longest river of the terrain and lets it move. Bends grow, shift downstream and are cut off.
+
+1. **Time to move** is how long the river had. **River width** also sets the size of the bends.
+2. **Firm hillsides** keeps it inside its valley. A mask on the node says where the banks may give way.
+3. Maps: **River water**, **Old beds** (brighter where the river passed last), **Oxbow lakes**, **Flood plain** and **Sand bars**. On steep ground a river runs straight, so it starts to wander where the slope gets gentle.
+
+**Plant succession** grows grass, then shrubs, young trees and old forest, each preparing the ground for the next.
+
+1. **Steps** is the time. **Tree line**, **Water line** and **Moisture** say where plants can live; slopes that face **Sun from** are drier.
+2. **Dead zones** opens gaps from storms, fire and drought. Grass comes back there first. They are also a map.
+3. **Canopy height** raises the terrain under the trees. At 0 the height does not change and only the maps are made.
+
+## 46. Large terrains and the graphics card {#large-terrains}
+
+River erosion, snow, slopes that slide and the water nodes run on the graphics card when the computer has one. The result is the same as the processor's, except for differences too small to see. **Preferences → General** shows the card and lets you turn it off.
+
+1. In **Properties → Terrain**, set **Resolution** to 4097 or 8193.
+2. The views stay quick: they compute up to 2049 samples. To see 4097, choose it under **Quality** in **Display**.
+3. **Export** computes the whole size. Look at **Estimated peak** in **Output** first.
+
+On a computer with an RTX 3060 Ti, exporting the **Mountains** template with every extra file took 28 seconds at 2049, less than 2 minutes at 4097 and 7 minutes at 8193, with 9 GB of memory. The erosion was 6, 12 and 29 seconds of it.
+
+- Above 4097, rivers are drawn at 4097 and the terrain adds its own fine relief.
+- **Rock slabs**, **Fractures**, **Colour carried by water** and **Colour weathering** run on the processor and take several minutes at 8193.
+- A graph may hold a third of the computer's memory at a time. If the app says to reduce the resolution, use a smaller size or fewer nodes with textures.
+- A Unity terrain has at most 4097 samples per side: use **2 × 2** tiles for 8193. An Unreal Landscape is made at up to 2017.
+
+From the command line: `ymirland-cli graphics-card` shows the card and `ymirland-cli graphics-card --no-use` turns it off.
+
+## 47. Send heights to other programs {#exchange-formats}
+
+In **Properties → Output**, mark the files to add to the ZIP under **More files in the ZIP**:
+
+| File | What it holds | Use it for |
+| --- | --- | --- |
+| `height.exr` | heights in metres, 32-bit | displacement in Blender, Houdini, Maya and compositors |
+| `height.tif` | heights in metres, 32-bit, with the metres per sample | maps and other terrain tools |
+| `terrain.glb` | mesh with colour, roughness, shade and relief | web pages, Blender, Godot and viewers |
+
+- A mask output gives `mask.exr` and `mask.tif`, and nodes marked for export get theirs in `layers/`.
+- The 32-bit files keep every digit; the 16-bit PNG and R16 have 65,536 steps between the lowest and the highest point.
+- The GLB mesh has 513 vertices per side, or the ones chosen by **Mesh error target**. Finer relief is in its normal map. Its pictures have up to 4097 pixels per side.
+- The app also reads `.exr` heights: add them like the other [height files](#height-files).
+
+From the command line: `ymirland-cli build-terrain Fjord --formats '["exr","tiff","glb"]'`.

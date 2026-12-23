@@ -99,6 +99,14 @@ export function Display({ lang, view, setView, pose, setPose, flat }: { lang: La
               <Slider label={T("ambientLight")} unit="%" max={300} value={view.ambient} initial={100} resetLabel={reset} onChange={(ambient) => set({ ambient })} />
               <Slider label={T("exposure")} unit="%" min={10} max={300} value={view.exposure} initial={100} resetLabel={reset} onChange={(exposure) => set({ exposure })} />
               <Slider label={T("mistYL")} value={view.mist} initial={0} resetLabel={reset} onChange={(mist) => set({ mist })} />
+              <Slider label={T("bounceLight")} unit="%" max={300} value={view.bounce ?? 100} initial={100} resetLabel={reset} onChange={(bounce) => set({ bounce })} />
+              <Slider label={T("valleyFog")} value={view.valleyFog ?? 0} initial={0} resetLabel={reset} onChange={(valleyFog) => set({ valleyFog })} />
+              {!!view.valleyFog && (
+                <>
+                  <Slider label={T("fogTop")} unit="%" value={view.fogTop ?? 30} initial={30} resetLabel={reset} onChange={(fogTop) => set({ fogTop })} />
+                  <Slider label={T("fogRays")} unit="%" value={view.fogRays ?? 70} initial={70} resetLabel={reset} onChange={(fogRays) => set({ fogRays })} />
+                </>
+              )}
               <Check label={T("shadowYL")} checked={view.shadows} onChange={(shadows) => set({ shadows })} data-shadows />
               <Check label={T("fullLightingYL")} checked={view.fullLighting ?? true} onChange={(fullLighting) => set({ fullLighting })} data-lighting />
               {(view.fullLighting ?? true) && (
@@ -113,6 +121,7 @@ export function Display({ lang, view, setView, pose, setPose, flat }: { lang: La
           <Check label={T("wireYL")} checked={view.wire} onChange={(wire) => set({ wire })} data-wire />
           <h4>{T("camera")}</h4>
           <Slider label={T("fieldOfView")} unit="°" min={15} max={90} value={view.fov} initial={38} resetLabel={reset} onChange={(fov) => set({ fov })} />
+          <Slider label={T("eyeHeight")} unit="m" min={1} max={200} value={view.eyeHeight ?? 2} initial={2} resetLabel={reset} onChange={(eyeHeight) => set({ eyeHeight })} />
           <div className="yl-presets">
             {Object.entries(CAMERAS).map(([k, p]) => (
               <button type="button" key={k} data-camera={k} onClick={() => setPose(p)}>
@@ -152,7 +161,7 @@ export function Display({ lang, view, setView, pose, setPose, flat }: { lang: La
       <label>
         {T("qualityYL")}
         <select data-quality value={view.samples} onChange={(e) => set({ samples: +e.target.value })}>
-          {[65, 129, 257, 513, 1025].map((s) => (
+          {[65, 129, 257, 513, 1025, 2049, 4097].map((s) => (
             <option key={s} value={s}>
               {s} × {s}
             </option>

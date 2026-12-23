@@ -2,6 +2,10 @@
 
 ## 0.1.0 — Unreleased
 
+- [Terrain depth](knowledge/changes/2026-12-23/terrain-depth/README.md): rockfall, wind-blown sand, meandering rivers and plant succession; a denser 3D view with bounced light, valley fog and a walking camera; simulations on the graphics card; terrains up to 8193; EXR, 32-bit TIFF and GLB exports.
+- Natural landforms, resting slopes and an ice sheet: Mountain, Ridges, Volcano, Canyon and Archipelago can start with connected valleys; Rockslide, Glacial valleys and Rock slabs gain a new kind each; four starting templates erode with Open valleys.
+- [Open valleys, deep snow and rock nodes](knowledge/changes/2026-12-22/open-valleys-rock/README.md): River erosion opens clean valleys and fills basins, Snowfield can bury the relief, and Rock layers, Rock slabs, Fractures, Glacial valleys and Ramp are new.
+- Scree slopes and filled valleys: Rockslide can leave debris at the angle of repose below sharp crests, and River erosion can level valley floors.
 - [Guessed road widths respect the buildings](knowledge/changes/2026-12-22/fitted-roads/README.md) in extracted cities.
 - [Roads by Arcade Road Builder when it is installed](knowledge/changes/2026-12-22/arcade-roads/README.md): Import Road Splines builds its network, with intersections and bridges; without the asset nothing changes.
 - [Stations, platforms and unbuilt roads are no longer drawn as roads](knowledge/changes/2026-12-22/not-roads/README.md) in extracted cities.

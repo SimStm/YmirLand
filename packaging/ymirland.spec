@@ -36,7 +36,7 @@ for notice in ("THIRD_PARTY_NOTICES.txt", "SOURCE.md"):  # shipped when the repo
 BINARIES = []
 HIDDEN = []
 DATAS += copy_metadata("numpy")
-for package in ("shapely",):  # its GEOS library and data files
+for package in ("shapely", "wgpu"):  # the GEOS library; the wgpu-native library and its headers
     pkg_datas, pkg_binaries, pkg_hidden = collect_all(package)
     DATAS += pkg_datas
     BINARIES += pkg_binaries

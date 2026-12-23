@@ -1,6 +1,23 @@
 {
- "taps": {"erodeYL": ["flow", "wear", "deposits"], "snowfieldYL": ["snow", "slip"]},
+ "taps": {"erodeYL": ["flow", "wear", "deposits"], "snowfieldYL": ["snow", "slip"], "rockfallYL": ["stones", "gravel", "paths", "scars"],
+  "windSandYL": ["sand", "shelter", "crests"], "meanderYL": ["water", "oldBeds", "oxbows", "plain", "bars"],
+  "plantsYL": ["forest", "young", "shrubs", "grass", "dead"]},
  "settings": {
+  "ridges": {
+   "style": {"default": "classic", "choices": ["classic", "natural"]}
+  },
+  "mountain": {
+   "style": {"default": "classic", "choices": ["classic", "natural"]}
+  },
+  "volcano": {
+   "style": {"default": "classic", "choices": ["classic", "natural"]}
+  },
+  "canyon": {
+   "style": {"default": "classic", "choices": ["classic", "natural"]}
+  },
+  "islands": {
+   "style": {"default": "classic", "choices": ["classic", "natural"]}
+  },
   "rampYL": {
    "ramp": {"default": "alpine-forest", "choices": ["alpine-forest", "tropical", "cloud-forest", "boreal", "highland-moor", "green-volcano", "meadow", "southern-range", "savanna", "cerrado", "mediterranean", "steppe", "chaparral", "outback", "canyon", "sandstone", "wadi", "rust-hills", "atlas", "sand-sea", "orange-dunes", "pale-desert", "salt-edge", "stone-desert", "altiplano", "granite", "dolomite", "dark-slate", "high-karakoram", "bare-andes", "zagros", "basalt", "black-lava", "ash-island", "old-crater", "ice-cap", "fjord-ice", "patagonia-ice", "arctic-tundra", "snow-peaks"]},
    "drive": {"default": "height", "choices": ["height", "slope", "flow", "cavity"]},
@@ -42,13 +59,19 @@
    "streams": {"default": 50, "min": 0, "max": 100}
   },
   "erodeYL": {
+   "style": {"default": "threads", "choices": ["threads", "valleys"]},
    "size": {"default": 60, "min": 0, "max": 100},
    "detail": {"default": 60, "min": 0, "max": 100},
    "downcut": {"default": 50, "min": 0, "max": 100},
    "deposit": {"default": 40, "min": 0, "max": 100},
+   "fill": {"default": 0, "min": 0, "max": 100},
    "softness": {"default": 40, "min": 0, "max": 100},
    "angle": {"default": 45, "min": 0, "max": 100},
    "variant": {"default": 0, "min": 0, "max": 999}
+  },
+  "talusYL": {
+   "style": {"default": "smooth", "choices": ["smooth", "scree", "repose"]},
+   "angle": {"default": 45, "min": 0, "max": 100}
   },
   "snowfieldYL": {
    "line": {"default": 35, "min": 0, "max": 100},
@@ -58,10 +81,13 @@
    "melt": {"default": 20, "min": 0, "max": 100},
    "sun": {"default": 180, "min": 0, "max": 360},
    "wind": {"default": 25, "min": 0, "max": 100},
-   "windFrom": {"default": 270, "min": 0, "max": 360}
+   "windFrom": {"default": 270, "min": 0, "max": 360},
+   "bury": {"default": 0, "min": 0, "max": 100},
+   "deep": {"default": 0, "min": 0, "max": 100}
   },
   "tapYL": {
-   "map": {"default": "flow", "choices": ["flow", "wear", "deposits", "snow", "slip"]}
+   "map": {"default": "flow", "choices": ["flow", "wear", "deposits", "snow", "slip", "stones", "gravel", "paths", "scars",
+    "sand", "shelter", "crests", "water", "oldBeds", "oxbows", "plain", "bars", "forest", "young", "shrubs", "grass", "dead"]}
   },
   "levelsYL": {
    "auto": {"default": 0, "min": 0, "max": 1},
@@ -73,6 +99,71 @@
   },
   "mergeYL": {
    "mode": {"default": "blend", "choices": ["blend", "add", "subtract", "multiply", "screen", "max", "min", "difference", "overlay"]}
+  },
+  "gradientYL": {
+   "shape": {"default": "slope", "choices": ["slope", "cone", "dome"]},
+   "towards": {"default": 90, "min": 0, "max": 360}
+  },
+  "bedsYL": {
+   "style": {"default": "steps", "choices": ["steps", "sheets"]},
+   "depth": {"default": 0, "min": 0, "max": 100},
+   "spacing": {"default": 25, "min": 0, "max": 100},
+   "hard": {"default": 55, "min": 0, "max": 100},
+   "tilt": {"default": 12, "min": 0, "max": 60},
+   "dip": {"default": 60, "min": 0, "max": 360},
+   "warp": {"default": 30, "min": 0, "max": 100},
+   "variant": {"default": 0, "min": 0, "max": 999}
+  },
+  "slabsYL": {
+   "block": {"default": 40, "min": 0, "max": 100},
+   "density": {"default": 45, "min": 0, "max": 100},
+   "cover": {"default": 0, "min": 0, "max": 100},
+   "dip": {"default": 60, "min": 0, "max": 360},
+   "variant": {"default": 0, "min": 0, "max": 999}
+  },
+  "rockfallYL": {
+   "angle": {"default": 45, "min": 0, "max": 100},
+   "count": {"default": 50, "min": 0, "max": 100},
+   "stone": {"default": 45, "min": 0, "max": 100},
+   "gravel": {"default": 50, "min": 0, "max": 100},
+   "bounce": {"default": 40, "min": 0, "max": 100},
+   "variant": {"default": 0, "min": 0, "max": 999}
+  },
+  "windSandYL": {
+   "windFrom": {"default": 270, "min": 0, "max": 360},
+   "dune": {"default": 35, "min": 0, "max": 100},
+   "turning": {"default": 0, "min": 0, "max": 100},
+   "variant": {"default": 0, "min": 0, "max": 999}
+  },
+  "meanderYL": {
+   "rivers": {"default": 1, "min": 1, "max": 4},
+   "river": {"default": 40, "min": 0, "max": 100},
+   "bed": {"default": 50, "min": 0, "max": 100},
+   "banks": {"default": 40, "min": 0, "max": 100},
+   "variant": {"default": 0, "min": 0, "max": 999}
+  },
+  "plantsYL": {
+   "treeLine": {"default": 75, "min": 0, "max": 100},
+   "shore": {"default": 0, "min": 0, "max": 100},
+   "moisture": {"default": 55, "min": 0, "max": 100},
+   "clumps": {"default": 50, "min": 0, "max": 100},
+   "deadZones": {"default": 35, "min": 0, "max": 100},
+   "canopy": {"default": 50, "min": 0, "max": 100},
+   "sun": {"default": 180, "min": 0, "max": 360},
+   "variant": {"default": 0, "min": 0, "max": 999}
+  },
+  "jointsYL": {
+   "cells": {"default": 9, "min": 2, "max": 60},
+   "width": {"default": 25, "min": 0, "max": 100},
+   "shift": {"default": 0, "min": 0, "max": 100},
+   "warp": {"default": 45, "min": 0, "max": 100},
+   "variant": {"default": 0, "min": 0, "max": 999}
+  },
+  "iceCutYL": {
+   "style": {"default": "trough", "choices": ["trough", "sheet"]},
+   "line": {"default": 15, "min": 0, "max": 100},
+   "load": {"default": 50, "min": 0, "max": 100},
+   "firm": {"default": 25, "min": 0, "max": 100}
   },
   "cellsYL": {
    "cells": {"default": 8, "min": 2, "max": 64},

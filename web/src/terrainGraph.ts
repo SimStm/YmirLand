@@ -1,4 +1,4 @@
-import { catalog, optionalPorts, taps, type Op, type TerrainGraph } from "./items.ts";
+import { catalog, optionalPorts, starting, taps, type Op, type TerrainGraph } from "./items.ts";
 export type Block = TerrainGraph["nodes"][number];
 export const keys = ["a","b","mask","c"] as const;
 export const operations = Object.keys(catalog) as Op[];
@@ -76,7 +76,7 @@ export function removeNodes(g:TerrainGraph, ids:number[]):TerrainGraph {
 export function append(g:TerrainGraph,op:Op,extra:Partial<Block>={}):TerrainGraph {
   if(g.nodes.length>=64) return g;
   const spec = catalog[op];
-  const n:Block={op,amount:spec.amount,...extra};
+  const n:Block={op,amount:spec.amount,...(starting[op]&&{set:{...starting[op]}}),...extra};
   if(op==="stackYL" && !n.layers)n.layers=[{op:"terraces",amount:8},{op:"smoothYL",amount:10}];
   const order=[g.output,...g.nodes.map((_,i)=>i).reverse().filter(i=>i!==g.output)];
   keys.forEach((k,i)=>{

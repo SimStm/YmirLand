@@ -7,7 +7,12 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { Sky } from "three/addons/objects/Sky.js";
 import type { Result } from "../evaluate";
 import { t } from "../i18n";
+import { choose, denseUniforms, heightTexture, PATCH, patchGeometry, patchVertex, pyramid, type DenseUniforms } from "../denseMesh";
+import { lightField, type LightField } from "../lightField";
+import { coarser, heightAt, reliefOfResult, type Relief } from "../relief";
 import { terrainLod } from "../terrainLod";
+import { fogUniforms, fogVolume, patchFog, placeFog, type FogUniforms } from "../valleyFog";
+import { startWalk } from "../walk";
 import type { Lang } from "../types";
 import type { Frame } from "./Photo";
 import { imageUrl, metresPerUnit, type Pose } from "../viewport";
@@ -33,9 +38,35 @@ interface Rig extends Stage {
   radius: number;
   lod?: ReturnType<typeof terrainLod>;
   updateMesh: (full?: boolean) => void;
+  light: LightField;
+  bounce: { value: number };
+  fog: FogUniforms;
+  fogBox: THREE.Mesh;
+  dense: DenseUniforms;
+  /** the patches of a dense relief, and what turns its samples into scene units */
+  patches?: { levels: ReturnType<typeof pyramid>; side: number; unit: number; metres: number; base: number };
+  /** half the relief's width and depth, and its top, in scene units */
+  half: [number, number];
+  top: number;
 }
 
 const FAR_POSE: Pose = { offset: [1.41, 1.21, 1.82], pan: [0, 0, 0] };
+
+/** Everything the relief's shader adds: a dense grid, light from other slopes, fog in the valleys, and the lines below. */
+function reliefShader(material: THREE.MeshStandardMaterial, contour: { value: number }, cells: { value: number }, dense: DenseUniforms, light: LightField, bounce: { value: number }, fog: FogUniforms) {
+  withLines(material, contour, cells);
+  const lines = material.onBeforeCompile;
+  material.onBeforeCompile = (shader, renderer) => {
+    lines.call(material, shader, renderer);
+    patchVertex(shader, dense);
+    patchFog(shader, fog);
+    shader.uniforms.bounceMap = light.bounce;
+    shader.uniforms.bounceStrength = bounce;
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nuniform sampler2D bounceMap;\nuniform float bounceStrength;")
+      .replace("#include <aomap_fragment>", "#include <aomap_fragment>\nif (bounceStrength > 0.0) reflectedLight.indirectDiffuse += diffuseColor.rgb * texture2D(bounceMap, reliefUv).rgb * bounceStrength;");
+  };
+}
 
 /** Lines one pixel wide at any distance: contours every `contour` scene units of height, and a `cells` x `cells` mesh. */
 function withLines(material: THREE.MeshStandardMaterial, contour: { value: number }, cells: { value: number }) {
@@ -44,7 +75,7 @@ function withLines(material: THREE.MeshStandardMaterial, contour: { value: numbe
     shader.uniforms.meshCells = cells;
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", "#include <common>\nvarying float reliefY;\nvarying vec2 reliefUv;")
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\nreliefY = position.y;\nreliefUv = uv;");
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nreliefY = transformed.y;\n#ifdef DENSE\nreliefUv = denseUv;\n#else\nreliefUv = uv;\n#endif");
     shader.fragmentShader = shader.fragmentShader
       .replace("#include <common>", "#include <common>\nvarying float reliefY;\nvarying vec2 reliefUv;\nuniform float contourStep;\nuniform float meshCells;")
       .replace(
@@ -68,8 +99,7 @@ function withLines(material: THREE.MeshStandardMaterial, contour: { value: numbe
 }
 
 /** Walls from the terrain's edge down to a common floor, so it reads as a solid block. */
-function blockSides(geometry: THREE.PlaneGeometry, n: number, floor: number) {
-  const p = geometry.attributes.position;
+function blockSides(p: { getX: (i: number) => number; getY: (i: number) => number; getZ: (i: number) => number }, n: number, floor: number) {
   const rim: number[] = [];
   for (let i = 0; i < n; i++) rim.push(i);
   for (let i = 1; i < n; i++) rim.push(i * n + n - 1);
@@ -97,6 +127,8 @@ export function Landscape({
   zoom,
   grid,
   spin,
+  walk,
+  onWalkEnd,
   onStage,
 }: {
   data: Result;
@@ -108,6 +140,9 @@ export function Landscape({
   zoom: number;
   grid: boolean;
   spin: boolean;
+  /** first-person camera on the ground */
+  walk?: boolean;
+  onWalkEnd?: () => void;
   onStage: (stage: Stage | null) => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
@@ -116,6 +151,8 @@ export function Landscape({
   const tolerance = useRef(0);
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(0);
+  /** counts loaded pictures: the light between slopes takes their colours */
+  const [painted, setPainted] = useState(0);
   const stageRef = useRef(onStage);
   stageRef.current = onStage;
 
@@ -140,11 +177,19 @@ export function Landscape({
     const contour = { value: 0 };
     const cells = { value: 0 };
     const material = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.95, metalness: 0 });
-    withLines(material, contour, cells);
+    const light = lightField();
+    const bounce = { value: 0 };
+    const fog = fogUniforms(light);
+    const dense = denseUniforms();
+    reliefShader(material, contour, cells, dense, light, bounce, fog);
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
     mesh.castShadow = mesh.receiveShadow = true;
+    mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide });
+    mesh.customDepthMaterial.onBeforeCompile = (shader) => patchVertex(shader, dense);
+    const fogBox = fogVolume(fog);
     const sides = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ color: 0x4a4239, roughness: 1, side: THREE.DoubleSide }));
     sides.castShadow = true;
+    sides.material.onBeforeCompile = (shader) => patchFog(shader, fog);
     const sun = new THREE.DirectionalLight(0xffffff, 3);
     sun.shadow.mapSize.set(2048, 2048);
     Object.assign(sun.shadow.camera, { left: -1.6, right: 1.6, bottom: -1.6, top: 1.6, near: 0.1, far: 10 });
@@ -158,11 +203,27 @@ export function Landscape({
     sky.visible = false;
     const floor = new THREE.GridHelper(12, 48, 0x5c6b7a, 0x3a4552);
     Object.assign(floor.material, { transparent: true, opacity: 0.5, depthWrite: false });
-    scene.add(mesh, sides, sun, ambient, sky, floor);
+    scene.add(mesh, sides, sun, ambient, sky, floor, fogBox);
 
     const updateMesh = (full = false) => {
       const r = rig.current;
       if (!r) return;
+      if (r.patches) {
+        const { levels, side, unit, metres, base } = r.patches;
+        const tall = mesh.scale.y || 1;
+        const local = new THREE.Vector3(camera.position.x / unit + (side - 1) / 2, camera.position.y / tall / unit, camera.position.z / unit + (side - 1) / 2);
+        const lines = renderer.domElement.height / (2 * Math.tan((camera.fov * Math.PI) / 360) / camera.zoom);
+        // One sample covers about a pixel and a half before every second one is dropped.
+        const detail = full ? 1e6 : Math.max(4, lines / ((tolerance.current || 1.5) * PATCH));
+        const chosen = choose(levels, { x: local.x, y: local.y + base / metres, z: local.z }, metres, detail);
+        const at = r.mesh.geometry.getAttribute("patchAt") as THREE.InstancedBufferAttribute;
+        (at.array as Float32Array).set(chosen.list);
+        at.needsUpdate = true;
+        (r.mesh.geometry as unknown as THREE.InstancedBufferGeometry).instanceCount = chosen.count;
+        r.dense.denseEye.value.set(local.x, local.y, local.z, detail * PATCH);
+        if (label.current && !full) label.current.textContent = "△ " + (chosen.count * 2 * PATCH * PATCH).toLocaleString();
+        return;
+      }
       const pixels = full ? 0 : tolerance.current;
       const geometry = r.mesh.geometry;
       const index = geometry.getIndex();
@@ -189,7 +250,9 @@ export function Landscape({
       renderer.render(scene, camera);
     };
     const r: Rig = {
-      mesh, scene, sun, ambient, sky, draw, controls, renderer, camera, sides, contour, cells, updateMesh,
+      mesh, scene, sun, ambient, sky, draw, controls, renderer, camera, sides, contour, cells, updateMesh, light, bounce, fog, fogBox, dense,
+      half: [1, 1],
+      top: 0,
       grid: floor,
       pmrem: new THREE.PMREMGenerator(renderer),
       center: new THREE.Vector3(),
@@ -225,10 +288,13 @@ export function Landscape({
       rig.current = null;
       resize.disconnect();
       controls.dispose();
-      for (const o of [mesh, sides]) {
+      for (const o of [mesh, sides, fogBox]) {
         o.geometry.dispose();
-        o.material.dispose();
+        (o.material as THREE.Material).dispose();
       }
+      mesh.customDepthMaterial?.dispose();
+      dense.denseHeights.value?.dispose();
+      light.dispose();
       floor.dispose();
       sky.geometry.dispose();
       sky.material.dispose();
@@ -248,29 +314,56 @@ export function Landscape({
     // World cells keep absolute heights (Unity baseY = 0); other terrains start at their lowest point, as exported.
     const base = data.world_range ? 0 : data.min_m;
     const scale = 1 / metresPerUnit(data, widthM);
-    const n = data.preview.length;
     const ratio = data.metadata ? data.metadata.width / data.metadata.height : 1;
-    const geometry = new THREE.PlaneGeometry(2 * Math.min(1, ratio), 2 / Math.max(1, ratio), n - 1, n - 1);
-    geometry.rotateX(-Math.PI / 2);
-    const pos = geometry.attributes.position;
-    let i = 0;
-    for (const row of data.preview) for (const v of row) pos.setY(i++, (v - base) * scale);
-    if (data.displacement) {
-      const [east, south] = data.displacement.direction;
-      data.displacement.shift.flat().forEach((s, k) => {
-        pos.setX(k, pos.getX(k) + 2 * east * s);
-        pos.setZ(k, pos.getZ(k) + 2 * south * s);
-      });
-    }
-    geometry.computeVertexNormals();
-    r.mesh.geometry.dispose();
-    r.mesh.geometry = geometry;
-    r.lod = undefined;
+    const half: [number, number] = [Math.min(1, ratio), 1 / Math.max(1, ratio)];
+    // Patches need square samples; a longer region shows as one plain grid.
+    const dense = !!data.heights && ratio === 1;
+    const relief = dense ? reliefOfResult(data) : coarser(reliefOfResult(data), 1025);
+    const n = relief.side;
     const floor = Math.min(0, (data.min_m - base) * scale) - 0.045;
+    r.dense.denseHeights.value?.dispose();
+    r.dense.denseHeights.value = null;
+    r.patches = undefined;
+    r.lod = undefined;
+    r.mesh.geometry.dispose();
     r.sides.geometry.dispose();
-    r.sides.geometry = blockSides(geometry, n, floor);
+    const defines = (r.mesh.material.defines ??= {});
+    const depth = r.mesh.customDepthMaterial as THREE.MeshDepthMaterial;
+    if (dense) {
+      const unit = 2 / (n - 1);
+      r.patches = { levels: pyramid(relief), side: n, unit, metres: unit / scale, base };
+      r.dense.denseHeights.value = heightTexture(relief);
+      r.dense.denseGrid.value.set(n, unit, scale, base);
+      r.mesh.geometry = patchGeometry(((n - 1) / PATCH) ** 2) as unknown as THREE.PlaneGeometry;
+      r.mesh.frustumCulled = false;
+      defines.DENSE = "";
+      depth.defines = { ...depth.defines, DENSE: "" };
+      r.sides.geometry = blockSides({ getX: (k) => (k % n) * unit - 1, getY: (k) => (relief.heights[k] - base) * scale, getZ: (k) => Math.floor(k / n) * unit - 1 }, n, floor);
+    } else {
+      const geometry = new THREE.PlaneGeometry(2 * half[0], 2 * half[1], n - 1, n - 1);
+      geometry.rotateX(-Math.PI / 2);
+      const pos = geometry.attributes.position;
+      relief.heights.forEach((v, i) => pos.setY(i, (v - base) * scale));
+      if (data.displacement) {
+        const [east, south] = data.displacement.direction;
+        data.displacement.shift.flat().forEach((s, k) => {
+          pos.setX(k, pos.getX(k) + 2 * east * s);
+          pos.setZ(k, pos.getZ(k) + 2 * south * s);
+        });
+      }
+      geometry.computeVertexNormals();
+      r.mesh.geometry = geometry;
+      r.mesh.frustumCulled = true;
+      delete defines.DENSE;
+      if (depth.defines) delete depth.defines.DENSE;
+      r.sides.geometry = blockSides(geometry.attributes.position as THREE.BufferAttribute, n, floor);
+    }
+    r.mesh.material.needsUpdate = depth.needsUpdate = true;
     r.grid.position.y = floor - 0.001;
-    const top = ((data.max_m - base) * scale * view.vertical) / 100;
+    r.light.relief(data.displacement ? null : relief, 2, scale, base);
+    r.half = half;
+    r.top = (data.max_m - base) * scale;
+    const top = (r.top * view.vertical) / 100;
     r.center.set(0, top / 2, 0);
     r.radius = Math.hypot(Math.SQRT2, top / 2);
     // The camera is relative to the relief, so a tall or flat terrain stays framed after a new result.
@@ -284,7 +377,10 @@ export function Landscape({
     const loader = new THREE.TextureLoader();
     const load = (src: string | undefined, srgb = false) => {
       if (!src) return null;
-      const texture = loader.load(imageUrl(src), () => rig.current?.draw());
+      const texture = loader.load(imageUrl(src), () => {
+        if (srgb) setPainted((v) => v + 1);
+        rig.current?.draw();
+      });
       if (srgb) texture.colorSpace = THREE.SRGBColorSpace;
       texture.anisotropy = 8;
       return texture;
@@ -305,7 +401,7 @@ export function Landscape({
     const r = rig.current;
     if (!r) return;
     const { mesh, scene, sun, ambient, renderer, sky } = r;
-    tolerance.current = view.cameraLod && !data.displacement && (data.preview.length - 1) % 16 === 0 && data.preview.length > 16 ? (view.lodPixels ?? 3) : 0;
+    tolerance.current = view.cameraLod && !data.displacement && (!!data.heights || ((data.preview.length - 1) % 16 === 0 && data.preview.length > 16)) ? (view.lodPixels ?? 3) : 0;
     const clay = view.style === "clay";
     const raw = view.style === "data";
     const outdoors = view.sky === "day" && !raw;
@@ -360,11 +456,24 @@ export function Landscape({
     r.cells.value = view.style === "mesh" && !view.wire ? 64 : 0;
     r.sides.visible = (view.block ?? true) && !data.displacement && !view.wire;
     r.grid.visible = grid && !outdoors;
+    const own = !raw && !data.displacement;
+    const sunLight = sun.color.clone().multiplyScalar(sun.intensity / Math.PI);
+    const skyLight = new THREE.Color(outdoors ? 0xa9c4e6 : 0xcfe4ff).multiplyScalar((ambient.intensity / Math.PI + (outdoors ? 0.55 : 0)) * 0.8);
+    r.bounce.value = own ? (view.bounce ?? 100) / 100 : 0;
+    const thick = own ? (view.valleyFog ?? 0) / 100 : 0;
+    r.fogBox.visible = thick > 0;
+    r.fog.fogShape.value.set(thick * thick * 9, r.top * ((view.fogTop ?? 30) / 100), Math.max(0.01, r.top * 0.09), (view.fogRays ?? 70) / 100);
+    r.fog.fogSun.value.copy(to);
+    r.fog.fogSunColour.value.copy(sunLight).multiplyScalar(0.42);
+    r.fog.fogSkyColour.value.copy(skyLight).multiplyScalar(outdoors ? 0.6 : 0.5);
+    r.fog.fogTall.value = view.vertical / 100;
+    placeFog(r.fogBox, r.fog, r.half, -0.045, Math.max(0.15, r.top * 1.5) * (view.vertical / 100));
+    if (r.bounce.value || thick) r.light.update(renderer, to, sunLight, skyLight, clay ? null : mesh.material.map);
     r.contour.value = view.contour ? view.contour / metresPerUnit(data, widthM) : 0;
     scene.fog = view.mist ? new THREE.FogExp2(outdoors ? 0xc3d3df : 0x8fa6b5, view.mist * 0.003) : null;
     m.needsUpdate = true;
     r.draw();
-  }, [data, colour, view, grid, widthM, ready]);
+  }, [data, colour, view, grid, widthM, ready, painted]);
   // Clay hides the picture without unloading it.
   useEffect(() => {
     const m = rig.current?.mesh.material;
@@ -407,12 +516,30 @@ export function Landscape({
     };
   }, [spin, ready]);
 
+  // ---- walking on the ground ----------------------------------------------------------------------------------------------
+  const walkEnd = useRef(onWalkEnd);
+  walkEnd.current = onWalkEnd;
+  useEffect(() => {
+    const r = rig.current;
+    if (!walk || !r || data.displacement) return;
+    const relief: Relief = reliefOfResult(data);
+    const perUnit = metresPerUnit(data, widthM);
+    const base = data.world_range ? 0 : data.min_m;
+    return startWalk({
+      camera: r.camera, controls: r.controls, canvas: r.renderer.domElement, draw: r.draw, perUnit, half: r.half,
+      eye: view.eyeHeight ?? 2,
+      ground: (x, z) => ((heightAt(relief, x / (2 * r.half[0]) + 0.5, z / (2 * r.half[1]) + 0.5) - base) / perUnit) * (view.vertical / 100),
+      end: () => walkEnd.current?.(),
+    });
+  }, [walk, data, widthM, view.vertical, view.eyeHeight, ready]);
+
   if (failed) return <img className="yl-flat" src={imageUrl(colour ?? data.png)} alt="" />;
   return (
     <div className="landscape" ref={host}>
+      {walk && <output className="yl-walk">{t(lang, "walkHint")}</output>}
       {view.cameraLod && (
         <output className="yl-lod" ref={label} data-lod-count title={t(lang, "lodCountYL")}>
-          {data.displacement || (data.preview.length - 1) % 16 !== 0 || data.preview.length <= 16 ? t(lang, "fixedMeshYL") : ""}
+          {data.heights ? "" : data.displacement || (data.preview.length - 1) % 16 !== 0 || data.preview.length <= 16 ? t(lang, "fixedMeshYL") : ""}
         </output>
       )}
     </div>

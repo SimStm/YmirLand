@@ -20,7 +20,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "THIRD_PARTY_NOTICES.txt"
-PYTHON = ("numpy", "pillow", "shapely", "duckdb")
+PYTHON = ("numpy", "pillow", "shapely", "duckdb", "wgpu", "cffi", "pycparser", "rendercanvas")
 NAMES = ("LICENSE", "LICENCE", "COPYING", "NOTICE")
 
 
@@ -73,11 +73,13 @@ def python_packages():
     groups = {}
     for name in PYTHON:
         dist = metadata.distribution(name)
-        expression = dist.metadata.get("License-Expression") or dist.metadata.get("License") or "see package"
+        expression = dist.metadata.get("License-Expression") or (dist.metadata.get("License") or "see package").splitlines()[0]
         files = [f for f in dist.files or [] if Path(str(f)).name.upper().startswith(NAMES)]
         for f in files:
             text = Path(dist.locate_file(f)).read_text(encoding="utf-8", errors="replace").strip()
             groups.setdefault(text, []).append(f"{dist.metadata['Name']} {dist.version} ({expression}): {Path(str(f)).name}")
+    # The wheel's licence covers its Python code; the library inside it is another project.
+    groups[f"Copyright (c) the gfx-rs developers\n\n{MIT}"] = [f"wgpu-native, inside wgpu {metadata.version('wgpu')} (MIT or Apache-2.0; used here under MIT)"]
     return groups
 
 

@@ -1,4 +1,8 @@
 """Every test runs with its own pointer folder and Forge app registry: the real ones are never touched."""
+import os
+
+os.environ.setdefault("YMIRLAND_GPU", "0")  # the same numbers on every machine; tests/test_gpu.py turns the card on
+
 import pytest
 
 from ymirland import home, interop

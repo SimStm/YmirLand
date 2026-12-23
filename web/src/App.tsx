@@ -477,7 +477,7 @@ export default function App() {
     tile_resolution:view.tiles?view.tileResolution??0:0,
     detail:view.tiles && view.tileResolution && view.tiles*(view.tileResolution-1)>=
       2*Math.round(((view.draft?257:doc.terrain?.size??513)-1)*view.side/100)?view.detail??0:0,
-    tiles:view.tiles??0,target:view.target??"generic",vertical:view.verticalRange??2048,tolerance:view.tolerance??0,width:items.groundWidth(graph,view.width),profile:view.draft?"draft":"full",
+    tiles:view.tiles??0,target:view.target??"generic",vertical:view.verticalRange??2048,tolerance:view.tolerance??0,formats:view.formats??[],width:items.groundWidth(graph,view.width),profile:view.draft?"draft":"full",
     extent:[view.left/100,view.top/100,view.side/100]});
   const queueBuild=async()=>{
     const proj=dirty||!project?await save():project;

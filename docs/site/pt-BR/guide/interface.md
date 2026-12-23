@@ -44,6 +44,16 @@ aos nodes e deixa uma vista 3D pequena sobre eles, que você pode mover, redimen
 
 ![O cartão Exibição](/images/ui/display.png)
 
+### Veja melhor o terreno {#closeup}
+
+- **Qualidade na tela** chega a 4097 × 4097 pontos. As partes longe usam menos triângulos e as de perto mantêm todos os
+  pontos, então girar a vista continua suave. Saliências feitas por deslocamento param em 1025.
+- **Luz entre encostas** faz uma parede iluminada clarear a sombra à frente dela, com a cor da própria parede. 0 desliga.
+- **Névoa nos vales** enche as partes baixas. **Altura da névoa** diz até onde ela sobe, e **Raios de sol na névoa**
+  mostra a sombra das montanhas dentro dela.
+- O botão de pegadas anda no terreno: `W` `A` `S` `D` ou as setas movem, arrastar olha em volta, `Shift` corre e `Esc`
+  volta para a câmera anterior. **Altura dos olhos**, em **Exibição**, é em metros.
+
 ## Mapa real {#map}
 
 Busque um endereço, ou arraste a caixa no mapa e os cantos dela. O painel ao lado mostra as fontes que cobrem o lugar, o

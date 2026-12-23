@@ -88,15 +88,19 @@ Queue summaries and build reports can include memory. estimated_peak_bytes is ba
 
 Successful builds record measured_peak_bytes when available, and error_percent as 100 × (estimated / measured − 1). Windows uses PeakWorkingSetSize and Linux and macOS use ru_maxrss converted to bytes. Each ZIP is generated in a fresh process. The peak includes interpreter startup, inputs and native allocations. Browser, server and GPU memory are outside that measurement. Each process has a cold bake cache. Existing reports without memory remain readable.
 
+## Exchange files
+
+`formats` in `build_terrain` adds `height.exr` (one float channel, Y, ZIP), `height.tif` (float, deflate, GeoTIFF scale and origin in local metres, x east and y north), the same two for `mask` and for marked layers, and `terrain.glb` (glTF 2.0, metres, Y up, pictures inside). `manifest.json` gets `glb` with vertices, triangles and picture_side. Code: `ymirland/exchange.py`.
+
 ## Unity terrain grid v1
 
-The optional tiles parameter is 0 (disabled), 1, 2, 4, 8 or 16 tiles per axis. This supplements any engine target. Each tile has 32 to 2048 intervals per side, rounded to the nearest power of two by overall interval count. When necessary the cropped domain is bilinearly resampled once before splitting. All tiles include their last row and column. A 513-wide field divided four ways yields 129 samples per tile.
+The optional tiles parameter is 0 (disabled), 1, 2, 4, 8 or 16 tiles per axis. This supplements any engine target. Each tile has 32 to 4096 intervals per side, rounded to the nearest power of two by overall interval count. When necessary the cropped domain is bilinearly resampled once before splitting. All tiles include their last row and column. A 513-wide field divided four ways yields 129 samples per tile.
 
 unity/terrain.json describes columns, rows, resolution, tileSize, originX, originZ, baseY, height and spacing in local metres. Optional colorResolution (2–4097) gives the side of each tile PNG when it differs from resolution: a plain photo over the relief (surfaceYL fed by textureFile at 100%, no mask) keeps its native resolution in base-color.png (up to 8193 px, manifest base_color_side) and in the tile colours, whose edge texels are shared like the height samples. Its credits mirror the project sources. Tile files in unity/tiles are named column_row from the northwest corner, with column increasing east and row increasing south. R16 is little-endian unsigned row-major from north to south. Absolute height is baseY + code × height / 65535. PNG is the corresponding RGB base colour. Unity flips height rows on import. The root is at the southwest corner with X east and Z north. Each tile uses a TerrainLayer with half-texel offset to align the edge samples.
 
 ### Streamed refinement
 
-tile_resolution overrides automatic sizing with 33, 65, 129, 257, 513, 1025 or 2049 samples per tile axis. Each output axis contains tiles × (tile_resolution − 1) + 1 unique samples. With 16 tiles and 2049 samples this reaches 32769. The graph still evaluates at its base resolution. A global crop is followed by independent output windows. Each window is calculated in strips of 128 rows and written directly into a temporary ZIP. The in-memory files helper remains available for small tests.
+tile_resolution overrides automatic sizing with 33, 65, 129, 257, 513, 1025, 2049 or 4097 samples per tile axis. Each output axis contains tiles × (tile_resolution − 1) + 1 unique samples. With 16 tiles and 2049 samples this reaches 32769. The graph still evaluates at its base resolution. A global crop is followed by independent output windows. Each window is calculated in strips of 128 rows and written directly into a temporary ZIP. The in-memory files helper remains available for small tests.
 
 detail defaults to zero. Positive percentages require at least twice the source intervals. Nested seeded lattices at powers of two contribute slope-scaled displacement, with zero displacement at original vertices. A shared vertical range clips overshoot. Albedo is interpolated independently. unity/terrain.json records seed, detail and source offsets in samples. These options affect the Unity grid only. Increasing the density cannot recover measured information from a DEM.
 

@@ -102,6 +102,15 @@ PORTS = {
     "levelsYL": ("h", "h-m"),
     "mergeYL": ("h", "hhm"),
     "cellsYL": ("h", ""),
+    "gradientYL": ("h", ""),
+    "bedsYL": ("h", "h-m"),
+    "slabsYL": ("h", "h-m"),
+    "jointsYL": ("h", "h-m"),
+    "iceCutYL": ("h", "h-m"),
+    "rockfallYL": ("h", "h-m"),
+    "windSandYL": ("h", "h-m"),
+    "meanderYL": ("h", "h-m"),
+    "plantsYL": ("h", "h-m"),
 }
 
 # Ports that may stay empty, besides every mask.
@@ -142,7 +151,7 @@ def validate_graph(graph):
         saved_steps += sum(p["iterations"] for p in node.get("phases",[]))
         if saved_steps>480:
             return False
-        if type(node.get("resolution",0)) is not int or node.get("resolution",0) not in (0,65,129,257,513,1025):
+        if type(node.get("resolution",0)) is not int or node.get("resolution",0) not in (0,65,129,257,513,1025,2049,4097):
             return False
         if not isinstance(node.get("expression",""),str) or len(node.get("expression",""))>160:
             return False

@@ -75,6 +75,24 @@ Example:
 ymirland-cli set-home "D:/My YmirLand"
 ```
 
+### `graphics-card` {#graphics-card}
+
+**Graphics card.** The card that runs erosion and slope simulations, and whether it is in use. Without one, or with use false, the processor does the same work, slower. Changes files.
+
+```text
+ymirland-cli graphics-card [-h] [--use | --no-use]
+```
+
+| Argument | Type | Description |
+| --- | --- | --- |
+| `--use` | boolean | Use the card. Left out: only reports. |
+
+Example:
+
+```sh
+ymirland-cli graphics-card --no-use
+```
+
 ### `list-sources` {#list-sources}
 
 **Your map sources.** Map services you added for imagery or elevation. Keys are never shown. Read only (changes nothing).
@@ -748,16 +766,17 @@ ymirland-cli expand-extension --manifest @extension.json
 **Generate terrain.** Create a ridged height field and a 16-bit PNG. Read only (changes nothing).
 
 ```text
-ymirland-cli generate-terrain [-h] [--shading-width SHADING_WIDTH] [--samples {65,129,257,513,1025}] [--graph JSON] [--seed SEED] [--size {257,513,1025,2049}] [--relief RELIEF] [--roughness ROUGHNESS] [--erosion EROSION]
+ymirland-cli generate-terrain [-h] [--shading-width SHADING_WIDTH] [--ground GROUND] [--samples {65,129,257,513,1025,2049,4097}] [--graph JSON] [--seed SEED] [--size {257,513,1025,2049,4097,8193}] [--relief RELIEF] [--roughness ROUGHNESS] [--erosion EROSION]
 ```
 
 | Argument | Type | Description |
 | --- | --- | --- |
 | `--shading-width` | number | Full-grid lighting width in metres. (0.001–100000000) |
-| `--samples` | integer | Preview grid. (values: `65`, `129`, `257`, `513`, `1025`; default: `129`) |
+| `--ground` | number | Ground width in metres, for slopes and stones. (default: `2000`; 1–1000000) |
+| `--samples` | integer | Preview grid. (values: `65`, `129`, `257`, `513`, `1025`, `2049`, `4097`; default: `129`) |
 | `--graph` | object | Typed graph with nodes and output. Replaces the erosion shortcut. |
 | `--seed` | integer | Random seed. (default: `42`; 0–999999) |
-| `--size` | integer | Width in pixels. (values: `257`, `513`, `1025`, `2049`; default: `513`) |
+| `--size` | integer | Width in pixels. (values: `257`, `513`, `1025`, `2049`, `4097`, `8193`; default: `513`) |
 | `--relief` | integer | Peak in metres. (default: `600`; 1–9000) |
 | `--roughness` | integer | Fine detail. (default: `60`; 0–100) |
 | `--erosion` | integer | Thermal passes. (default: `4`; 0–30) |
@@ -773,14 +792,15 @@ ymirland-cli generate-terrain --seed 42
 **Save hydraulic state.** Freeze the current simulation pass. Changes files.
 
 ```text
-ymirland-cli checkpoint-erosion [-h] [--graph JSON] [--seed SEED] [--size {257,513,1025,2049}] [--relief RELIEF] [--roughness ROUGHNESS] [--erosion EROSION]
+ymirland-cli checkpoint-erosion [-h] [--ground GROUND] [--graph JSON] [--seed SEED] [--size {257,513,1025,2049,4097,8193}] [--relief RELIEF] [--roughness ROUGHNESS] [--erosion EROSION]
 ```
 
 | Argument | Type | Description |
 | --- | --- | --- |
+| `--ground` | number | Ground width in metres, for slopes and stones. (default: `2000`; 1–1000000) |
 | `--graph` **required** | object | Typed graph with nodes and output. Replaces the erosion shortcut. |
 | `--seed` | integer | Random seed. (default: `42`; 0–999999) |
-| `--size` | integer | Width in pixels. (values: `257`, `513`, `1025`, `2049`; default: `513`) |
+| `--size` | integer | Width in pixels. (values: `257`, `513`, `1025`, `2049`, `4097`, `8193`; default: `513`) |
 | `--relief` | integer | Peak in metres. (default: `600`; 1–9000) |
 | `--roughness` | integer | Fine detail. (default: `60`; 0–100) |
 | `--erosion` | integer | Thermal passes. (default: `4`; 0–30) |
@@ -809,7 +829,7 @@ ymirland-cli color-ramps
 
 ### `read-height-file` {#read-height-file}
 
-**Read a height file.** Read heights written by other terrain tools (.ter, .asc, .hgt, .tif, .r16, .raw, .r32, .png) into the fields of a heightfile node: 16-bit picture and, when the file says them, metres and width. A grid that is not square is cropped to its middle. Read only (changes nothing).
+**Read a height file.** Read heights written by other terrain tools (.ter, .asc, .hgt, .tif, .exr, .r16, .raw, .r32, .png) into the fields of a heightfile node: 16-bit picture and, when the file says them, metres and width. A grid that is not square is cropped to its middle. Read only (changes nothing).
 
 ```text
 ymirland-cli read-height-file [-h] [--file FILE] [--name NAME] [--data DATA]
@@ -904,7 +924,7 @@ ymirland-cli area-sources --south 48.13 --west 11.55 --north 48.15 --east 11.60
 **Build terrain package.** Export the selected graph output as a ZIP. Changes files.
 
 ```text
-ymirland-cli build-terrain [-h] [--profile {draft,full}] [--target {generic,unreal,houdini,both}] [--tile-resolution {0,33,65,129,257,513,1025,2049}] [--detail DETAIL] [--tiles {0,1,2,4,8,16}] [--vertical VERTICAL] [--tolerance TOLERANCE] [--width WIDTH] [--extent LIST] project
+ymirland-cli build-terrain [-h] [--profile {draft,full}] [--target {generic,unreal,houdini,both}] [--tile-resolution {0,33,65,129,257,513,1025,2049,4097}] [--detail DETAIL] [--tiles {0,1,2,4,8,16}] [--vertical VERTICAL] [--formats LIST] [--tolerance TOLERANCE] [--width WIDTH] [--extent LIST] project
 ```
 
 | Argument | Type | Description |
@@ -912,10 +932,11 @@ ymirland-cli build-terrain [-h] [--profile {draft,full}] [--target {generic,unre
 | `project` **required** | string | Project: its name in the app folder (projects/ or samples/), its folder, or its document file (*.ymirland). Relative paths start at the app folder. |
 | `--profile` | string | Build profile. (values: `draft`, `full`; default: `full`) |
 | `--target` | string | Engine package. (values: `generic`, `unreal`, `houdini`, `both`; default: `generic`) |
-| `--tile-resolution` | integer | Samples per Unity tile side. Zero selects automatically. (values: `0`, `33`, `65`, `129`, `257`, `513`, `1025`, `2049`; default: `0`) |
+| `--tile-resolution` | integer | Samples per Unity tile side. Zero selects automatically. (values: `0`, `33`, `65`, `129`, `257`, `513`, `1025`, `2049`, `4097`; default: `0`) |
 | `--detail` | integer | Procedural detail in refined Unity grids (percent). (default: `0`; 0–100) |
 | `--tiles` | integer | Unity tiles per axis. Zero disables tiles. (values: `0`, `1`, `2`, `4`, `8`, `16`; default: `0`) |
 | `--vertical` | integer | Landscape vertical half-range in metres. (default: `2048`; 1–100000) |
+| `--formats` | list of string | More files: exr and tiff (heights and masks as 32-bit floats), glb (mesh with its material). |
 | `--tolerance` | number | Adaptive mesh error target in metres. Zero keeps a uniform grid. (default: `0`; 0–10000) |
 | `--width` | number | Width in metres. (default: `2000`; 1–1000000) |
 | `--extent` | list of number | Left, top, side fractions. |
@@ -931,23 +952,25 @@ ymirland-cli build-terrain Fjord --profile full
 **Estimate build memory.** Predict peak memory of the export process in bytes. Read only (changes nothing).
 
 ```text
-ymirland-cli estimate-build [-h] [--graph JSON] [--seed SEED] [--size {257,513,1025,2049}] [--relief RELIEF] [--roughness ROUGHNESS] [--erosion EROSION] [--profile {draft,full}] [--target {generic,unreal,houdini,both}] [--tile-resolution {0,33,65,129,257,513,1025,2049}] [--detail DETAIL] [--tiles {0,1,2,4,8,16}] [--vertical VERTICAL] [--tolerance TOLERANCE] [--width WIDTH] [--extent LIST]
+ymirland-cli estimate-build [-h] [--ground GROUND] [--graph JSON] [--seed SEED] [--size {257,513,1025,2049,4097,8193}] [--relief RELIEF] [--roughness ROUGHNESS] [--erosion EROSION] [--profile {draft,full}] [--target {generic,unreal,houdini,both}] [--tile-resolution {0,33,65,129,257,513,1025,2049,4097}] [--detail DETAIL] [--tiles {0,1,2,4,8,16}] [--vertical VERTICAL] [--formats LIST] [--tolerance TOLERANCE] [--width WIDTH] [--extent LIST]
 ```
 
 | Argument | Type | Description |
 | --- | --- | --- |
+| `--ground` | number | Ground width in metres, for slopes and stones. (default: `2000`; 1–1000000) |
 | `--graph` | object | Typed graph with nodes and output. Replaces the erosion shortcut. |
 | `--seed` | integer | Random seed. (default: `42`; 0–999999) |
-| `--size` | integer | Width in pixels. (values: `257`, `513`, `1025`, `2049`; default: `513`) |
+| `--size` | integer | Width in pixels. (values: `257`, `513`, `1025`, `2049`, `4097`, `8193`; default: `513`) |
 | `--relief` | integer | Peak in metres. (default: `600`; 1–9000) |
 | `--roughness` | integer | Fine detail. (default: `60`; 0–100) |
 | `--erosion` | integer | Thermal passes. (default: `4`; 0–30) |
 | `--profile` | string | Build profile. (values: `draft`, `full`; default: `full`) |
 | `--target` | string | Engine package. (values: `generic`, `unreal`, `houdini`, `both`; default: `generic`) |
-| `--tile-resolution` | integer | Samples per Unity tile side. Zero selects automatically. (values: `0`, `33`, `65`, `129`, `257`, `513`, `1025`, `2049`; default: `0`) |
+| `--tile-resolution` | integer | Samples per Unity tile side. Zero selects automatically. (values: `0`, `33`, `65`, `129`, `257`, `513`, `1025`, `2049`, `4097`; default: `0`) |
 | `--detail` | integer | Procedural detail in refined Unity grids (percent). (default: `0`; 0–100) |
 | `--tiles` | integer | Unity tiles per axis. Zero disables tiles. (values: `0`, `1`, `2`, `4`, `8`, `16`; default: `0`) |
 | `--vertical` | integer | Landscape vertical half-range in metres. (default: `2048`; 1–100000) |
+| `--formats` | list of string | More files: exr and tiff (heights and masks as 32-bit floats), glb (mesh with its material). |
 | `--tolerance` | number | Adaptive mesh error target in metres. Zero keeps a uniform grid. (default: `0`; 0–10000) |
 | `--width` | number | Width in metres. (default: `2000`; 1–1000000) |
 | `--extent` | list of number | Left, top, side fractions. |
@@ -963,7 +986,7 @@ ymirland-cli estimate-build --size 1025
 **Queue build.** Queue the saved project with its own settings. Changes files.
 
 ```text
-ymirland-cli enqueue-build [-h] [--profile {draft,full}] [--target {generic,unreal,houdini,both}] [--tile-resolution {0,33,65,129,257,513,1025,2049}] [--detail DETAIL] [--tiles {0,1,2,4,8,16}] [--vertical VERTICAL] [--tolerance TOLERANCE] [--width WIDTH] [--extent LIST] project
+ymirland-cli enqueue-build [-h] [--profile {draft,full}] [--target {generic,unreal,houdini,both}] [--tile-resolution {0,33,65,129,257,513,1025,2049,4097}] [--detail DETAIL] [--tiles {0,1,2,4,8,16}] [--vertical VERTICAL] [--formats LIST] [--tolerance TOLERANCE] [--width WIDTH] [--extent LIST] project
 ```
 
 | Argument | Type | Description |
@@ -971,10 +994,11 @@ ymirland-cli enqueue-build [-h] [--profile {draft,full}] [--target {generic,unre
 | `project` **required** | string | Project: its name in the app folder (projects/ or samples/), its folder, or its document file (*.ymirland). Relative paths start at the app folder. |
 | `--profile` | string | Build profile. (values: `draft`, `full`; default: `full`) |
 | `--target` | string | Engine package. (values: `generic`, `unreal`, `houdini`, `both`; default: `generic`) |
-| `--tile-resolution` | integer | Samples per Unity tile side. Zero selects automatically. (values: `0`, `33`, `65`, `129`, `257`, `513`, `1025`, `2049`; default: `0`) |
+| `--tile-resolution` | integer | Samples per Unity tile side. Zero selects automatically. (values: `0`, `33`, `65`, `129`, `257`, `513`, `1025`, `2049`, `4097`; default: `0`) |
 | `--detail` | integer | Procedural detail in refined Unity grids (percent). (default: `0`; 0–100) |
 | `--tiles` | integer | Unity tiles per axis. Zero disables tiles. (values: `0`, `1`, `2`, `4`, `8`, `16`; default: `0`) |
 | `--vertical` | integer | Landscape vertical half-range in metres. (default: `2048`; 1–100000) |
+| `--formats` | list of string | More files: exr and tiff (heights and masks as 32-bit floats), glb (mesh with its material). |
 | `--tolerance` | number | Adaptive mesh error target in metres. Zero keeps a uniform grid. (default: `0`; 0–10000) |
 | `--width` | number | Width in metres. (default: `2000`; 1–1000000) |
 | `--extent` | list of number | Left, top, side fractions. |

@@ -1,11 +1,12 @@
 """Height files other terrain tools and map services write, read into the picture a ``heightfile`` node keeps.
 
 Only formats with a public description: Terragen terrain (.ter), Esri ASCII grid (.asc), SRTM (.hgt), TIFF (.tif, 16-bit
-or float), square raw grids (.r16, .raw: little-endian 16-bit; .r32: float) and 16-bit PNG.
+or float), OpenEXR (.exr, scan lines without compression or with ZIP), square raw grids (.r16, .raw: little-endian 16-bit; .r32: float) and 16-bit PNG.
 """
 import base64
 import math
 import struct
+import zlib
 from io import BytesIO
 
 import numpy as np
@@ -13,7 +14,7 @@ from PIL import Image
 
 from .features import FeatureError
 
-SUFFIXES = (".ter", ".asc", ".hgt", ".tif", ".tiff", ".r16", ".raw", ".r32", ".png")
+SUFFIXES = (".ter", ".asc", ".hgt", ".tif", ".tiff", ".exr", ".r16", ".raw", ".r32", ".png")
 DEGREE = 111320.  # metres along a meridian
 LIMIT = 6_000_000  # characters of a node's picture (graph.py)
 CELLS = 8193*8193
@@ -136,7 +137,14 @@ def read(name, data):
             return raw(data, "<u2")
         if suffix == ".r32":
             return raw(data, "<f4")
+        if suffix == ".exr":
+            from .exchange import read_exr
+            z = read_exr(data)
+            bad = ~np.isfinite(z)
+            return Grid(holes(z, bad), bool(z[~bad].max(initial=0) > 1.001 or z[~bad].min(initial=0) < -.001))
         return picture(data)
+    except zlib.error:
+        raise FeatureError(f"{name}: the file is damaged") from None
     except (struct.error, ValueError, IndexError):
         raise FeatureError(f"{name}: the file is damaged or of another format") from None
 

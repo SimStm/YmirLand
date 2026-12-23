@@ -1,5 +1,6 @@
 // Small pure helpers of the views: scale, pictures, mask colours, saved cameras.
 import type { Result } from "./evaluate";
+import { coarser, reliefOfResult } from "./relief";
 
 export interface Pose {
   /** camera from its target, in radii of the relief */
@@ -96,12 +97,12 @@ const smooth = (a: number, b: number, v: number) => {
 
 /** Slope (rise over run) and curvature (positive in hollows) of each cell, from the preview heights. */
 function shape(data: Result, widthM: number) {
-  const n = data.preview.length;
+  const { side: n, heights } = coarser(reliefOfResult(data), 2049);
   const cell = spanMetres(data, widthM) / Math.max(1, n - 1);
   const slope = new Float32Array(n * n);
   const hollow = new Float32Array(n * n);
   const reach = Math.max(1, Math.round(n / 170));
-  const at = (y: number, x: number) => data.preview[Math.max(0, Math.min(n - 1, y))][Math.max(0, Math.min(n - 1, x))];
+  const at = (y: number, x: number) => heights[Math.max(0, Math.min(n - 1, y)) * n + Math.max(0, Math.min(n - 1, x))];
   for (let y = 0; y < n; y++)
     for (let x = 0; x < n; x++) {
       const gx = (at(y, x + 1) - at(y, x - 1)) / (2 * cell);
@@ -110,7 +111,7 @@ function shape(data: Result, widthM: number) {
       slope[i] = Math.hypot(gx, gy);
       hollow[i] = (at(y, x + reach) + at(y, x - reach) + at(y + reach, x) + at(y - reach, x) - 4 * at(y, x)) / (4 * reach * cell);
     }
-  return { n, slope, hollow };
+  return { n, heights, slope, hollow };
 }
 
 function paint(n: number, colour: (i: number, out: [number, number, number]) => void): string {
@@ -130,16 +131,15 @@ function paint(n: number, colour: (i: number, out: [number, number, number]) => 
 
 /** Plain shaded relief, lit from the north-west: the backdrop of a mask or a painting. */
 export function hillshade(data: Result, widthM: number): string {
-  const n = data.preview.length;
+  const { side: n, heights: p } = coarser(reliefOfResult(data), 1025);
   const cell = spanMetres(data, widthM) / Math.max(1, n - 1);
-  const p = data.preview;
   // Flat land would be one grey: exaggerate until the typical slope reads.
   const lift = Math.min(12, Math.max(1, (0.22 * spanMetres(data, widthM)) / Math.max(1, data.max_m - data.min_m)));
   return paint(n, (i, c) => {
     const y = Math.floor(i / n);
     const x = i % n;
-    const gx = ((p[y][Math.min(n - 1, x + 1)] - p[y][Math.max(0, x - 1)]) / (2 * cell)) * lift;
-    const gy = ((p[Math.min(n - 1, y + 1)][x] - p[Math.max(0, y - 1)][x]) / (2 * cell)) * lift;
+    const gx = ((p[y * n + Math.min(n - 1, x + 1)] - p[y * n + Math.max(0, x - 1)]) / (2 * cell)) * lift;
+    const gy = ((p[Math.min(n - 1, y + 1) * n + x] - p[Math.max(0, y - 1) * n + x]) / (2 * cell)) * lift;
     const light = (0.5 * gx + 0.5 * gy + 0.71) / Math.sqrt(gx * gx + gy * gy + 1);
     c[0] = c[1] = c[2] = 28 + 205 * clamp01(light);
   });
@@ -147,12 +147,12 @@ export function hillshade(data: Result, widthM: number): string {
 
 /** A satellite ramp laid over the relief: height leads, hollows darken, ridges lighten, cliffs take the rock's tones. */
 export function dress(data: Result, widthM: number, ground: Ramp, rock?: Ramp): string {
-  const { n, slope, hollow } = shape(data, widthM);
+  const { n, heights, slope, hollow } = shape(data, widthM);
   const low = rampBytes(ground);
   const high = rock ? rampBytes(rock) : low;
   const range = Math.max(1e-6, data.max_m - data.min_m);
   return paint(n, (i, c) => {
-    const h = (data.preview[Math.floor(i / n)][i % n] - data.min_m) / range;
+    const h = (heights[i] - data.min_m) / range;
     const bend = Math.max(-1, Math.min(1, hollow[i] * 4));
     const steep = smooth(0.45, 1.05, slope[i]);
     const a = Math.round(255 * clamp01(0.12 + 0.72 * h - 0.3 * bend + 0.12 * slope[i])) * 3;

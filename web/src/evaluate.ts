@@ -30,6 +30,8 @@ export type Result = {
   report?: Report;
   kind?: "h" | "m" | "t";
   preview: number[][];
+  /** a dense grid instead of the short list: 16-bit numbers from min_m to max_m, base64 */
+  heights?: { side: number; data: string };
   png: string;
   albedo?: string;
   object_normal?: string;
@@ -62,7 +64,12 @@ export interface Request {
   samples: number;
   /** ground width in metres for full lighting, or undefined for none */
   shading?: number;
+  /** ground width in metres: slopes and stones depend on it */
+  ground: number;
 }
+
+/** The views compute what they can show; an export computes the whole size. */
+export const screenSize = (size: number, samples: number) => Math.min(size, Math.max(2049, samples));
 
 const KEEP = 8;
 /** `order` is the node list when it was computed: the report names nodes by their number then. */
@@ -70,7 +77,7 @@ const done = new Map<string, { result: Promise<Result>; order: number[] }>();
 
 /** Positions and names do not change the terrain. */
 const plain = (g: TerrainGraph) => ({ ...g, nodes: g.nodes.map(({ x: _x, y: _y, label: _l, group: _g, ...n }) => n) });
-const keyOf = (r: Request) => JSON.stringify([slice(plain(r.graph), r.node), r.settings, r.samples, r.shading]);
+const keyOf = (r: Request) => JSON.stringify([slice(plain(r.graph), r.node), { ...r.settings, size: screenSize(r.settings.size, r.samples) }, r.samples, r.shading, r.ground]);
 
 function run(r: Request, key: string): Promise<Result> {
   const known = done.get(key);
@@ -79,11 +86,13 @@ function run(r: Request, key: string): Promise<Result> {
     done.set(key, known); // most recent last
     return known.result;
   }
-  const { seed, size, relief, roughness, erosion } = r.settings;
+  const { seed, relief, roughness, erosion } = r.settings;
+  const size = screenSize(r.settings.size, r.samples);
   const made = feature<Result>("generate_terrain", {
     seed, size, relief, roughness, erosion,
     samples: r.samples,
     shading_width: r.shading,
+    ground: r.ground,
     graph: { ...plain(r.graph), output: r.node },
   });
   done.set(key, { result: made, order: chain(r.graph, r.node) });

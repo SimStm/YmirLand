@@ -2,9 +2,10 @@
 import base64
 import hashlib
 import json
+import os
 import time
 import threading
-from collections import OrderedDict
+from collections import Counter, OrderedDict
 from io import BytesIO
 
 import numpy as np
@@ -37,6 +38,11 @@ def generate(size=513, seed=42, relief=600, roughness=60, erosion=4):
 
 def relax(h, erosion):
     size = h.shape[0]
+    if erosion and h.dtype == np.float32 and h.shape == (size, size):
+        from . import gpu
+        done = gpu.attempt(size, lambda c: c.relax(h, 2000/size, .18, erosion))
+        if done is not None:
+            return done
     # Conservative talus relaxation with closed boundaries.
     for _ in range(erosion):
         delta = np.zeros_like(h)
@@ -59,8 +65,39 @@ def output(h, samples=129):
     low, high = float(h.min()), float(h.max())
     pixels = np.rint((h-low) * (65535 / max(high-low, 1e-6))).clip(0, 65535).astype(np.uint16)
     samples = min(samples, max(h.shape))
-    return {"min_m": low, "max_m": high, "png": encode(Image.fromarray(pixels)),
-            "preview": np.asarray(Image.fromarray(h).resize((samples, samples))).round(3).tolist()}
+    data = {"min_m": low, "max_m": high, "png": encode(Image.fromarray(pixels))}
+    if samples > 1025:
+        # A dense grid travels as 16-bit numbers between min_m and max_m; the list stays small.
+        fine = pixels if h.shape == (samples, samples) else np.asarray(Image.fromarray(pixels.astype(np.float32)).resize((samples, samples))).round().astype(np.uint16)
+        data["heights"] = {"side": samples, "data": base64.b64encode(fine.astype("<u2").tobytes()).decode("ascii")}
+        samples = 129
+    return {**data, "preview": np.asarray(Image.fromarray(h).resize((samples, samples))).round(3).tolist()}
+
+
+def smaller(image, limit=2049):
+    """A picture for the screen. An export keeps every pixel."""
+    if len(image) <= limit:
+        return image
+    bands = image if image.ndim == 3 else image[..., None]
+    out = np.stack([np.asarray(Image.fromarray(bands[..., k].astype(np.float32)).resize((limit, limit), Image.Resampling.BILINEAR))
+                    for k in range(bands.shape[2])], axis=2)
+    return out if image.ndim == 3 else out[..., 0]
+
+
+def room():
+    """Bytes that the results of one graph may hold at a time: a third of the computer's memory."""
+    try:
+        if os.name == "nt":
+            import ctypes
+            class Status(ctypes.Structure):
+                _fields_ = [("size", ctypes.c_uint32), ("load", ctypes.c_uint32), ("values", ctypes.c_uint64*7)]
+            status = Status(size=64)
+            total = status.values[0] if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)) else 0
+        else:
+            total = os.sysconf("SC_PAGE_SIZE")*os.sysconf("SC_PHYS_PAGES")
+    except (AttributeError, OSError, ValueError):
+        total = 0
+    return max(384*1024**2, total//3)
 
 
 def unit(h):
@@ -287,30 +324,53 @@ def evaluate(graph, *, render=False, samples=129, checkpoint_dir=None, receipt=N
     timings = []
     from .parameters import resolve
     cache = {}
-    defaults = {"size":513,"seed":42,"roughness":60,"relief":600,**settings}
+    defaults = {"size":513,"seed":42,"roughness":60,"relief":600,"ground":2000,**settings}
     if "world" in graph:
         defaults["world"]=graph["world"]
     shared_hydro = {}
     # Maps left by a simulation, kept only when a tap node reads them.
     tapped = {}
     nodes = resolve(graph,defaults)
-    if defaults["size"] > 1025 and len(nodes) > 20:
-        raise FeatureError("Use at most 1025 pixels for large graphs")
+    limit = room()
+    # A result leaves memory after the last node that reads it.
+    wanted_by = Counter(n[p] for n in nodes for p in ("a","b","mask","c") if p in n)
+    wanted_by.update([graph["output"],*(also or ())])
+    if nodes[graph["output"]]["op"]=="surfaceYL":
+        wanted_by.update(nodes[graph["output"]][p] for p in ("b","mask") if p in nodes[graph["output"]])
+    computed = set()
+    most = 0
+
+    def held():
+        return sum({id(x):x.nbytes for x in (*cache.values(),*(m for t in tapped.values() for m in t.values()))}.values())
+
+    def release(node, ports):
+        for port in ports:
+            if port not in node:
+                continue
+            source = node[port]
+            wanted_by[source] -= 1
+            if wanted_by[source]<=0:
+                cache.pop(source,None)
+                tapped.pop(source,None)
 
     def compute(index):
+        nonlocal most
         if index in cache:
             return cache[index]
+        computed.add(index)
         node = nodes[index]
         op, amount = node["op"], node["amount"]
         kind, ports = PORTS[op]
         if node.get("bypass") and ports and ports[0]==kind and "a" in node:
             cache[index] = compute(node["a"])
+            release(node,("a","b","mask","c"))
             return cache[index]
         if op=="switchYL":
             port = "a" if amount<50 else "b"
             if port not in node:
                 raise FeatureError("Connect the selected branch")
             cache[index]=compute(node[port])
+            release(node,("a","b","mask","c"))
             timings.append({"node": index+1,"op":op,"ms":0})
             return cache[index]
         if op=="cacheYL" and "a" in node:
@@ -359,8 +419,19 @@ def evaluate(graph, *, render=False, samples=129, checkpoint_dir=None, receipt=N
             from . import erosion
             s, steps = named(node), node.get("iterations",12)
             from .memo import remember
-            result, maps = (remember(op,erosion.erode,a,amount,steps,s,mask,defaults["seed"]) if op=="erodeYL"
-                            else remember(op,erosion.snow,a,amount,steps,s,mask))
+            from .build import ground_width
+            # Slopes and stones are measured in metres.
+            tall = round(max(float(np.ptp(a)),1.)/ground_width(graph,defaults["ground"]),4)
+            if op=="rockfallYL":
+                from .rockfall import fall
+                result, maps = remember(op,fall,a,amount,steps,s,mask,defaults["seed"],1/max(tall,1e-3))
+            elif op in ("windSandYL","meanderYL","plantsYL"):
+                from . import meander, plants, sand
+                run = {"windSandYL":sand.drift,"meanderYL":meander.flow,"plantsYL":plants.grow}[op]
+                result, maps = remember(op,run,a,amount,steps,s,mask,defaults["seed"],tall)
+            else:
+                result, maps = (remember(op,erosion.erode,a,amount,steps,s,mask,defaults["seed"],tall) if op=="erodeYL"
+                                else remember(op,erosion.snow,a,amount,steps,s,mask))
             wanted = {named(n)["map"] for n in nodes if n["op"]=="tapYL" and n.get("a")==index}
             tapped[index] = {k:v for k,v in maps.items() if k in wanted}
         elif op=="tapYL":
@@ -374,6 +445,9 @@ def evaluate(graph, *, render=False, samples=129, checkpoint_dir=None, receipt=N
         elif op in ("levelsYL","mergeYL","cellsYL"):
             from .heights import apply as shape
             result = shape(node,a,b,mask,size,defaults["relief"],defaults["seed"])
+        elif op in ("gradientYL","bedsYL","slabsYL","jointsYL","iceCutYL"):
+            from .rock import apply as rock
+            result = rock(node,a,mask,size,defaults["relief"],defaults["seed"])
         elif op in ("pathYL","maskPaint"):
             result = apply(node,a,b,mask,None,size)
         elif op in ("textureFile","heightfile","maskFile"):
@@ -381,6 +455,10 @@ def evaluate(graph, *, render=False, samples=129, checkpoint_dir=None, receipt=N
         elif op=="modelYL":
             from .mesh import import_obj
             result = import_obj(node,size)
+        elif node.get("set",{}).get("style")=="natural" and not ports and "world" not in defaults:
+            from .landform import landform
+            from .memo import remember
+            result = remember(op,landform,op,amount,size,defaults["seed"],defaults["relief"],defaults["roughness"])
         elif not ports:
             result = primitive(op,amount,**{**defaults,"size":size})
         elif op=="surfaceYL":
@@ -391,9 +469,11 @@ def evaluate(graph, *, render=False, samples=129, checkpoint_dir=None, receipt=N
         if not np.isfinite(result).all() or np.abs(result).max()>1e8:
             raise FeatureError("Height or colour exceeded the supported range")
         timings.append({"node":index+1,"op":op,"resolution":size,"amount":amount,"ms":round((time.perf_counter()-start)*1000,3)})
-        if result.nbytes+sum(x.nbytes for x in cache.values())+sum(m.nbytes for t in tapped.values() for m in t.values())>384*1024**2:
-            raise FeatureError("Reduce resolution or graph size")
         cache[index] = result
+        most = max(most,held())
+        if most>limit:
+            raise FeatureError("Reduce resolution or graph size")
+        release(node,("a","b","mask","c"))
         return result
 
     index = graph["output"]
@@ -423,10 +503,15 @@ def evaluate(graph, *, render=False, samples=129, checkpoint_dir=None, receipt=N
         return field,image,kind
     if mesh_data is not None and "world" in graph:
         mesh_data["world_field"]=field
-    data = output(field, samples)
+    moved = node["op"]=="surfaceYL" and node.get("overhang") and not node.get("bypass")
+    if mesh_data is not None:  # an export reads the heights as they are
+        mesh_data["field"] = image if kind=="m" else field
+        data = {"min_m":float(field.min()),"max_m":float(field.max())}
+    else:
+        data = output(field, min(samples,1025) if moved or kind!="h" else samples)
     if "world" in graph and node["op"] in ("ridges","noise"):
         data["world_range"]=defaults["relief"]
-    if node["op"]=="surfaceYL" and node.get("overhang") and not node.get("bypass"):
+    if moved:
         direction,shift = lateral_shift(node,field,compute(node["mask"]) if "mask" in node else None)
         if mesh_data is not None:
             mesh_data.update(direction=direction,shift=shift)
@@ -435,7 +520,10 @@ def evaluate(graph, *, render=False, samples=129, checkpoint_dir=None, receipt=N
             offsets = Image.fromarray(shift.astype(np.float32)).resize((n,n),Image.Resampling.BILINEAR)
             data["displacement"] = {"direction":direction,"shift":np.asarray(offsets).round(7).tolist()}
     if image is not None:
-        data["texture"] = encode(Image.fromarray(np.rint(np.clip(image,0,1)*255).astype(np.uint8)))
+        if mesh_data is not None:
+            mesh_data["image"] = image
+        else:
+            data["texture"] = encode(Image.fromarray(np.rint(np.clip(smaller(image),0,1)*255).astype(np.uint8)))
     elif kind=="h" and mesh_data is None:
         # Same base colour the export writes (base-color.png and the Unity tiles), so the preview matches the engine.
         albedo = transform("colorYL",field,None,None,50,data.get("world_range"))
@@ -446,9 +534,9 @@ def evaluate(graph, *, render=False, samples=129, checkpoint_dir=None, receipt=N
     if shading_width and kind=="h" and "displacement" not in data:
         from .shading import preview
         data.update(preview(field,shading_width))
-    data["report"] = {"nodes":len(nodes), "evaluated":len(cache),
+    data["report"] = {"nodes":len(nodes), "evaluated":len(computed),
                       "edges":sum(k in n for n in nodes for k in ("a","b","mask","c")),
-                      "retained_bytes":sum(x.nbytes for x in cache.values()),
+                      "retained_bytes":most,
                       "elapsed_ms":round((time.perf_counter()-started)*1000,2),
                       "profile":sorted(timings,key=lambda r:-r["ms"])}
     data["kind"] = kind

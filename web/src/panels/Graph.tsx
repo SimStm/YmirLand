@@ -233,7 +233,7 @@ export async function loadModel(file:File,done:(model:string)=>void,lang:Lang){
   try {done(await file.text());} catch {toast(t(lang,"objErrorYL"),"error");}
 }
 /** Height files of other terrain tools, read by the core (read_height_file). */
-export const HEIGHT_FILES=".ter,.asc,.hgt,.tif,.tiff,.r16,.raw,.r32,.png";
+export const HEIGHT_FILES=".ter,.asc,.hgt,.tif,.tiff,.exr,.r16,.raw,.r32,.png";
 export const heightFile=(file:File)=>HEIGHT_FILES.split(",").includes("."+file.name.toLowerCase().split(".").pop());
 export type HeightFields={image:string;low?:number;high?:number;width_m?:number};
 export async function loadHeights(file:File,done:(fields:HeightFields)=>void,lang:Lang){

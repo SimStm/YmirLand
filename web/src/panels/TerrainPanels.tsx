@@ -17,11 +17,11 @@ import templates from "../templates.json";
 const polarOps:string[]=["glacierYL","floesYL","polarYL"];
 const simulations: string[]=[...polarOps,"hydroYL", "floodYL", "depthYL", "sedimentYL", "pigmentYL", "talusYL", "iceYL", "snowDepthYL", "forestYL", "ecologyYL", "runoffYL", "streamYL"];
 /** Shown among the simulations; their settings come from the core's list. */
-const settled:string[]=["erodeYL","snowfieldYL"];
-const amounts:Partial<Record<Op,StringKey>>={rampYL:"amountRamp",layerYL:"amountLayer",rangeYL:"amountRange",tapYL:"amountTap",snowfieldYL:"amountSnow",cellsYL:"amountHeight",levelsYL:"amountLayer",mergeYL:"amountLayer"};
+const settled:string[]=["erodeYL","snowfieldYL","iceCutYL","rockfallYL","windSandYL","meanderYL","plantsYL"];
+const amounts:Partial<Record<Op,StringKey>>={windSandYL:"amountSand",meanderYL:"amountWander",plantsYL:"amountPlants",rampYL:"amountRamp",layerYL:"amountLayer",rangeYL:"amountRange",tapYL:"amountTap",snowfieldYL:"amountSnow",cellsYL:"amountHeight",gradientYL:"amountHeight",jointsYL:"amountDepth",rockfallYL:"amountDebris",levelsYL:"amountLayer",mergeYL:"amountLayer"};
 /** Display and export settings of this computer. The first line is how the 3D view looks (Display card). */
-export const initialView={style:"real",sky:"studio",exposure:100,sunPower:100,ambient:100,block:true,contour:0,fov:38,palette:"natural",maskColour:"grey",drape:true,flatHeight:"colour",
-  cameraLod:false,lodPixels:3,fullLighting:true,skyOcclusion:75,tileResolution:0,detail:0,tiles:0,target:"generic",verticalRange:2048,tolerance:0,shadows:true,left:0,top:0,side:100,width:2000,draft:false,samples:513,light:315,angle:42,vertical:100,wire:false,mist:0};
+export const initialView={style:"real",bounce:100,valleyFog:0,fogTop:30,fogRays:70,eyeHeight:2,sky:"studio",exposure:100,sunPower:100,ambient:100,block:true,contour:0,fov:38,palette:"natural",maskColour:"grey",drape:true,flatHeight:"colour",
+  cameraLod:false,lodPixels:3,fullLighting:true,skyOcclusion:75,tileResolution:0,detail:0,tiles:0,target:"generic",verticalRange:2048,tolerance:0,formats:[] as string[],shadows:true,left:0,top:0,side:100,width:2000,draft:false,samples:513,light:315,angle:42,vertical:100,wire:false,mist:0};
 export type View=typeof initialView;
 
 function Groups({graph,change,lang}:GraphProps){
@@ -261,7 +261,7 @@ export function Properties({graph,change,lang,settings,configure,view,setView,do
       {!["surfaceYL","switchYL","cacheYL"].includes(n.op) &&
         <label>{T("resolutionYL")}<select data-override value={n.resolution??0} onChange={e=>patch({resolution:+e.target.value})}>
           <option value={0}>{T("inheritYL")}</option>
-          {[65,129,257,513,1025].map(s=><option key={s} value={s}>{s} × {s}</option>)}</select></label>}
+          {[65,129,257,513,1025,2049,4097].map(s=><option key={s} value={s}>{s} × {s}</option>)}</select></label>}
     </details>
     {spec.ports[0]===spec.out && <label>{T("bypassYL")}<input type="checkbox" checked={!!n.bypass} onChange={e=>patch({bypass:e.target.checked})}/></label>}
     {spec.ports && <h4><Cable size={14}/>{T("inputsYL")}</h4>}
@@ -301,7 +301,8 @@ export function Properties({graph,change,lang,settings,configure,view,setView,do
     <Slider label={T("heightScale")} min={1} max={9000} value={settings.relief} onChange={relief=>configure({...settings,relief})}/>
     <Slider label={T("roughness")} value={settings.roughness} onChange={roughness=>configure({...settings,roughness})}/>
     <label>{T("resolutionYL")}<select value={settings.size} onChange={e=>configure({...settings,size:+e.target.value})}>
-      {[257,513,1025,2049].map(s=><option key={s} value={s}>{s} × {s}</option>)}</select></label>
+      {[257,513,1025,2049,4097,8193].map(s=><option key={s} value={s}>{s} × {s}</option>)}</select></label>
+    {settings.size>2049&&<small data-large-size>{T("largeSizeHint")}</small>}
     {world?<small>{T("worldYL")} · {world.width} m</small>:realWidth?<small>{T("terrainWidth")} · {realWidth.toFixed(1)} m</small>:
       <Slider label={T("terrainWidth")} unit="m" min={1} max={20000} value={view.width} onChange={width=>setView({...view,width})}/>}
     </>}
@@ -332,7 +333,7 @@ export function Properties({graph,change,lang,settings,configure,view,setView,do
       <label>{T("tileSizeYL")}<select data-tile-resolution value={view.tileResolution??0}
         onChange={e=>setView({...view,tileResolution:+e.target.value})}>
         <option value={0}>Auto</option>
-        {[33,65,129,257,513,1025,2049].map(n=><option key={n} value={n}>{n} × {n}</option>)}
+        {[33,65,129,257,513,1025,2049,4097].map(n=><option key={n} value={n}>{n} × {n}</option>)}
       </select></label>
       <small>{view.tiles**2} Terrains · {((world?.width??view.width)*intervals/((view.draft?257:settings.size)-1)/view.tiles).toFixed(2)} m · {T("packageYL")}</small>
       {grid>0&&<div className="yl-grid-summary">
@@ -351,6 +352,10 @@ export function Properties({graph,change,lang,settings,configure,view,setView,do
         onChange={verticalRange=>setView({...view,verticalRange})}/>
       <small>{T("scaleHintYL")} · Z = {((view.verticalRange??2048)*100/256).toFixed(3)}</small>
     </>}
+    <div className="yl-formats" data-formats><small>{T("moreFormats")}</small>
+      {(["exr","tiff","glb"] as const).map(f=><label key={f}>{T(("format_"+f) as StringKey)}<input type="checkbox" data-format={f} checked={(view.formats??[]).includes(f)}
+        onChange={e=>setView({...view,formats:e.target.checked?[...(view.formats??[]),f]:(view.formats??[]).filter(v=>v!==f)})}/></label>)}
+    </div>
     <label>{T("toleranceYL")}<select data-tolerance value={view.tolerance??0} onChange={e=>setView({...view,tolerance:+e.target.value})}>
       <option value={0}>{T("fixedYL")}</option>{[.01,.1,.5,1,2,5,10,25,50].map(m=><option key={m} value={m}>{m} m</option>)}
     </select></label>

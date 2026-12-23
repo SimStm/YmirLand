@@ -29,6 +29,7 @@ core resolves from its own file (`Path(__file__).parent.parent`) lands in `_inte
 | `samples/` | `home.bundled_samples()` (via `sys._MEIPASS`) |
 | `engine/` | `bridges.ROOT`, `tiles.py` (the Unity package and the Unreal / Houdini / Blender helpers inside a terrain ZIP) |
 | shapely's GEOS library and data | collected with `collect_all("shapely")` |
+| wgpu's native library (about 9 MB) and headers, for the graphics card (`gpu.py`) | collected with `collect_all("wgpu")` |
 | DuckDB (about 36 MB, 13 MB compressed) | PyInstaller's own hook; its `httpfs` extension is not bundled: downloaded on first Overture use into `<app folder>/cache/duckdb` |
 | `LICENSE`, `SOURCE.md` and `THIRD_PARTY_NOTICES.txt` (written by `scripts/notices.py` on each system before the build; not in Git) | shipped in `_internal/` |
 

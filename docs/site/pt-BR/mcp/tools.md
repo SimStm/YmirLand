@@ -21,6 +21,14 @@ Sem argumentos.
 | `path` **obrigatório** | string | Caminho completo da nova pasta do app; criada se não existir. |
 | `copy` | boolean | Copiar o conteúdo da pasta atual para a nova. (padrão: `false`) |
 
+### `graphics_card` {#graphics_card}
+
+**Placa de vídeo.** A placa que roda as simulações de erosão e de encostas, e se está em uso. Sem placa, ou com use false, o processador faz o mesmo trabalho, mais devagar. Muda arquivos.
+
+| Argumento | Tipo | Descrição |
+| --- | --- | --- |
+| `use` | boolean | Usar a placa. Sem o parâmetro: só informa. |
+
 ### `list_sources` {#list_sources}
 
 **Suas fontes de mapa.** Serviços de mapa que você adicionou para imagem ou relevo. As chaves nunca aparecem. Só leitura (não muda nada).
@@ -356,10 +364,11 @@ Sem argumentos.
 | Argumento | Tipo | Descrição |
 | --- | --- | --- |
 | `shading_width` | number | Largura da iluminação em metros. (0.001–100000000) |
-| `samples` | integer | Grade da prévia. (valores: `65`, `129`, `257`, `513`, `1025`; padrão: `129`) |
+| `ground` | number | Largura do terreno em metros, para encostas e pedras. (padrão: `2000`; 1–1000000) |
+| `samples` | integer | Grade da prévia. (valores: `65`, `129`, `257`, `513`, `1025`, `2049`, `4097`; padrão: `129`) |
 | `graph` | object | Grafo ordenado com nodes e output. Substitui o atalho de erosão. |
 | `seed` | integer | Semente. (padrão: `42`; 0–999999) |
-| `size` | integer | Largura em pixels. (valores: `257`, `513`, `1025`, `2049`; padrão: `513`) |
+| `size` | integer | Largura em pixels. (valores: `257`, `513`, `1025`, `2049`, `4097`, `8193`; padrão: `513`) |
 | `relief` | integer | Pico em metros. (padrão: `600`; 1–9000) |
 | `roughness` | integer | Detalhes finos. (padrão: `60`; 0–100) |
 | `erosion` | integer | Passos térmicos. (padrão: `4`; 0–30) |
@@ -370,9 +379,10 @@ Sem argumentos.
 
 | Argumento | Tipo | Descrição |
 | --- | --- | --- |
+| `ground` | number | Largura do terreno em metros, para encostas e pedras. (padrão: `2000`; 1–1000000) |
 | `graph` **obrigatório** | object | Grafo ordenado com nodes e output. Substitui o atalho de erosão. |
 | `seed` | integer | Semente. (padrão: `42`; 0–999999) |
-| `size` | integer | Largura em pixels. (valores: `257`, `513`, `1025`, `2049`; padrão: `513`) |
+| `size` | integer | Largura em pixels. (valores: `257`, `513`, `1025`, `2049`, `4097`, `8193`; padrão: `513`) |
 | `relief` | integer | Pico em metros. (padrão: `600`; 1–9000) |
 | `roughness` | integer | Detalhes finos. (padrão: `60`; 0–100) |
 | `erosion` | integer | Passos térmicos. (padrão: `4`; 0–30) |
@@ -385,7 +395,7 @@ Sem argumentos.
 
 ### `read_height_file` {#read_height_file}
 
-**Ler arquivo de altura.** Lê alturas gravadas por outras ferramentas de terreno (.ter, .asc, .hgt, .tif, .r16, .raw, .r32, .png) para os campos de um node heightfile: imagem de 16 bits e, quando o arquivo informa, metros e largura. Uma grade que não é quadrada é cortada no meio. Só leitura (não muda nada).
+**Ler arquivo de altura.** Lê alturas gravadas por outras ferramentas de terreno (.ter, .asc, .hgt, .tif, .exr, .r16, .raw, .r32, .png) para os campos de um node heightfile: imagem de 16 bits e, quando o arquivo informa, metros e largura. Uma grade que não é quadrada é cortada no meio. Só leitura (não muda nada).
 
 | Argumento | Tipo | Descrição |
 | --- | --- | --- |
@@ -444,10 +454,11 @@ Sem argumentos.
 | `project` **obrigatório** | string | Projeto: o nome dele na pasta do app (projects/ ou samples/), a pasta dele ou o arquivo do documento (*.ymirland). Caminhos relativos partem da pasta do app. |
 | `profile` | string | Perfil. (valores: `draft`, `full`; padrão: `full`) |
 | `target` | string | Pacote para engine. (valores: `generic`, `unreal`, `houdini`, `both`; padrão: `generic`) |
-| `tile_resolution` | integer | Amostras por lado de cada bloco Unity. Zero seleciona automaticamente. (valores: `0`, `33`, `65`, `129`, `257`, `513`, `1025`, `2049`; padrão: `0`) |
+| `tile_resolution` | integer | Amostras por lado de cada bloco Unity. Zero seleciona automaticamente. (valores: `0`, `33`, `65`, `129`, `257`, `513`, `1025`, `2049`, `4097`; padrão: `0`) |
 | `detail` | integer | Detalhe procedural nas grades Unity refinadas (%). (padrão: `0`; 0–100) |
 | `tiles` | integer | Blocos Unity por eixo. Zero desativa. (valores: `0`, `1`, `2`, `4`, `8`, `16`; padrão: `0`) |
 | `vertical` | integer | Semiamplitude vertical em metros. (padrão: `2048`; 1–100000) |
+| `formats` | list of string | Mais arquivos: exr e tiff (alturas e máscaras em 32 bits), glb (malha com o material). |
 | `tolerance` | number | Meta de erro da malha em metros. Zero mantém a grade uniforme. (padrão: `0`; 0–10000) |
 | `width` | number | Largura em metros. (padrão: `2000`; 1–1000000) |
 | `extent` | list of number | Frações de esquerda, topo e lado. |
@@ -458,18 +469,20 @@ Sem argumentos.
 
 | Argumento | Tipo | Descrição |
 | --- | --- | --- |
+| `ground` | number | Largura do terreno em metros, para encostas e pedras. (padrão: `2000`; 1–1000000) |
 | `graph` | object | Grafo ordenado com nodes e output. Substitui o atalho de erosão. |
 | `seed` | integer | Semente. (padrão: `42`; 0–999999) |
-| `size` | integer | Largura em pixels. (valores: `257`, `513`, `1025`, `2049`; padrão: `513`) |
+| `size` | integer | Largura em pixels. (valores: `257`, `513`, `1025`, `2049`, `4097`, `8193`; padrão: `513`) |
 | `relief` | integer | Pico em metros. (padrão: `600`; 1–9000) |
 | `roughness` | integer | Detalhes finos. (padrão: `60`; 0–100) |
 | `erosion` | integer | Passos térmicos. (padrão: `4`; 0–30) |
 | `profile` | string | Perfil. (valores: `draft`, `full`; padrão: `full`) |
 | `target` | string | Pacote para engine. (valores: `generic`, `unreal`, `houdini`, `both`; padrão: `generic`) |
-| `tile_resolution` | integer | Amostras por lado de cada bloco Unity. Zero seleciona automaticamente. (valores: `0`, `33`, `65`, `129`, `257`, `513`, `1025`, `2049`; padrão: `0`) |
+| `tile_resolution` | integer | Amostras por lado de cada bloco Unity. Zero seleciona automaticamente. (valores: `0`, `33`, `65`, `129`, `257`, `513`, `1025`, `2049`, `4097`; padrão: `0`) |
 | `detail` | integer | Detalhe procedural nas grades Unity refinadas (%). (padrão: `0`; 0–100) |
 | `tiles` | integer | Blocos Unity por eixo. Zero desativa. (valores: `0`, `1`, `2`, `4`, `8`, `16`; padrão: `0`) |
 | `vertical` | integer | Semiamplitude vertical em metros. (padrão: `2048`; 1–100000) |
+| `formats` | list of string | Mais arquivos: exr e tiff (alturas e máscaras em 32 bits), glb (malha com o material). |
 | `tolerance` | number | Meta de erro da malha em metros. Zero mantém a grade uniforme. (padrão: `0`; 0–10000) |
 | `width` | number | Largura em metros. (padrão: `2000`; 1–1000000) |
 | `extent` | list of number | Frações de esquerda, topo e lado. |
@@ -483,10 +496,11 @@ Sem argumentos.
 | `project` **obrigatório** | string | Projeto: o nome dele na pasta do app (projects/ ou samples/), a pasta dele ou o arquivo do documento (*.ymirland). Caminhos relativos partem da pasta do app. |
 | `profile` | string | Perfil. (valores: `draft`, `full`; padrão: `full`) |
 | `target` | string | Pacote para engine. (valores: `generic`, `unreal`, `houdini`, `both`; padrão: `generic`) |
-| `tile_resolution` | integer | Amostras por lado de cada bloco Unity. Zero seleciona automaticamente. (valores: `0`, `33`, `65`, `129`, `257`, `513`, `1025`, `2049`; padrão: `0`) |
+| `tile_resolution` | integer | Amostras por lado de cada bloco Unity. Zero seleciona automaticamente. (valores: `0`, `33`, `65`, `129`, `257`, `513`, `1025`, `2049`, `4097`; padrão: `0`) |
 | `detail` | integer | Detalhe procedural nas grades Unity refinadas (%). (padrão: `0`; 0–100) |
 | `tiles` | integer | Blocos Unity por eixo. Zero desativa. (valores: `0`, `1`, `2`, `4`, `8`, `16`; padrão: `0`) |
 | `vertical` | integer | Semiamplitude vertical em metros. (padrão: `2048`; 1–100000) |
+| `formats` | list of string | Mais arquivos: exr e tiff (alturas e máscaras em 32 bits), glb (malha com o material). |
 | `tolerance` | number | Meta de erro da malha em metros. Zero mantém a grade uniforme. (padrão: `0`; 0–10000) |
 | `width` | number | Largura em metros. (padrão: `2000`; 1–1000000) |
 | `extent` | list of number | Frações de esquerda, topo e lado. |

@@ -38,6 +38,11 @@ def hydro(bed, rain, steps, erosion, evaporation, paint=None, state=None, activi
         pigment = None if paint is None else np.zeros_like(paint)
     else:
         ground, water, sediment, discharge, pigment = state
+    if pigment is None and ground.dtype == np.float32:
+        from . import gpu
+        done = gpu.attempt(len(bed), lambda c: c.hydro((ground, water, sediment, discharge), rain, steps, erosion, evaporation, activity))
+        if done:
+            return (*done, None)
     for _ in range(steps):
         water += rain
         if pigment is not None:
@@ -61,6 +66,11 @@ def slide(a, strength, steps, mask):
     """Relax slopes above the angle threshold with conservative pair exchanges."""
     bed = a.copy()
     limit = np.ptp(a)*(4-3.8*strength)/len(a)
+    if a.dtype == np.float32:
+        from . import gpu
+        done = gpu.attempt(len(a), lambda c: c.relax(a, float(limit), .12*strength, steps, mask))
+        if done is not None:
+            return done
     for _ in range(steps):
         delta = np.zeros_like(a)
         for left, right in EDGES:
@@ -104,6 +114,14 @@ def simulate(node, a, b, mask, seed, directory=None, receipt=None, shared=None):
     span = max(float(np.ptp(a)),1.)
     z = unit(a)
     if op=="talusYL":
+        from .node_settings import settings
+        chosen = settings(node)
+        if chosen["style"]=="scree":
+            from .erosion import scree
+            return scree(a,node["amount"],steps,chosen["angle"],mask)
+        if chosen["style"]=="repose":
+            from .erosion import repose
+            return repose(a,node["amount"],steps,chosen["angle"],mask)
         return slide(a,t,steps,mask)
     if op=="snowDepthYL":
         thickness = transform("snowYL",a,None,None,node["amount"])-a

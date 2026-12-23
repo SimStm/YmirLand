@@ -1,7 +1,7 @@
 [
   {"id": "mountains", "label": "mountainsYL", "graph": {"nodes": [
     {"op":"mountain","amount":52},
-    {"op":"erodeYL","a":0,"amount":62},
+    {"op":"erodeYL","a":0,"amount":62,"set":{"style":"valleys"}},
     {"op":"rampYL","a":1,"amount":45,"set":{"ramp":"alpine-forest"}},
     {"op":"rampYL","a":1,"amount":55,"set":{"ramp":"granite"}},
     {"op":"layerYL","a":2,"b":3,"c":1,"amount":100,"set":{"slopeLow":34,"soft":22}},
@@ -13,7 +13,7 @@
   ], "output": 9}},
   {"id": "islands", "label": "islandsYL", "graph": {"nodes": [
     {"op":"islands","amount":32},
-    {"op":"erodeYL","a":0,"amount":45},
+    {"op":"erodeYL","a":0,"amount":45,"set":{"style":"valleys"}},
     {"op":"wetYL","a":1,"amount":12},
     {"op":"waterYL","a":1,"amount":12},
     {"op":"rampYL","a":1,"amount":40,"set":{"ramp":"tropical"}},
@@ -43,7 +43,7 @@
   ], "output": 5}},
   {"id": "desert", "label": "canyon", "graph": {"nodes": [
     {"op":"canyon","amount":35},
-    {"op":"erodeYL","a":0,"amount":50,"set":{"deposit":70}},
+    {"op":"erodeYL","a":0,"amount":50,"set":{"style":"valleys","deposit":70}},
     {"op":"rampYL","a":1,"amount":55,"set":{"ramp":"sandstone"}},
     {"op":"rampYL","a":1,"amount":50,"set":{"ramp":"rust-hills"}},
     {"op":"layerYL","a":2,"b":3,"c":1,"amount":85,"set":{"slopeLow":35,"soft":30}},
@@ -53,7 +53,7 @@
   ], "output": 7}},
   {"id": "volcano", "label": "volcano", "graph": {"nodes": [
     {"op":"volcano","amount":34},
-    {"op":"erodeYL","a":0,"amount":50},
+    {"op":"erodeYL","a":0,"amount":50,"set":{"style":"valleys"}},
     {"op":"rampYL","a":1,"amount":50,"set":{"ramp":"green-volcano"}},
     {"op":"rampYL","a":1,"amount":50,"set":{"ramp":"black-lava"}},
     {"op":"layerYL","a":2,"b":3,"c":1,"amount":100,"set":{"altLow":45,"soft":40}},

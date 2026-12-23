@@ -112,11 +112,11 @@ def validate(doc) -> list[str]:
     if "graph" in doc and not validate_graph(doc["graph"]):
         out.append("graph: invalid nodes or output")
     if "terrain" in doc:
-        limits = {"seed": (0,999999), "size": (257,2049), "relief": (1,9000), "roughness": (0,100), "erosion": (0,30)}
+        limits = {"seed": (0,999999), "size": (257,8193), "relief": (1,9000), "roughness": (0,100), "erosion": (0,30)}
         values = doc["terrain"]
         if (not isinstance(values, dict) or not set(limits).issubset(values)
                 or any(type(values[k]) is not int or not lo <= values[k] <= hi for k,(lo,hi) in limits.items())
-                or values["size"] not in (257,513,1025,2049)):
+                or values["size"] not in (257,513,1025,2049,4097,8193)):
             out.append("terrain: invalid generator settings")
     preview = doc.get("preview")
     if preview is not None and (not isinstance(preview, dict) or not set(preview) <= set(PICTURES)

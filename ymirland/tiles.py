@@ -10,11 +10,11 @@ from .features import FeatureError
 
 
 def tile_quads(intervals,count):
-    return min((32,64,128,256,512,1024,2048),key=lambda q:abs(q*count-intervals))
+    return min((32,64,128,256,512,1024,2048,4096),key=lambda q:abs(q*count-intervals))
 
 
 def resolution(intervals,count,requested):
-    if type(requested) is not int or requested and (not count or requested not in (33,65,129,257,513,1025,2049)):
+    if type(requested) is not int or requested and (not count or requested not in (33,65,129,257,513,1025,2049,4097)):
         raise FeatureError("Choose a Unity grid and a supported tile resolution")
     return requested or tile_quads(intervals,count)+1
 

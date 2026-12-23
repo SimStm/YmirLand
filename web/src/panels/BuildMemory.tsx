@@ -39,7 +39,7 @@ export function BuildMemory({graph,settings,view,lang}:{
   const {seed,size,roughness,relief,erosion}=settings;
   const request=JSON.stringify({graph,seed,size,roughness,relief,erosion,
     tile_resolution:view.tiles?view.tileResolution??0:0,tiles:view.tiles??0,target:view.target??"generic",profile:view.draft?"draft":"full",
-    extent:[view.left/100,view.top/100,view.side/100],tolerance:view.tolerance??0});
+    extent:[view.left/100,view.top/100,view.side/100],tolerance:view.tolerance??0,formats:view.formats??[]});
   useEffect(()=>{
     let live=true;
     setMemory(undefined);setError("");

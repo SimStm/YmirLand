@@ -43,6 +43,16 @@ to the nodes and leaves a small 3D view over them, which you can move, resize or
 
 ![The Display card](/images/ui/display.png)
 
+### See more of the terrain {#closeup}
+
+- **On-screen quality** goes up to 4097 × 4097 points. Far parts then use fewer triangles and near ones keep every point,
+  so turning the view stays smooth. Overhangs from a displacement stop at 1025.
+- **Light between slopes** lets a lit wall brighten the shade in front of it, with its own colour. 0 turns it off.
+- **Fog in the valleys** fills the low ground. **Fog height** says how far up it reaches, and **Sun rays in the fog**
+  shows the shadows of the mountains inside it.
+- The footprints button walks on the terrain: `W` `A` `S` `D` or the arrows move, dragging looks around, `Shift` runs and
+  `Esc` returns to the earlier camera. **Eye height**, in **Display**, is in metres.
+
 ## Real map {#map}
 
 Search for an address, or drag the box on the map and its corners. The panel at the side shows the sources that cover

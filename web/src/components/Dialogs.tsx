@@ -128,6 +128,31 @@ function DownloadCache({ lang, open }: { lang: Lang; open: boolean }) {
   );
 }
 
+interface CardInfo {
+  enabled: boolean;
+  available: boolean;
+  name: string | null;
+  reason: string;
+}
+
+/** The card that runs the simulations. The choice is the server's, so exports and the command line follow it too. */
+function GraphicsCard({ lang, open }: { lang: Lang; open: boolean }) {
+  const [card, setCard] = useState<CardInfo | null>(null);
+  useEffect(() => {
+    if (open) feature<CardInfo>("graphics_card").then(setCard, () => setCard(null));
+  }, [open]);
+  const use = (on: boolean) => feature<CardInfo>("graphics_card", { use: on }).then(setCard, (e) => toast((e as Error).message, "error"));
+  if (!card) return null;
+  return (
+    <div className="block" data-pref="gpu">
+      <Toggle checked={card.enabled} onChange={(v) => void use(v)} label={t(lang, "gpuUse")} data-pref="gpuUse" />
+      <span className="muted" data-pref="gpu-name" title={card.reason}>
+        {card.available ? card.name : t(lang, card.enabled ? "gpuNone" : "gpuOff")}
+      </span>
+    </div>
+  );
+}
+
 export function PrefsDialog({
   open,
   lang,
@@ -260,6 +285,7 @@ export function PrefsDialog({
                   </div>
                   <Toggle checked={p.confirmDelete} onChange={(v) => setPrefs({ confirmDelete: v })} label={t(lang, "confirmDelete")} data-pref="confirmDelete" />
                   <Toggle checked={p.welcome} onChange={(v) => setPrefs({ welcome: v })} label={t(lang, "welcomeShow")} data-pref="welcomeShow" />
+                  <GraphicsCard lang={lang} open={open} />
               </section>
             ),
           },

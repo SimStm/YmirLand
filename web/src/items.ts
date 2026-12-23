@@ -272,9 +272,21 @@ export const catalog = {
   tapYL: {out:"m",ports:"h",amount:50},
   levelsYL: {out:"h",ports:"h-m",amount:100},
   mergeYL: {out:"h",ports:"hhm",amount:100},
-  cellsYL: {out:"h",ports:"",amount:60}
+  cellsYL: {out:"h",ports:"",amount:60},
+  gradientYL: {out:"h",ports:"",amount:60},
+  bedsYL: {out:"h",ports:"h-m",amount:60},
+  slabsYL: {out:"h",ports:"h-m",amount:60},
+  jointsYL: {out:"h",ports:"h-m",amount:45},
+  iceCutYL: {out:"h",ports:"h-m",amount:60},
+  rockfallYL: {out:"h",ports:"h-m",amount:60},
+  windSandYL: {out:"h",ports:"h-m",amount:45},
+  meanderYL: {out:"h",ports:"h-m",amount:50},
+  plantsYL: {out:"h",ports:"h-m",amount:65}
 } as const;
 export type Op = keyof typeof catalog;
+/** Settings a node starts with when it is added; projects already saved keep what they had. */
+export const starting:Partial<Record<Op,Record<string,number|string>>> = {erodeYL:{style:"valleys"},snowfieldYL:{bury:50},talusYL:{style:"repose"},iceCutYL:{style:"sheet"},bedsYL:{style:"sheets",dip:20},jointsYL:{shift:35},
+  ridges:{style:"natural"},mountain:{style:"natural"},volcano:{style:"natural"},canyon:{style:"natural"},islands:{style:"natural"}};
 /** The named settings of the newer nodes and the maps their simulations leave: the list the core checks. */
 export interface SettingRule { default:number|string; min?:number; max?:number; choices?:string[] }
 export const nodeSettings = settingsFile.settings as Partial<Record<Op,Record<string,SettingRule>>>;
@@ -322,7 +334,7 @@ export function groundWidth(graph:TerrainGraph,fallback:number){
   return graph.world?.width??graph.nodes.find(n=>n.op==="heightfile"&&n.width_m)?.width_m??fallback;
 }
 export const DocSchema = z.object({ graph: GraphSchema.optional(), terrain: z.object({
-  seed: z.number().int().min(0).max(999999), size: z.number().refine(v => [257,513,1025,2049].includes(v)),
+  seed: z.number().int().min(0).max(999999), size: z.number().refine(v => [257,513,1025,2049,4097,8193].includes(v)),
   relief: z.number().int().min(1).max(9000), roughness: z.number().int().min(0).max(100),
   erosion: z.number().int().min(0).max(30),
 }).passthrough().optional(), name: z.string(), items: z.array(ItemSchema) }).passthrough();

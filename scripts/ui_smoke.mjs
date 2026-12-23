@@ -264,6 +264,8 @@ async function main() {
     }
     // Preferences ▸ App folder shows the download cache (geography_cache): a size, a limit and Clear.
     await cdp.eval(`${app}.run("prefs")`);
+    const card = await cdp.until(`document.querySelector('[data-pref="gpu-name"]')?.textContent`, 20000, "graphics card in Preferences");
+    check("graphics card in Preferences", card.length > 3, card);
     await cdp.click('[data-dialog="prefs"] [data-tab-id="files"]');
     const cache = await cdp.until(`(document.querySelector('[data-pref="cache-size"]')?.textContent ?? "").includes("MB") &&
       document.querySelector('[data-pref="cache-size"]').textContent`, 5000, "download cache size");

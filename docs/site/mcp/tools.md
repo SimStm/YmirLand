@@ -21,6 +21,14 @@ No arguments.
 | `path` **required** | string | Full path of the new app folder; created when missing. |
 | `copy` | boolean | Copy the current folder's content into the new one. (default: `false`) |
 
+### `graphics_card` {#graphics_card}
+
+**Graphics card.** The card that runs erosion and slope simulations, and whether it is in use. Without one, or with use false, the processor does the same work, slower. Changes files.
+
+| Argument | Type | Description |
+| --- | --- | --- |
+| `use` | boolean | Use the card. Left out: only reports. |
+
 ### `list_sources` {#list_sources}
 
 **Your map sources.** Map services you added for imagery or elevation. Keys are never shown. Read only (changes nothing).
@@ -356,10 +364,11 @@ No arguments.
 | Argument | Type | Description |
 | --- | --- | --- |
 | `shading_width` | number | Full-grid lighting width in metres. (0.001–100000000) |
-| `samples` | integer | Preview grid. (values: `65`, `129`, `257`, `513`, `1025`; default: `129`) |
+| `ground` | number | Ground width in metres, for slopes and stones. (default: `2000`; 1–1000000) |
+| `samples` | integer | Preview grid. (values: `65`, `129`, `257`, `513`, `1025`, `2049`, `4097`; default: `129`) |
 | `graph` | object | Typed graph with nodes and output. Replaces the erosion shortcut. |
 | `seed` | integer | Random seed. (default: `42`; 0–999999) |
-| `size` | integer | Width in pixels. (values: `257`, `513`, `1025`, `2049`; default: `513`) |
+| `size` | integer | Width in pixels. (values: `257`, `513`, `1025`, `2049`, `4097`, `8193`; default: `513`) |
 | `relief` | integer | Peak in metres. (default: `600`; 1–9000) |
 | `roughness` | integer | Fine detail. (default: `60`; 0–100) |
 | `erosion` | integer | Thermal passes. (default: `4`; 0–30) |
@@ -370,9 +379,10 @@ No arguments.
 
 | Argument | Type | Description |
 | --- | --- | --- |
+| `ground` | number | Ground width in metres, for slopes and stones. (default: `2000`; 1–1000000) |
 | `graph` **required** | object | Typed graph with nodes and output. Replaces the erosion shortcut. |
 | `seed` | integer | Random seed. (default: `42`; 0–999999) |
-| `size` | integer | Width in pixels. (values: `257`, `513`, `1025`, `2049`; default: `513`) |
+| `size` | integer | Width in pixels. (values: `257`, `513`, `1025`, `2049`, `4097`, `8193`; default: `513`) |
 | `relief` | integer | Peak in metres. (default: `600`; 1–9000) |
 | `roughness` | integer | Fine detail. (default: `60`; 0–100) |
 | `erosion` | integer | Thermal passes. (default: `4`; 0–30) |
@@ -385,7 +395,7 @@ No arguments.
 
 ### `read_height_file` {#read_height_file}
 
-**Read a height file.** Read heights written by other terrain tools (.ter, .asc, .hgt, .tif, .r16, .raw, .r32, .png) into the fields of a heightfile node: 16-bit picture and, when the file says them, metres and width. A grid that is not square is cropped to its middle. Read only (changes nothing).
+**Read a height file.** Read heights written by other terrain tools (.ter, .asc, .hgt, .tif, .exr, .r16, .raw, .r32, .png) into the fields of a heightfile node: 16-bit picture and, when the file says them, metres and width. A grid that is not square is cropped to its middle. Read only (changes nothing).
 
 | Argument | Type | Description |
 | --- | --- | --- |
@@ -444,10 +454,11 @@ No arguments.
 | `project` **required** | string | Project: its name in the app folder (projects/ or samples/), its folder, or its document file (*.ymirland). Relative paths start at the app folder. |
 | `profile` | string | Build profile. (values: `draft`, `full`; default: `full`) |
 | `target` | string | Engine package. (values: `generic`, `unreal`, `houdini`, `both`; default: `generic`) |
-| `tile_resolution` | integer | Samples per Unity tile side. Zero selects automatically. (values: `0`, `33`, `65`, `129`, `257`, `513`, `1025`, `2049`; default: `0`) |
+| `tile_resolution` | integer | Samples per Unity tile side. Zero selects automatically. (values: `0`, `33`, `65`, `129`, `257`, `513`, `1025`, `2049`, `4097`; default: `0`) |
 | `detail` | integer | Procedural detail in refined Unity grids (percent). (default: `0`; 0–100) |
 | `tiles` | integer | Unity tiles per axis. Zero disables tiles. (values: `0`, `1`, `2`, `4`, `8`, `16`; default: `0`) |
 | `vertical` | integer | Landscape vertical half-range in metres. (default: `2048`; 1–100000) |
+| `formats` | list of string | More files: exr and tiff (heights and masks as 32-bit floats), glb (mesh with its material). |
 | `tolerance` | number | Adaptive mesh error target in metres. Zero keeps a uniform grid. (default: `0`; 0–10000) |
 | `width` | number | Width in metres. (default: `2000`; 1–1000000) |
 | `extent` | list of number | Left, top, side fractions. |
@@ -458,18 +469,20 @@ No arguments.
 
 | Argument | Type | Description |
 | --- | --- | --- |
+| `ground` | number | Ground width in metres, for slopes and stones. (default: `2000`; 1–1000000) |
 | `graph` | object | Typed graph with nodes and output. Replaces the erosion shortcut. |
 | `seed` | integer | Random seed. (default: `42`; 0–999999) |
-| `size` | integer | Width in pixels. (values: `257`, `513`, `1025`, `2049`; default: `513`) |
+| `size` | integer | Width in pixels. (values: `257`, `513`, `1025`, `2049`, `4097`, `8193`; default: `513`) |
 | `relief` | integer | Peak in metres. (default: `600`; 1–9000) |
 | `roughness` | integer | Fine detail. (default: `60`; 0–100) |
 | `erosion` | integer | Thermal passes. (default: `4`; 0–30) |
 | `profile` | string | Build profile. (values: `draft`, `full`; default: `full`) |
 | `target` | string | Engine package. (values: `generic`, `unreal`, `houdini`, `both`; default: `generic`) |
-| `tile_resolution` | integer | Samples per Unity tile side. Zero selects automatically. (values: `0`, `33`, `65`, `129`, `257`, `513`, `1025`, `2049`; default: `0`) |
+| `tile_resolution` | integer | Samples per Unity tile side. Zero selects automatically. (values: `0`, `33`, `65`, `129`, `257`, `513`, `1025`, `2049`, `4097`; default: `0`) |
 | `detail` | integer | Procedural detail in refined Unity grids (percent). (default: `0`; 0–100) |
 | `tiles` | integer | Unity tiles per axis. Zero disables tiles. (values: `0`, `1`, `2`, `4`, `8`, `16`; default: `0`) |
 | `vertical` | integer | Landscape vertical half-range in metres. (default: `2048`; 1–100000) |
+| `formats` | list of string | More files: exr and tiff (heights and masks as 32-bit floats), glb (mesh with its material). |
 | `tolerance` | number | Adaptive mesh error target in metres. Zero keeps a uniform grid. (default: `0`; 0–10000) |
 | `width` | number | Width in metres. (default: `2000`; 1–1000000) |
 | `extent` | list of number | Left, top, side fractions. |
@@ -483,10 +496,11 @@ No arguments.
 | `project` **required** | string | Project: its name in the app folder (projects/ or samples/), its folder, or its document file (*.ymirland). Relative paths start at the app folder. |
 | `profile` | string | Build profile. (values: `draft`, `full`; default: `full`) |
 | `target` | string | Engine package. (values: `generic`, `unreal`, `houdini`, `both`; default: `generic`) |
-| `tile_resolution` | integer | Samples per Unity tile side. Zero selects automatically. (values: `0`, `33`, `65`, `129`, `257`, `513`, `1025`, `2049`; default: `0`) |
+| `tile_resolution` | integer | Samples per Unity tile side. Zero selects automatically. (values: `0`, `33`, `65`, `129`, `257`, `513`, `1025`, `2049`, `4097`; default: `0`) |
 | `detail` | integer | Procedural detail in refined Unity grids (percent). (default: `0`; 0–100) |
 | `tiles` | integer | Unity tiles per axis. Zero disables tiles. (values: `0`, `1`, `2`, `4`, `8`, `16`; default: `0`) |
 | `vertical` | integer | Landscape vertical half-range in metres. (default: `2048`; 1–100000) |
+| `formats` | list of string | More files: exr and tiff (heights and masks as 32-bit floats), glb (mesh with its material). |
 | `tolerance` | number | Adaptive mesh error target in metres. Zero keeps a uniform grid. (default: `0`; 0–10000) |
 | `width` | number | Width in metres. (default: `2000`; 1–1000000) |
 | `extent` | list of number | Left, top, side fractions. |

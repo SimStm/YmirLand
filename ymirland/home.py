@@ -215,6 +215,8 @@ class Home:
             if self._settings is None:
                 data = read_json(self.settings_file, {})
                 self._settings = data if isinstance(data, dict) else {}
+                if isinstance(self._settings.get("gpu"), bool):  # read by gpu.py here and in export processes
+                    os.environ["YMIRLAND_GPU"] = "1" if self._settings["gpu"] else "0"
             return self._settings
 
     def save_settings(self) -> None:

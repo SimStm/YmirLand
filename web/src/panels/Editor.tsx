@@ -1,6 +1,6 @@
 // A view: one node of the graph as 3D relief or as a flat picture. It follows the selection, or stays on a pinned node
 // or on the final output. Drawing nodes (roads, rivers, painted masks) are drawn on the flat picture.
-import { Camera, Download, Eye, Images, Pin, RotateCw, SlidersHorizontal } from "lucide-react";
+import { Camera, Download, Eye, Footprints, Images, Pin, RotateCw, SlidersHorizontal } from "lucide-react";
 import { Popover } from "radix-ui";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ContextArea, type MenuEntry } from "../components/Shell";
@@ -69,10 +69,10 @@ export default function Editor(p: EditorProps) {
   const widthM = groundWidth(graph, view.width);
   const shading = (view.fullLighting ?? true) ? widthM : undefined;
 
-  const main = useEvaluation({ graph, node, settings, samples: view.samples, shading }, p.onReport);
+  const main = useEvaluation({ graph, node, settings, samples: view.samples, shading, ground: widthM }, p.onReport);
   // A mask or a colour is easier to read on its relief: draped in 3D, over the shaded relief in 2D.
   const relief = kind !== "h" && view.drape ? reliefOf(graph, node) : null;
-  const under = useEvaluation(relief === null ? null : { graph, node: relief, settings, samples: view.samples, shading });
+  const under = useEvaluation(relief === null ? null : { graph, node: relief, settings, samples: view.samples, shading, ground: widthM });
   useEffect(() => p.onError?.(node, main.error), [main.error, node]);
 
   const ramps = useRamps();
@@ -118,6 +118,7 @@ export default function Editor(p: EditorProps) {
 
   const stage = useRef<Stage | null>(null);
   const [spin, setSpin] = useState(false);
+  const [walk, setWalk] = useState(false);
   const [photo, setPhoto] = useState(false);
   const [cursor, setCursor] = useState("");
   useEffect(() => setPhoto(false), [threeD]);
@@ -174,7 +175,7 @@ export default function Editor(p: EditorProps) {
   return (
     <div className="yl-view" data-editor={p.id} data-mode={flat ? "2d" : "3d"} data-node-shown={node} style={{ "--zoom": cfg.zoom / 100 } as React.CSSProperties}>
       {threeD && (shown === "h" || own) ? (
-        <Landscape data={threeD} colour={own} view={view} lang={lang} widthM={widthM} zoom={Math.min(400, cfg.zoom)} grid={cfg.grid} spin={spin} onStage={giveStage} />
+        <Landscape data={threeD} colour={own} view={view} lang={lang} widthM={widthM} zoom={Math.min(400, cfg.zoom)} grid={cfg.grid} spin={spin && !walk} walk={walk && !photo} onWalkEnd={() => setWalk(false)} onStage={giveStage} />
       ) : data ? (
         <Flat menu={p.canvasMenu} {...picture()} grid={cfg.grid} alt={T("viewYL")} onCell={(x, y) => setCursor(x < 0 ? "" : `${T("colYL")} ${x} · ${T("rowYL")} ${y}`)}>
           {drawing && <Drawing points={active.points} op={active.op} onPoints={(points) => p.change({ ...graph, nodes: graph.nodes.map((n, i) => (i === node ? { ...n, points } : n)), output: node })} />}
@@ -258,6 +259,13 @@ export default function Editor(p: EditorProps) {
                 <RotateCw size={14} />
               </button>
             </Tip>
+            {!threeD.displacement && (
+              <Tip text={T("walkMode")}>
+                <button type="button" data-walk aria-label={T("walkMode")} aria-pressed={walk} onClick={(e) => { e.currentTarget.blur(); setWalk(!walk); }}>
+                  <Footprints size={14} />
+                </button>
+              </Tip>
+            )}
             <Tip text={T("captureYL")}>
               <button type="button" data-quick-photo aria-label={T("captureYL")} onClick={quickPhoto}>
                 <Camera size={14} />

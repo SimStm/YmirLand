@@ -32,8 +32,8 @@ Cada node produz altura, máscara ou textura. O **node selecionado** comanda as 
 
 ## 5. Escolher qualidade e exportar {#help}
 
-- **Resolução** define o terreno calculado. **Qualidade na tela**, em **Exibição** na vista, controla a malha exibida, de 65 a 1025 amostras por lado, limitada pela resolução. Comece com 129 e aumente para 513 ao inspecionar uma estrada. Experimente luz, sombras e malha de arame.
-- O limite é de 64 nodes. Acima de 20, use no máximo 1025. Para grafos menores o limite é 2049. A prévia inicial simplificada pode mudar ao terminar o cálculo.
+- **Resolução** define o terreno calculado. **Qualidade na tela**, em **Exibição** na vista, controla a malha exibida, de 65 a 4097 amostras por lado, limitada pela resolução. Comece com 129 e aumente para 513 ao inspecionar uma estrada. Experimente luz, sombras e malha de arame.
+- O limite é de 64 nodes e 8193 amostras por lado ([terrenos grandes](#large-terrains)). A prévia inicial simplificada pode mudar ao terminar o cálculo.
 - Ctrl+S salva o projeto. Confira se a bandeira está na saída que você quer e use Ctrl+E para exportar um ZIP. Uma saída de altura inclui relevo e materiais. Uma máscara ou textura exporta o raster correspondente. O perfil de rascunho calcula em 257. O recorte regional de altura mantém a densidade original.
 
 ## 6. Erodir uma encosta com chuva {#rain}
@@ -286,6 +286,16 @@ Selecione novamente a raiz da grade e escolha **Tools → YmirLand → Import Ro
 
 ![Rede viária sintética na Unity](/images/ui/roadsUnity.png)
 
+### Arcade Road Builder
+
+Se o asset Arcade Road Builder estiver no projeto da Unity, **Import Road Splines** monta a rede de ruas dele: cruzamentos de verdade, faixas de pedestre, pistas, pontes e o terreno cortado e aterrado para receber as ruas. É um produto separado e não faz parte do YmirLand; sem ele, valem as ruas descritas acima. Não é preciso configurar nada.
+
+1. Importe o terreno.
+2. Importe as ruas. A rede cobre só a grade selecionada e leva os créditos do mapa.
+3. Importe prédios e árvores, que então se apoiam no chão já moldado. Se vierem antes das ruas, ficam na altura antiga e o Console avisa.
+
+Desfazer remove a rede e devolve o relevo. Para importar de novo sem desfazer, apague primeiro as ruas da rede e depois a rede. Túneis de rua também são montados e abrem buracos no terreno; desfazer os fecha. Duas opções em **Tools → YmirLand**, válidas até fechar o Editor: **Use Arcade Road Builder** (ligada) volta às ruas do YmirLand quando desligada, e **Footways in Arcade Road Builder** (ligada) também monta calçadões, trilhas e escadas; a calçada que só acompanha uma rua fica de fora.
+
 ### Materiais das vias
 
 Coloque a pasta textures ao lado de city.json antes de importar as vias. Use road_asphalt_new para asfalto e pisos sem classificação, road_gravel para brita, road_rural_dirt para terra e road_cobblestone para paralelepípedos. Cada pasta aceita albedo.png, normal.png, ao.png e metallic_smoothness.png. O último mapa guarda metalicidade no canal vermelho e suavidade no alfa. A cor se repete a cada quatro metros. Sem albedo o importador usa uma cor sólida.
@@ -477,15 +487,27 @@ A licença pede este aviso, que o YmirLand acrescenta aos metadados e mostra sob
 
 ## 40. Erodir com rios e cobrir de neve {#rivers}
 
-1. **Erosão por rios** abre vales conectados. **Vales grandes** e **Vales finos** definem a escala, **Corte vertical** a
+1. **Erosão por rios** abre vales conectados. **Tipo** escolhe **Vales abertos**, com planos limpos e bacias cheias, ou
+   **Ravinas finas**. **Vales grandes** e **Vales finos** definem a escala, **Corte vertical** a
    profundidade dos rios, **Depósito** quanto material assenta e **Ângulo de repouso** quão íngremes ficam as margens.
-   Mude a **Variante** para outra drenagem com os mesmos ajustes.
+   Mude a **Variante** para outra drenagem com os mesmos ajustes. **Encher os vales** espalha o sedimento no fundo dos
+   vales, quase plano. Para cascalho ao pé dos paredões, adicione **Deslizamento** e escolha o **Tipo** **Encosta de
+   cascalho**: as cristas ficam nítidas e o material para no **Ângulo de repouso**. **Assentar no ângulo** acomoda todas
+   as encostas nesse ângulo e enche as dobras com material fino.
 2. **Neve** acumula acima da **Linha da neve**. **Avalanches** tira a neve das encostas íngremes, **Derretimento** tira
-   mais do lado voltado para o sol e **Vento** acumula no lado abrigado.
+   mais do lado voltado para o sol e **Vento** acumula no lado abrigado. **Cobrir o detalhe** faz a neve espessa esconder
+   o relevo, e **Neve funda** põe até três vezes mais.
 3. Os dois têm **Mapas desta simulação** em Propriedades: fluxo, desgaste e depósitos, ou neve e avalanches. Um clique
    insere o mapa como máscara, usando a mesma simulação, sem calcular duas vezes.
 4. **Níveis** muda a faixa e a curva de uma altura, **Combinar alturas** junta duas com nove modos e **Células** faz
    picos, fendas ou placas.
+5. Para rocha, **Camadas de rocha** corta degraus inclinados, **Afloramentos** faz blocos romperem as encostas
+   (aumente **Cobrir o terreno** para quebrar tudo em degraus) e **Fraturas** abre fendas. **Vales de geleira** escava
+   como o gelo: **Vales em U** ou **Camada larga de gelo**. **Rampa** faz uma encosta, um cone ou uma
+   cúpula para começar.
+6. **Montanha**, **Cristas**, **Vulcão**, **Cânion** e **Arquipélago** têm um **Tipo**. **Natural (cristas e vales)** ergue
+   o terreno enquanto os rios cortam, então a forma já nasce com vales conectados. **Clássico** é a forma anterior;
+   projetos salvos continuam com ela, e mundos em blocos sempre a usam.
 
 Estes nodes são modelos numéricos ajustados pela aparência. Eles não preveem um lugar real.
 
@@ -499,6 +521,7 @@ Solte um arquivo de altura no grafo, ou insira **Mapa de altura** e escolha o ar
 | `.asc` | grade ASCII da Esri; falhas são preenchidas pelo chão em volta |
 | `.hgt` | bloco SRTM; use um nome como `S23W044.hgt` para a largura certa |
 | `.tif`, `.tiff` | 16 bits ou ponto flutuante de 32 bits |
+| `.exr` | primeiro canal de um arquivo plano, sem compressão ou com ZIP |
 | `.r16`, `.raw`, `.r32` | grade quadrada sem cabeçalho, little-endian |
 | `.png` | cinza de 16 bits |
 
@@ -545,3 +568,71 @@ A fonte nova já fica selecionada e também pode ser uma reserva. Onde ela não 
 A chave fica protegida como as outras chaves de API, só viaja por HTTPS e nunca é mostrada de novo. Endereços do seu computador ou da rede local são recusados, inclusive em redirecionamentos, e o proxy do sistema não é usado.
 
 Pela linha de comando: `ymirland-cli add-source "Minha cidade" --kind imagery --service wms --url https://example.org/wms --layer ortho --credit "Prefeitura de Exemplo, CC BY 4.0" --rights --lat -23.5 --lon -46.6` e depois `--imagery custom:minha-cidade`. `list-sources`, `test-source` e `remove-source` cuidam delas. Clientes MCP podem usar uma fonte, mas não adicionar: uma pessoa precisa confirmar os termos.
+
+## 44. Quebrar a rocha e deixar cair {#rockfall}
+
+1. Adicione **Camadas de rocha** depois de um relevo. **Lâminas inclinadas** desenha camadas longas pelo terreno todo, inclusive no plano, com algumas falhas; **Degraus** segue a altitude, como antes. **Força do relevo** passa do tamanho natural: em 100 as camadas remodelam o terreno.
+2. Em **Fraturas**, **Blocos deslocados** faz cada pedaço entre as fendas afundar e inclinar por conta própria.
+3. Adicione **Queda de rochas** por último. Pedaços se soltam das paredes mais íngremes que o **ângulo de repouso**, rolam e param. Os pequenos se acumulam como cascalho; os grandes ficam como pedras soltas.
+   - **Número de pedras** chega a 120.000 pedaços, cada um acompanhado separadamente. **Tamanho das pedras** é o da maior.
+   - **Quique** leva as pedras mais longe e espalha para os lados.
+4. Em **Mapas desta simulação**, adicione **Pedras**, **Cascalho**, **Caminhos** ou **Cicatrizes** como máscaras, por exemplo para colorir só o entulho.
+
+Pedras e encostas são medidas em metros: elas usam a largura do terreno. Uma pedra menor que uma amostra só conta como cascalho, então aumente a resolução para ver as pequenas. Pelo mesmo motivo, a Erosão por rios em **Vales abertos** suaviza as margens de um terreno alto para a sua largura.
+
+## 45. Dunas, rios sinuosos e plantas {#dunes-rivers-plants}
+
+Três simulações mudam o terreno e deixam mapas para colorir. Adicione cada mapa como máscara em **Mapas desta simulação**. Tamanhos e inclinações são medidos em metros, então a largura do terreno importa.
+
+**Dunas ao vento** carrega areia a partir do lado de onde o vento sopra.
+
+1. Ajuste **Vento vem de** pela bússola: 270 é vento de oeste. O lado comprido de cada duna fica virado para ele.
+2. **Quantidade de areia** vai de dunas isoladas sobre a rocha até um mar de areia. **Tamanho das dunas** é a distância entre as cristas.
+3. **Vento que muda** faz ele soprar de dois lados, um de cada vez, e quebra as cristas longas em outras menores e cruzadas.
+4. Atrás de um morro o ar fica calmo e a areia se acumula ali. **Ar calmo** é essa zona; **Areia** e **Cristas das dunas** são os outros mapas.
+
+**Rio sinuoso** encontra o rio mais longo do terreno e deixa ele se mover. As curvas crescem, descem o rio e são cortadas.
+
+1. **Tempo de movimento** é há quanto tempo o rio se move. **Largura do rio** também define o tamanho das curvas.
+2. **Encostas firmes** segura o rio dentro do vale. Uma máscara no node diz onde as margens podem ceder.
+3. Mapas: **Água do rio**, **Leitos antigos** (mais claros onde o rio passou por último), **Lagoas de meandro**, **Várzea** e **Bancos de areia**. Em terreno íngreme o rio corre reto, então ele começa a serpentear onde a inclinação diminui.
+
+**Vegetação em cadeia** faz crescer capim, depois arbustos, árvores jovens e floresta madura; cada um prepara o solo para o próximo.
+
+1. **Passos** é o tempo. **Limite das árvores**, **Linha da água** e **Umidade** dizem onde as plantas vivem; encostas viradas para **Sol vem de** são mais secas.
+2. **Zonas mortas** abre falhas de vento, fogo e seca. O capim volta primeiro. Elas também são um mapa.
+3. **Altura das copas** eleva o terreno sob as árvores. Em 0 a altura não muda e só os mapas são feitos.
+
+## 46. Terrenos grandes e a placa de vídeo {#large-terrains}
+
+A erosão por rios, a neve, as encostas que deslizam e os nodes de água rodam na placa de vídeo quando o computador tem uma. O resultado é o mesmo do processador, com diferenças pequenas demais para ver. **Preferências → Geral** mostra a placa e permite desligá-la.
+
+1. Em **Propriedades → Terreno**, mude **Resolução** para 4097 ou 8193.
+2. As vistas continuam rápidas: elas calculam até 2049 amostras. Para ver 4097, escolha esse valor em **Qualidade**, no botão **Exibição** da vista.
+3. **Exportar** calcula o tamanho inteiro. Antes, veja o **Pico estimado** em **Saída**.
+
+Em um computador com uma RTX 3060 Ti, exportar o modelo **Montanhas** com todos os arquivos extras levou 28 segundos em 2049, menos de 2 minutos em 4097 e 7 minutos em 8193, com 9 GB de memória. A erosão foi 6, 12 e 29 segundos desse tempo.
+
+- Acima de 4097, os rios são desenhados em 4097 e o terreno acrescenta o próprio relevo fino.
+- **Afloramentos**, **Fraturas**, **Cor levada pela água** e **Desgaste da cor** rodam no processador e levam vários minutos em 8193.
+- Um grafo pode ocupar um terço da memória do computador por vez. Se o app pedir para reduzir a resolução, use um tamanho menor ou menos nodes com textura.
+- Um terreno da Unity tem no máximo 4097 amostras por lado: use blocos **2 × 2** para 8193. Um Landscape da Unreal é feito em até 2017.
+
+Pela linha de comando: `ymirland-cli graphics-card` mostra a placa e `ymirland-cli graphics-card --no-use` a desliga.
+
+## 47. Levar alturas para outros programas {#exchange-formats}
+
+Em **Propriedades → Saída**, marque os arquivos que entram no ZIP em **Mais arquivos no ZIP**:
+
+| Arquivo | O que tem | Para que serve |
+| --- | --- | --- |
+| `height.exr` | alturas em metros, 32 bits | deslocamento no Blender, Houdini, Maya e em programas de composição |
+| `height.tif` | alturas em metros, 32 bits, com os metros por amostra | mapas e outras ferramentas de terreno |
+| `terrain.glb` | malha com cor, rugosidade, sombra e relevo | páginas web, Blender, Godot e visualizadores |
+
+- Uma saída de máscara gera `mask.exr` e `mask.tif`, e os nodes marcados para exportar ganham os deles em `layers/`.
+- Os arquivos de 32 bits guardam todos os dígitos; o PNG de 16 bits e o R16 têm 65.536 degraus entre o ponto mais baixo e o mais alto.
+- A malha do GLB tem 513 vértices por lado, ou os escolhidos por **Erro alvo da malha**. O relevo mais fino fica no mapa de normais. As imagens têm até 4097 pixels por lado.
+- O app também lê alturas em `.exr`: adicione como os outros [arquivos de altura](#height-files).
+
+Pela linha de comando: `ymirland-cli build-terrain Fjord --formats '["exr","tiff","glb"]'`.

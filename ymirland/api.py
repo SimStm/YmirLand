@@ -487,11 +487,12 @@ def expand_extension(ctx,args):
          title=("Generate terrain", "Gerar terreno"),
          summary=("Create a ridged height field and a 16-bit PNG.", "Gera montanhas e um PNG de 16 bits."),
          params={"shading_width":n("Full-grid lighting width in metres.","Largura da iluminação em metros.",minimum=.001,maximum=100000000),
-                 "samples": i("Preview grid.", "Grade da prévia.", enum=[65,129,257,513,1025], default=129),
+                 "ground":n("Ground width in metres, for slopes and stones.","Largura do terreno em metros, para encostas e pedras.",minimum=1,maximum=1000000,default=2000),
+                 "samples": i("Preview grid.", "Grade da prévia.", enum=[65,129,257,513,1025,2049,4097], default=129),
                  "graph": obj("Typed graph with nodes and output. Replaces the erosion shortcut.",
                               "Grafo ordenado com nodes e output. Substitui o atalho de erosão."),
                  "seed": i("Random seed.", "Semente.", minimum=0, maximum=999999, default=42),
-                 "size": i("Width in pixels.", "Largura em pixels.", enum=[257,513,1025,2049], default=513),
+                 "size": i("Width in pixels.", "Largura em pixels.", enum=[257,513,1025,2049,4097,8193], default=513),
                  "relief": i("Peak in metres.", "Pico em metros.", minimum=1, maximum=9000, default=600),
                  "roughness": i("Fine detail.", "Detalhes finos.", minimum=0, maximum=100, default=60),
                  "erosion": i("Thermal passes.", "Passos térmicos.", minimum=0, maximum=30, default=4)})
@@ -499,6 +500,8 @@ def generate_terrain(ctx, args):
     from .terrain import evaluate, generate, output
     samples = args.pop("samples", 129)
     width=args.pop("shading_width",None)
+    if "graph" not in args:
+        args.pop("ground",None)
     if "graph" in args:
         return evaluate(render=True,samples=samples,shading_width=width,checkpoint_dir=ctx.home.path/"cache"/"erosion",**args)
     field=generate(**args)
@@ -533,6 +536,25 @@ def checkpoint_erosion(ctx,args):
     return result
 
 
+@feature("graphics_card",group=G_APP,example="graphics-card --no-use",
+         title=("Graphics card","Placa de vídeo"),
+         summary=("The card that runs erosion and slope simulations, and whether it is in use. Without one, or with "
+                  "use false, the processor does the same work, slower.",
+                  "A placa que roda as simulações de erosão e de encostas, e se está em uso. Sem placa, ou com use "
+                  "false, o processador faz o mesmo trabalho, mais devagar."),
+         params={"use":b("Use the card. Left out: only reports.","Usar a placa. Sem o parâmetro: só informa.")})
+def graphics_card(ctx,args):
+    from . import gpu
+    if "use" in args:
+        with ctx.home.lock:
+            ctx.home.settings["gpu"]=args["use"]
+            ctx.home.save_settings()
+        gpu.enable(args["use"])
+    else:
+        ctx.home.settings  # reading them applies the saved choice
+    return gpu.status()
+
+
 @feature("color_ramps",group=G_TERRAIN,read_only=True,example="color-ramps",
          title=("Colour ramps","Rampas de cor"),
          summary=("Satellite colour ramps: 256 colours each (base64 RGB), with their group and names.",
@@ -544,10 +566,10 @@ def color_ramps(ctx,args):
 
 @feature("read_height_file",group=G_TERRAIN,read_only=True,example="read-height-file --file Hills.ter",
          title=("Read a height file","Ler arquivo de altura"),
-         summary=("Read heights written by other terrain tools (.ter, .asc, .hgt, .tif, .r16, .raw, .r32, .png) into the "
+         summary=("Read heights written by other terrain tools (.ter, .asc, .hgt, .tif, .exr, .r16, .raw, .r32, .png) into the "
                   "fields of a heightfile node: 16-bit picture and, when the file says them, metres and width. A grid "
                   "that is not square is cropped to its middle.",
-                  "Lê alturas gravadas por outras ferramentas de terreno (.ter, .asc, .hgt, .tif, .r16, .raw, .r32, .png) "
+                  "Lê alturas gravadas por outras ferramentas de terreno (.ter, .asc, .hgt, .tif, .exr, .r16, .raw, .r32, .png) "
                   "para os campos de um node heightfile: imagem de 16 bits e, quando o arquivo informa, metros e largura. "
                   "Uma grade que não é quadrada é cortada no meio."),
          params={"file":s("Path of the file.","Caminho do arquivo."),
@@ -816,13 +838,16 @@ def delete_key(ctx, args):
                  "target":s("Engine package.","Pacote para engine.",enum=["generic","unreal","houdini","both"],default="generic"),
                  "tile_resolution":i("Samples per Unity tile side. Zero selects automatically.",
                                "Amostras por lado de cada bloco Unity. Zero seleciona automaticamente.",
-                               enum=[0,33,65,129,257,513,1025,2049],default=0),
+                               enum=[0,33,65,129,257,513,1025,2049,4097],default=0),
                  "detail":i("Procedural detail in refined Unity grids (percent).",
                             "Detalhe procedural nas grades Unity refinadas (%).",minimum=0,maximum=100,default=0),
                  "tiles":i("Unity tiles per axis. Zero disables tiles.","Blocos Unity por eixo. Zero desativa.",
                            enum=[0,1,2,4,8,16],default=0),
                  "vertical":i("Landscape vertical half-range in metres.","Semiamplitude vertical em metros.",
                               minimum=1,maximum=100000,default=2048),
+                 "formats":arr(s("Format.","Formato.",enum=["exr","tiff","glb"]),
+                               "More files: exr and tiff (heights and masks as 32-bit floats), glb (mesh with its material).",
+                               "Mais arquivos: exr e tiff (alturas e máscaras em 32 bits), glb (malha com o material)."),
                  "tolerance":n("Adaptive mesh error target in metres. Zero keeps a uniform grid.",
                                "Meta de erro da malha em metros. Zero mantém a grade uniforme.",
                                minimum=0,maximum=10000,default=0),

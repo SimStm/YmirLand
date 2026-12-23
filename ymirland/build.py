@@ -47,7 +47,16 @@ def native_photo(graph):
         return None
 
 
-def write_layers(z,graph,fields,extent):
+def write_float(z,name,field,formats,pixel=None,origin=(0,0)):
+    """The same values as 32-bit floats, in the formats asked for."""
+    from . import exchange
+    for kind,suffix,write in (("exr",".exr",exchange.write_exr),("tiff",".tif",exchange.write_tiff)):
+        if kind in formats:
+            with z.open(name+suffix,"w") as stream:
+                write(stream,field,"YmirLand") if kind=="exr" else write(stream,field,pixel,origin)
+
+
+def write_layers(z,graph,fields,extent,formats=(),pixel=None):
     """The other nodes marked for export, cut to the same region: 16-bit heights and masks, 8-bit textures."""
     listed=[]
     for index,field in fields.items():
@@ -66,12 +75,18 @@ def write_layers(z,graph,fields,extent):
                 entry.update(min_m=low,max_m=high)
             pixels=np.rint(np.clip((field-low)/max(high-low,1e-6),0,1)*65535).astype(np.uint16)
         z.writestr(entry["file"],base64.b64decode(encode(Image.fromarray(pixels))))
+        if kind!="t":
+            write_float(z,entry["file"].removesuffix(".png"),field,formats,pixel and pixel/(len(fields[index])-1),
+                        (x*(pixel or 0)/(len(fields[index])-1),y*(pixel or 0)/(len(fields[index])-1)))
         listed.append(entry)
     return listed
 
 
 def files(doc, profile="full", extent=None, width=2000, tolerance=0, target="generic", vertical=2048, tiles=0,
-          tile_resolution=0, detail=0, *, destination=None):
+          tile_resolution=0, detail=0, formats=(), *, destination=None):
+    from .exchange import FORMATS
+    if not isinstance(formats,(list,tuple)) or not set(formats)<=set(FORMATS):
+        raise FeatureError("Unknown file format")
     if type(detail) is not int or not 0<=detail<=100 or (not tiles and (tile_resolution or detail)):
         raise FeatureError("Invalid Unity refinement options")
     if type(tiles) is not int or tiles not in (0,1,2,4,8,16):
@@ -86,7 +101,7 @@ def files(doc, profile="full", extent=None, width=2000, tolerance=0, target="gen
     start=time.perf_counter()
     mesh_data={}
     marked={i:None for i,n in enumerate(graph["nodes"]) if n.get("export") and i!=graph["output"]}
-    result=evaluate(graph,render=True,mesh_data=mesh_data,also=marked,**settings)
+    result=evaluate(graph,render=True,mesh_data=mesh_data,also=marked,ground=width,**settings)
     manifest={"axes":["east","up","south"],"units":"m","profile":profile,"report":result["report"],
               "source_metadata":[n["credits"] for n in graph["nodes"] if n.get("credits")]}
     # Only inherit the selected height branch. An unused map elsewhere in
@@ -109,14 +124,15 @@ def files(doc, profile="full", extent=None, width=2000, tolerance=0, target="gen
             z.writestr(name,base64.b64decode(encode(image)))
         z.writestr("project.ymirland",json.dumps(doc,ensure_ascii=False))
         if marked:
-            manifest["layers"]=write_layers(z,graph,marked,extent or [0,0,1])
+            manifest["layers"]=write_layers(z,graph,marked,extent or [0,0,1],formats,width)
         if result["kind"]!="h" and (target!="generic" or tiles):
             raise FeatureError("Select a height output for engine export")
         if result["kind"]!="h":
-            z.writestr("texture.png" if result["kind"]=="t" else "mask.png",base64.b64decode(result["texture"]))
+            save("texture.png" if result["kind"]=="t" else "mask.png",mesh_data["image"])
+            if result["kind"]=="m":
+                write_float(z,"mask",mesh_data["field"],formats,width/(len(mesh_data["field"])-1))
         else:
-            low,high=result["min_m"],result["max_m"]
-            field=np.asarray(Image.open(io.BytesIO(base64.b64decode(result["png"]))),np.float32)*(high-low)/65535+low
+            field=mesh_data.pop("field")
             world=graph.get("world")
             continuous=False
             if world:
@@ -148,7 +164,9 @@ def files(doc, profile="full", extent=None, width=2000, tolerance=0, target="gen
             buffer=io.BytesIO()
             np.save(buffer,field,allow_pickle=False)
             z.writestr("height.npy",buffer.getvalue())
-            photo=native_photo(graph) if result.get("texture") else None
+            write_float(z,"height",field,formats,pixel,origin)
+            image=mesh_data.pop("image",None)
+            photo=native_photo(graph) if image is not None else None
             if photo is not None and min(photo.shape[:2])>size:
                 # Same frame as the height crop, at the photo's own resolution.
                 rows,cols=((np.array([i,i+steps])*(photo.shape[0]-1)/(size-1)).round().astype(int),
@@ -162,20 +180,22 @@ def files(doc, profile="full", extent=None, width=2000, tolerance=0, target="gen
                 z.writestr("base-color.png",stream.getvalue())
                 del stream
             else:
-                albedo=(np.asarray(Image.open(io.BytesIO(base64.b64decode(result["texture"]))))[crop]/255
-                        if result.get("texture") else transform("colorYL",field,None,None,50,manifest["world"]["range_m"] if continuous else None))
+                albedo=(np.rint(np.clip(image[crop],0,1)*255).astype(np.uint8)/np.float32(255) if image is not None else transform("colorYL",field,None,None,50,manifest["world"]["range_m"] if continuous else None))
                 save("base-color.png",albedo)
             if tiles:
                 from .tiles import write_tiles
                 write_tiles(z,manifest,field,albedo,tiles,tile_resolution,detail,settings.get("seed",42))
-            del albedo,buffer
+            del buffer,image
+            if "glb" not in formats:
+                del albedo
             from . import shading
             normals=shading.normals(field,pixel)
             save("normal-opengl.png",normals*.5+.5)
             slope=1-normals[...,2]
             del normals
-            save("occlusion.png",shading.visibility(field,pixel))
-            save("roughness.png",.55+.4*slope)
+            occlusion,rough=shading.visibility(field,pixel),.55+.4*slope
+            save("occlusion.png",occlusion)
+            save("roughness.png",rough)
             save("metallic.png",np.zeros_like(field))
             snow=np.clip((unit(field)-.68)*5,0,1)*(1-slope)
             weights=np.stack([1-slope-snow,slope,snow],axis=2)
@@ -205,7 +225,7 @@ def files(doc, profile="full", extent=None, width=2000, tolerance=0, target="gen
             del rounded
             from .mesh import adaptive, spatial_error, write_dense_ply
             shift=None
-            if mesh_data:
+            if "shift" in mesh_data:
                 shift=mesh_data["shift"][crop]*width
                 east,south=mesh_data["direction"]
                 manifest["displacement"]={"direction_xz":[east,south],"max_m":float(shift.max()),
@@ -220,6 +240,15 @@ def files(doc, profile="full", extent=None, width=2000, tolerance=0, target="gen
             else:
                 rows=cols=np.linspace(0,steps,min(129,len(field)),dtype=int)
                 error=float(spatial_error(field,rows,cols,shift).max())
+            if "glb" in formats:
+                from .exchange import GLB_SIDE,write_glb
+                across=(rows,cols) if tolerance else (np.linspace(0,steps,min(GLB_SIDE,len(field)),dtype=int),)*2
+                with z.open("terrain.glb","w") as stream:
+                    manifest["glb"]=write_glb(stream,field,*across,origin,pixel,
+                                              albedo if albedo.dtype!=np.uint8 else albedo/np.float32(255),occlusion,rough,shift,
+                                              mesh_data.get("direction",(0,0)))
+                del albedo
+            del occlusion,rough
             manifest["mesh"]={"adaptive":bool(tolerance),"max_error_m":error,"target_m":tolerance,
                               "target_met":error<=tolerance if tolerance else None,
                               "rows":len(rows),"columns":len(cols)}
