@@ -1,13 +1,15 @@
 // Three roles a node can have, kept apart: selected (Properties shows it, clicking picks it), shown (a view follows the
 // selection unless it is pinned) and final (graph.output: what Export writes). Panels edit a "focus graph", whose
 // `output` is the selected node; `applyFocus` turns their edit back into the document. Pure, tested in focus.test.ts.
-import { catalog, type TerrainGraph } from "./items.ts";
+import { catalog, type defaults, type TerrainGraph } from "./items.ts";
 import { keys } from "./terrainGraph.ts";
 
 /** How a panel changed the graph, when the node list alone does not tell. */
 export interface GraphEdit {
   /** a whole new graph (template, real area): its own output becomes final */
   replace?: boolean;
+  /** height, seed and roughness the new graph was made for */
+  terrain?: Partial<typeof defaults>;
   /** indices deleted from the previous list */
   removed?: number[];
 }

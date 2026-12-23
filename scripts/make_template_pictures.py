@@ -17,7 +17,7 @@ def main():
     ctx = SimpleNamespace(home=SimpleNamespace(path=ROOT/".cache"))
     for template in json.loads((ROOT/"web"/"src"/"templates.json").read_text(encoding="utf-8")):
         start = time.perf_counter()
-        made = pictures(ctx, {"graph": template["graph"]})
+        made = pictures(ctx, {"graph": template["graph"], "terrain": template.get("terrain", {})})
         (folder/f"{template['id']}.jpg").write_bytes(made["view"])
         if len(sys.argv) > 1:
             (folder/f"{template['id']}-map.jpg").write_bytes(made["map"])

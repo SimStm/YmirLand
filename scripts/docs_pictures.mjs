@@ -1,10 +1,10 @@
-// Takes every picture of the app used by the documentation, from the real app in a 1920x1080 window, in English and in
-// Portuguese. Nothing shows on the screen: a browser without a window, a scratch app folder and neutral paths.
-//   node scripts/docs_pictures.mjs [--lang en|pt|both] [--only name,name] [--net] [--busy]
-// Writes docs/site/public/images/ui/<name>.webp (English) and ui-pt/<name>.webp (Portuguese). --net also takes the ones
+// Takes every picture of the app used by the documentation, from the real app in a 1920x1080 window. The interface
+// is in English, for the pages of both languages. Nothing shows on the screen: a browser without a window, a scratch app folder and neutral paths.
+//   node scripts/docs_pictures.mjs [--lang en|pt] [--only name,name] [--net] [--busy]
+// Writes docs/site/public/images/ui/<name>.webp and deletes the older Portuguese picture of the same screen in ui-pt/. --net also takes the ones
 // that download map data; --busy the one with Overpass out of reach. Menus, dialogs and notices are cut out of the window; the rest is the whole window.
 // Add a picture: one block in SHOTS, then use it in the pages as /images/ui/<name>.webp.
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { App, ROOT, sleep } from "./tutorials/driver.mjs";
 import { Kit } from "./tutorials/kit.mjs";
@@ -12,9 +12,9 @@ import * as maps from "./tutorials/maps.mjs";
 
 const args = process.argv.slice(2);
 const opt = (name, d) => (args.includes(name) ? args[args.indexOf(name) + 1] : d);
-const LANGS = { en: ["en"], pt: ["pt"], both: ["en", "pt"] }[opt("--lang", "both")];
+const LANGS = [opt("--lang", "en")];
 const ONLY = opt("--only", "") ? new Set(opt("--only", "").split(",")) : null;
-const VIEW = { sky: "day", light: 300, angle: 48, ambient: 90, exposure: 150, samples: 513 };
+const VIEW = { sky: "day", light: 215, angle: 42, ambient: 90, exposure: 150, samples: 513 };
 const tutorial = (name) => JSON.parse(readFileSync(join(ROOT, "scripts/tutorials/graphs", name + ".json"), "utf8"));
 const MOUNTAIN = { op: "mountain", amount: 42 };
 
@@ -37,9 +37,24 @@ const prefs = (tab, ready) => async (a) => {
 };
 const box = (a, ...s) => a.rect(s, 14);
 
+/** A landscape over the whole window, a little closer and lower than the default camera. */
+const land = (preset) => ({ preset, take: async (a, k) => {
+  await k.quality(1025);
+  await a.click('.dock-group:has([data-mode="3d"]) [data-dock="maximize"]');
+  await a.ready();
+  await a.wheel(960, 560, -100, 5);
+  await a.drag(960, 560, 960, 532, 250);
+} });
+
 const SHOTS = {
+  "land-highlands": land("mountains"),
+  "land-snow": land("snow"),
+  "land-glacier": land("glacier"),
+  "land-canyon": land("desert"),
+  "land-volcano": land("volcano"),
+  "land-badlands": land("badlands"),
   main: { graph: "mountains", take: quality(1025) },
-  "tutorial-mountains": { graph: "mountains", take: async (a, k) => { await k.quality(1025); await k.select(8); await a.ready(); } },
+  "tutorial-mountains": { graph: "mountains", take: async (a, k) => { await k.quality(1025); await k.select(10); await a.ready(); } },
   "tutorial-river": { graph: "river", take: quality(1025) },
   "tutorial-forest": { graph: "forest", take: quality(1025) },
   "tutorial-canyon": { graph: "canyon", take: quality(1025) },
@@ -48,7 +63,7 @@ const SHOTS = {
   "view-canyon": { graph: "canyon", take: async (a, k) => { await k.quality(1025); await a.click('.dock-group:has([data-mode="3d"]) [data-dock="maximize"]'); await a.ready(); } },
   "layout-graph": { graph: "forest", take: async (a) => { await run(a, "layout:graph"); await sleep(900); await a.ready(); } },
   display: { graph: "mountains", take: async (a) => { await a.click('[data-open="display"]'); await sleep(400); } },
-  "colour-ramps": { graph: "mountains", take: async (a, k) => { await k.select(2); await k.tab("node"); await a.click("[data-ramp-open]"); await sleep(1200); } },
+  "colour-ramps": { graph: "mountains", take: async (a, k) => { await k.select(3); await k.tab("node"); await a.click("[data-ramp-open]"); await sleep(1200); } },
   "quick-insert": { graph: "mountains", take: async (a, k) => { await a.click("[data-quick-add]"); await a.until("!!document.querySelector('[data-quick] input')", 5000); await a.type(k.lang === "en" ? "erosion" : "erosão", 20); await sleep(500); } },
   "menu-file": { take: async (a) => { await a.click('[data-menu="file"]'); return box(a, '[data-menu="file"]', '.menu[role="menu"]'); } },
   "context-menu": { take: async (a) => { await a.click("[data-notes]"); await a.click('[data-item="i1"]'); await a.click('[data-item="i2"]', { button: "right" }); return box(a, '[data-item="i2"]', "[data-context]"); } },
@@ -168,6 +183,7 @@ for (const lang of LANGS) {
         await sleep(600);
         if (!clip) await app.until("!document.querySelector('.toast') || " + (name === "toasts"), 12000).catch(() => {});
         await app.shot(join(dir, name + ".webp"), clip && clip.width ? clip : undefined);
+        if (lang === "en") rmSync(join(ROOT, "docs/site/public/images/ui-pt", name + ".webp"), { force: true });
         console.log(lang, name);
       } catch (e) {
         failed.push(lang + " " + name);

@@ -1,73 +1,73 @@
 1
-00:00:02,131 --> 00:00:06,836
-Start with Ridges. Delete the Thermal node:
-this terrain gets a stronger erosion.
+00:00:02,145 --> 00:00:07,497
+Start with Noise at 5: a few large masses,
+without detail. The erosion will draw the ridges.
 
 2
-00:00:06,896 --> 00:00:10,465
-In Properties, change Kind to
-“Natural (ridges and valleys)”.
+00:00:07,557 --> 00:00:11,791
+In the Terrain tab, try another Seed
+until you like the peak. This is 33.
 
 3
-00:00:10,505 --> 00:00:12,659
-The ridges now branch like real ones.
+00:00:11,851 --> 00:00:14,959
+Press Tab over the graph and
+type “River erosion 72”.
 
 4
-00:00:12,719 --> 00:00:16,836
-In the Terrain tab, raise Peak elevation
-to 900 m and try another Seed.
-
-5
-00:00:16,896 --> 00:00:20,004
-Press Tab over the graph and
-type “River erosion 62”.
-
-6
-00:00:20,044 --> 00:00:23,483
+00:00:14,999 --> 00:00:18,438
 Its kind, “Open valleys”, cuts
 the slopes like real rivers.
 
+5
+00:00:18,498 --> 00:00:21,732
+Fill valleys at 30 gives the
+valleys a calm, flat floor.
+
+6
+00:00:21,792 --> 00:00:26,026
+Add Glacial valleys: old glaciers round
+the valleys and soften the folds.
+
 7
-00:00:23,543 --> 00:00:26,600
-Add Satellite colour and
-pick a green forest palette.
+00:00:26,086 --> 00:00:30,497
+Now the colour. Add Satellite colour
+with a dry green palette and darken it.
 
 8
-00:00:26,660 --> 00:00:29,659
-Add a second Satellite
-colour, now for bare granite.
+00:00:30,557 --> 00:00:34,850
+A second Satellite colour, for the
+rock. Lower Saturation to turn it grey.
 
 9
-00:00:29,719 --> 00:00:32,474
-Texture layer puts the
-granite over the forest.
+00:00:34,910 --> 00:00:37,430
+Texture layer puts the rock over the green.
 
 10
-00:00:32,514 --> 00:00:35,483
-Gentlest slope at 46 keeps
+00:00:37,470 --> 00:00:40,438
+Gentlest slope at 38 keeps
 it on steep ground only.
 
 11
-00:00:35,543 --> 00:00:38,895
-Add Snowfield on the eroded
+00:00:40,498 --> 00:00:43,850
+Add Snowfield on the carved
 terrain and set the Snow line.
 
 12
-00:00:38,955 --> 00:00:43,542
+00:00:43,910 --> 00:00:48,497
 Click “Snow” under Maps of this simulation:
 this mask says where the snow lies.
 
 13
-00:00:43,602 --> 00:00:48,811
+00:00:48,557 --> 00:00:53,763
 Give the snow its colour and
 lay it on top through the mask.
 
 14
-00:00:48,871 --> 00:00:52,399
+00:00:53,823 --> 00:00:57,351
 Surface joins height and colour.
 This is the node you export.
 
 15
-00:00:52,459 --> 00:01:00,543
+00:00:57,411 --> 00:01:05,563
 Raise the detail of the view and look around.
 

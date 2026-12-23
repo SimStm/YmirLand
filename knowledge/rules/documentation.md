@@ -16,8 +16,10 @@ tags: [agents, rules, documentation]
 - Do keep original names in both languages: commands, features, MCP tools, arguments, JSON fields, file and folder
   names. Name menus and buttons as the app shows them in that language.
 - Do regenerate the reference after changing a feature (`python scripts/docs_reference.py`) and the screenshots after
-  changing the interface (`node scripts/docs_pictures.mjs`, English in `public/images/ui/`, Portuguese in
-  `public/images/ui-pt/`). Screenshots never show a real user name or path.
+  changing the interface (`node scripts/docs_pictures.mjs`). Screenshots never show a real user name or path.
+- Do take new pictures with the interface in English only and use them in both languages, as the market does. The
+  Portuguese pictures in `public/images/ui-pt/` stay until that screen is taken again; do not add new ones. The
+  alternative text follows the language of the page.
 - Do add a short video when a flow is easier to watch than to read (`scripts/tutorials/`), in both languages, with
   subtitles and the same steps written below it. Films go to the CDN, subtitles to `public/videos/`.
 - Do run `npm run build:forge` in `docs/site/` before finishing; CI runs it too.

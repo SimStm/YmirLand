@@ -13,10 +13,10 @@ Seis filmes curtos do app de verdade, cada um com legendas e os mesmos passos es
 
 | Tutorial | Você aprende |
 | --- | --- |
-| [Terreno montanhoso](mountains.md) | cristas naturais, erosão por rios, cores por inclinação, neve |
+| [Terreno montanhoso](mountains.md) | erosão por rios, vales de geleira, cores por inclinação, neve |
 | [Um rio cortando um vale](river.md) | um fundo de vale plano, um rio sinuoso, água pintada por uma máscara |
 | [Floresta, paredões e quedas d'água](forest.md) | degraus de rocha, plantas que crescem onde dá, espuma na água íngreme |
-| [Cânions e desfiladeiros](canyon.md) | camadas de rocha dura e mole, faixas de cor, poeira levada pela água |
+| [Cânions e desfiladeiros](canyon.md) | camadas de rocha dura e mole, desfiladeiros laterais, um rio pintado pela altitude |
 
 ## Terreno a partir do mapa {#map}
 

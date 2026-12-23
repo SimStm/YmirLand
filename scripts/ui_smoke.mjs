@@ -347,15 +347,15 @@ async function main() {
     const final = await cdp.eval(`+document.querySelector('[data-node][data-final]').dataset.node`);
     // The graph is fitted to its panel as the nodes get their pictures: a click counts once it stands still.
     // Frames count, not time: without a graphics card one can take a second.
-    const where = () => cdp.eval(`(async () => { for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame); const r = document.querySelector('[data-node="1"]').getBoundingClientRect(); return [r.x, r.y, r.width].join(); })()`);
+    const where = () => cdp.eval(`(async () => { for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame); const r = document.querySelector('[data-node="3"]').getBoundingClientRect(); return [r.x, r.y, r.width].join(); })()`);
     for (let last = "", still = 0, tries = 0; still < 2 && tries < 100; tries++) {
       const now = await where();
       still = now === last ? still + 1 : 0;
       last = now;
     }
-    await cdp.click('[data-node="1"] header');
-    await cdp.until(`document.querySelector('[data-editor="editor:1"]').dataset.nodeShown === "1"`, 5000, "the view follows the selection");
-    check("selection and final output are apart", (await cdp.eval(`+document.querySelector('[data-node][data-final]').dataset.node`)) === final && (await graph("selected")) === 1, final);
+    await cdp.click('[data-node="3"] header');
+    await cdp.until(`document.querySelector('[data-editor="editor:1"]').dataset.nodeShown === "3"`, 5000, "the view follows the selection");
+    check("selection and final output are apart", (await cdp.eval(`+document.querySelector('[data-node][data-final]').dataset.node`)) === final && (await graph("selected")) === 3, final);
     // The maps of the simulation: a button adds a node that reads one.
     await cdp.click('[data-tap="wear"]');
     await cdp.until(`document.querySelectorAll("[data-nodes] [data-node]").length === ${final + 2}`, 5000, "map node");

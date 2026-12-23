@@ -17,7 +17,8 @@ docs/site/
   index.md, limitations.md            English pages (site root)
   guide/ tutorials/ terrain/ view/ maps/ export/ projects/ apps/ mcp/ reference/ help/ about/
   pt-BR/...                           the same files in Brazilian Portuguese
-  public/images/ui/, ui-pt/           pictures (English / Portuguese interface), WebP
+  public/images/ui/                   pictures (English interface, for both languages), WebP
+  public/images/ui-pt/                older Portuguese pictures, no new ones
   public/videos/                      subtitles of the tutorials: <name>-<en|pt>.vtt and .srt
   scripts/pages.mjs                   the one list of pages: groups, order and titles of the sidebar
   scripts/check-locales.mjs           en and pt-BR have the same files, headings, steps, tables, code and images; every
@@ -31,7 +32,8 @@ docs/site/
 
 Pages are plain Markdown with a `# Title` line (no front matter), so they read well on GitHub too. The first paragraph
 is the description of the page for search engines. Images are written once as `/images/ui/<name>.webp` in both
-languages; `prepare.mjs` points the Portuguese page at `ui-pt/` when that file exists.
+languages; `prepare.mjs` points the Portuguese page at `ui-pt/` while an older Portuguese picture exists. Taking the English
+picture again deletes it.
 
 A new page goes in `scripts/pages.mjs` and in both languages. One task per page: a page that needs a second TL;DR is two
 pages.
@@ -45,7 +47,7 @@ the film on GitHub, a player with subtitles on the site. The films live on the C
 | What | Command | Source |
 | --- | --- | --- |
 | `reference/cli.md`, `mcp/tools.md` (en + pt-BR) | `python scripts/docs_reference.py` (`--check` in CI) | the feature registry |
-| `public/images/ui*/*.webp` | `node scripts/docs_pictures.mjs [--only a,b] [--lang en\|pt\|both]`, then `--net` (map data) and `--busy` (Overpass out of reach) | the real app in a 1920 × 1080 headless window, with a scratch app folder; user paths replaced by `C:/Users/you` |
+| `public/images/ui/*.webp` | `node scripts/docs_pictures.mjs [--only a,b]`, then `--net` (map data) and `--busy` (Overpass out of reach) | the real app in a 1920 × 1080 headless window, with a scratch app folder; user paths replaced by `C:/Users/you` |
 | tutorial films | `node scripts/tutorials/record.mjs --only <name> --lang en\|pt --obs <hub>/tools/demo_capture.py`, then `python scripts/tutorials/edit.py` | the real app, driven step by step; `--rehearse` takes one picture per step instead of recording |
 | the Unity part of the films | `python scripts/tutorials/unity_film.py <Unity.exe>` | the package imports the exported city in a scratch project |
 

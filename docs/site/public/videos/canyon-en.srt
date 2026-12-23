@@ -1,44 +1,54 @@
 1
-00:00:02,123 --> 00:00:07,466
-Add Canyon and delete the starter nodes.
+00:00:02,144 --> 00:00:07,441
+Add Canyon at 30 and delete the starter nodes.
 
 2
-00:00:07,526 --> 00:00:10,290
+00:00:07,501 --> 00:00:10,264
 In the Terrain tab, set
-Peak elevation to 450 m.
+Peak elevation to 480 m.
 
 3
-00:00:10,350 --> 00:00:14,869
+00:00:10,324 --> 00:00:14,162
+A plateau is never flat: Mix
+the canyon with a little Noise.
+
+4
+00:00:14,222 --> 00:00:18,220
 Add Rock layers and choose “Steps”:
 hard and soft beds cut the walls.
 
-4
-00:00:14,929 --> 00:00:19,693
-A light River erosion opens side gorges
-and drops debris at the foot of the walls.
-
 5
-00:00:19,753 --> 00:00:22,457
-Add Satellite colour with
-a dry, brown palette.
+00:00:18,280 --> 00:00:23,397
+River erosion at 60 opens the side gorges. A
+high Angle of repose keeps the walls steep.
 
 6
-00:00:22,517 --> 00:00:29,116
-Another palette, desert red,
-goes only on the steep walls.
+00:00:23,457 --> 00:00:26,750
+Add Lake at 14: the river fills
+the bottom of the canyon.
 
 7
-00:00:29,176 --> 00:00:32,822
-Colour carried by water drags the
-wall colour down the gullies.
+00:00:26,810 --> 00:00:31,103
+Colour the eroded rock with Satellite
+colour: pale desert for the plateau.
 
 8
-00:00:32,882 --> 00:00:36,410
+00:00:31,163 --> 00:00:38,353
+Another palette, redder, goes
+only on the steep walls.
+
+9
+00:00:38,413 --> 00:00:41,941
 Colour weathering lightens worn
 edges and darkens the cracks.
 
-9
-00:00:36,470 --> 00:00:45,849
-Join height and colour in
-Surface and look around.
+10
+00:00:42,001 --> 00:00:49,725
+The water: a dark blue-green Satellite colour
+below, the rock above Lowest altitude 14.
+
+11
+00:00:49,785 --> 00:00:59,387
+Surface: the height with water on
+A, the colour on B. Look around.
 

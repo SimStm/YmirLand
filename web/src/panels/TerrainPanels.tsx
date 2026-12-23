@@ -46,7 +46,7 @@ function Groups({graph,change,lang}:GraphProps){
 }
 
 /** Starting terrains: each one replaces the graph. Also shown on the welcome window. */
-export const TEMPLATES=templates as {id:string;label:StringKey;graph:TerrainGraph}[];
+export const TEMPLATES=templates as {id:string;label:StringKey;terrain?:Partial<typeof defaults>;graph:TerrainGraph}[];
 
 export function Library({graph,change,lang,documentGraph,...collection}:GraphProps & PresetProps & {documentGraph:TerrainGraph}){
   const [filter,setFilter]=useState("");
@@ -56,8 +56,8 @@ export function Library({graph,change,lang,documentGraph,...collection}:GraphPro
     {filter && <details open><summary>{T("matchesYL")}</summary>{graph.nodes.map((n,i)=>
       (n.label||T(n.op)).toLowerCase().includes(filter.toLowerCase()) &&
       <button key={i} data-match={i} onClick={()=>change({...graph,output:i})}><Glyph op={n.op}/>{i+1} · {n.label||T(n.op)}</button>)}</details>}
-    <div className="yl-presets yl-templates">{TEMPLATES.map(({id,label,graph})=>
-      <button key={id} data-preset={id} onClick={()=>change(structuredClone(graph),{replace:true})}>{T(label)}</button>)}</div>
+    <div className="yl-presets yl-templates">{TEMPLATES.map(({id,label,graph,terrain})=>
+      <button key={id} data-preset={id} onClick={()=>change(structuredClone(graph),{replace:true,terrain})}>{T(label)}</button>)}</div>
     <small>{T("graphHint")}</small>
     {!filter&&<Presets {...collection} graph={documentGraph} change={change} lang={lang}/>}
     {!filter&&<Extensions graph={graph} change={change} lang={lang}/>}

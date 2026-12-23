@@ -17,7 +17,7 @@ River erosion, snow, slopes that slide and the water nodes run on the graphics c
 2. The views stay quick: they compute up to 2049 samples. To see 4097, choose it under **Quality** in **Display**.
 3. **Export** computes the whole size. Look at **Estimated peak** in **Output** first.
 
-On a computer with an RTX 3060 Ti, exporting the **Highlands** template with every extra file took 28 seconds at 2049, less than 2 minutes at 4097 and 7 minutes at 8193, with 9 GB of memory. The erosion was 6, 12 and 29 seconds of it.
+On a computer with an RTX 3060 Ti, exporting a mountain graph of ten nodes with every extra file took 28 seconds at 2049, less than 2 minutes at 4097 and 7 minutes at 8193, with 9 GB of memory. The erosion was 6, 12 and 29 seconds of it.
 
 - Above 4097, rivers are drawn at 4097 and the terrain adds its own fine relief.
 - **Rock slabs**, **Fractures**, **Colour carried by water** and **Colour weathering** run on the processor and take several minutes at 8193.

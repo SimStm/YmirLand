@@ -17,24 +17,25 @@ async function base(t, op, o) {
   await t.app.until("window.__app.doc.graph.nodes.length===1", 8000);
   await t.ready();
 }
-const DAY = { sky: "day", light: 300, angle: 48, ambient: 90, exposure: 150, samples: 513 };
+const DAY = { sky: "day", light: 215, angle: 42, ambient: 90, exposure: 150, samples: 513 };
 
 export const mountains = {
   view: DAY,
   title: { en: "Mountain terrain", pt: "Terreno montanhoso" },
-  sub: { en: "Ridges, valleys cut by rivers, forest, rock and snow", pt: "Cristas, vales abertos por rios, floresta, rocha e neve" },
+  sub: { en: "Rivers and glaciers carve the range; forest, rock and snow dress it", pt: "Rios e geleiras esculpem a serra; floresta, rocha e neve dão a cor" },
   steps: [
-    [{ en: "Start with {ridges}. Delete the {thermal} node: this terrain gets a stronger erosion.", pt: "Comece com {ridges}. Apague o node {thermal}: este terreno terá uma erosão mais forte." }, clean],
-    [{ en: "In Properties, change {set_style} to “{pick_natural}”. The ridges now branch like real ones.", pt: "Em Propriedades, troque {set_style} para “{pick_natural}”. As cristas passam a se dividir como as reais." }, async (t) => { await t.select(0); await t.tab("node"); await t.settings(NATURAL); await t.ready(); }],
-    [{ en: "In the Terrain tab, raise {heightScale} to 900 m and try another {seed}.", pt: "Na aba Terreno, suba {heightScale} para 900 m e teste outra {seed}." }, (t) => t.terrain({ relief: 900, seed: 21 })],
-    [{ en: "Press Tab over the graph and type “{erodeYL} 62”. Its kind, “{pick_valleys}”, cuts the slopes like real rivers.", pt: "Aperte Tab sobre o grafo e digite “{erodeYL} 62”. O tipo “{pick_valleys}” corta as encostas como rios de verdade." }, (t) => t.add("erodeYL", { amount: 62, a: 0, set: { style: "valleys" } })],
-    [{ en: "Add {rampYL} and pick a green forest palette.", pt: "Adicione {rampYL} e escolha uma paleta verde de floresta." }, (t) => t.add("rampYL", { amount: 45, a: 1, set: { ramp: "tropical" } })],
-    [{ en: "Add a second {rampYL}, now for bare granite.", pt: "Adicione outra {rampYL}, agora para o granito exposto." }, (t) => t.add("rampYL", { amount: 55, a: 1, set: { ramp: "granite" } })],
-    [{ en: "{layerYL} puts the granite over the forest. {set_slopeLow} at 46 keeps it on steep ground only.", pt: "A {layerYL} põe o granito sobre a floresta. Com {set_slopeLow} em 46, ele fica só no terreno íngreme." }, (t) => t.add("layerYL", { amount: 100, a: 2, b: 3, c: 1, set: { slopeLow: 46, soft: 22 } })],
-    [{ en: "Add {snowfieldYL} on the eroded terrain and set the {set_line}.", pt: "Adicione {snowfieldYL} sobre o terreno com erosão e ajuste a {set_line}." }, (t) => t.add("snowfieldYL", { amount: 60, a: 1, set: { line: 55 } })],
-    [{ en: "Click “{pick_snow}” under {tapsTitle}: this mask says where the snow lies.", pt: "Clique em “{pick_snow}” em {tapsTitle}: essa máscara diz onde há neve." }, (t) => t.tap(5, "snow")],
-    [{ en: "Give the snow its colour and lay it on top through the mask.", pt: "Dê cor à neve e ponha essa camada por cima usando a máscara." }, async (t) => { await t.add("rampYL", { amount: 15, a: 5, set: { ramp: "ice-cap" } }); await t.add("layerYL", { amount: 100, a: 4, b: 7, mask: 6 }); }],
-    [{ en: "{surfaceYL} joins height and colour. This is the node you export.", pt: "A {surfaceYL} junta altura e cor. É esse node que você exporta." }, (t) => t.add("surfaceYL", { amount: 100, a: 5, b: 8 })],
+    [{ en: "Start with {noise} at 5: a few large masses, without detail. The erosion will draw the ridges.", pt: "Comece com {noise} em 5: poucas massas grandes, sem detalhe. Quem desenha as cristas é a erosão." }, (t) => base(t, "noise", { amount: 5 })],
+    [{ en: "In the Terrain tab, try another {seed} until you like the peak. This is 33.", pt: "Na aba Terreno, teste outra {seed} até gostar do pico. Esta é a 33." }, (t) => t.terrain({ seed: 33 })],
+    [{ en: "Press Tab over the graph and type “{erodeYL} 72”. Its kind, “{pick_valleys}”, cuts the slopes like real rivers.", pt: "Aperte Tab sobre o grafo e digite “{erodeYL} 72”. O tipo “{pick_valleys}” corta as encostas como rios de verdade." }, (t) => t.add("erodeYL", { amount: 72, a: 0, set: { style: "valleys" } })],
+    [{ en: "{set_fill} at 30 gives the valleys a calm, flat floor.", pt: "{set_fill} em 30 dá aos vales um fundo plano e calmo." }, async (t) => { await t.settings({ fill: 30 }); await t.ready(); }],
+    [{ en: "Add {iceCutYL}: old glaciers round the valleys and soften the folds.", pt: "Adicione {iceCutYL}: geleiras antigas arredondam os vales e suavizam as dobras." }, (t) => t.add("iceCutYL", { amount: 30, a: 1, set: { style: "trough" } })],
+    [{ en: "Now the colour. Add {rampYL} with a dry green palette and darken it.", pt: "Agora a cor. Adicione {rampYL} com uma paleta verde seca e escureça." }, (t) => t.add("rampYL", { amount: 45, a: 2, set: { ramp: "cerrado", light: -22 } })],
+    [{ en: "A second {rampYL}, for the rock. Lower {set_saturation} to turn it grey.", pt: "Outra {rampYL}, para a rocha. Baixe a {set_saturation} para ela ficar cinza." }, (t) => t.add("rampYL", { amount: 45, a: 2, set: { ramp: "granite", saturation: -65 } })],
+    [{ en: "{layerYL} puts the rock over the green. {set_slopeLow} at 38 keeps it on steep ground only.", pt: "A {layerYL} põe a rocha sobre o verde. Com {set_slopeLow} em 38, ela fica só no terreno íngreme." }, (t) => t.add("layerYL", { amount: 100, a: 3, b: 4, c: 2, set: { slopeLow: 38, soft: 24 } })],
+    [{ en: "Add {snowfieldYL} on the carved terrain and set the {set_line}.", pt: "Adicione {snowfieldYL} sobre o terreno esculpido e ajuste a {set_line}." }, (t) => t.add("snowfieldYL", { amount: 45, a: 2, set: { line: 58, melt: 50 } })],
+    [{ en: "Click “{pick_snow}” under {tapsTitle}: this mask says where the snow lies.", pt: "Clique em “{pick_snow}” em {tapsTitle}: essa máscara diz onde há neve." }, (t) => t.tap(6, "snow")],
+    [{ en: "Give the snow its colour and lay it on top through the mask.", pt: "Dê cor à neve e ponha essa camada por cima usando a máscara." }, async (t) => { await t.add("rampYL", { amount: 15, a: 6, set: { ramp: "ice-cap" } }); await t.add("layerYL", { amount: 100, a: 5, b: 8, mask: 7 }); }],
+    [{ en: "{surfaceYL} joins height and colour. This is the node you export.", pt: "A {surfaceYL} junta altura e cor. É esse node que você exporta." }, (t) => t.add("surfaceYL", { amount: 100, a: 6, b: 9 })],
     [{ en: "Raise the detail of the view and look around.", pt: "Aumente o detalhe da vista e olhe em volta." }, async (t) => { await t.quality(1025); await t.show(); }],
   ],
 };
@@ -79,16 +80,18 @@ export const forest = {
 export const canyon = {
   view: DAY,
   title: { en: "Canyons and gorges", pt: "Cânions e desfiladeiros" },
-  sub: { en: "Rock layers in steps, colour bands and dust carried by water", pt: "Camadas de rocha em degraus, faixas de cor e poeira levada pela água" },
+  sub: { en: "Rock layers, side gorges and a river at the bottom", pt: "Camadas de rocha, desfiladeiros laterais e um rio no fundo" },
   steps: [
-    [{ en: "Add {canyon} and delete the starter nodes.", pt: "Adicione {canyon} e apague os nodes iniciais." }, (t) => base(t, "canyon", { amount: 60 })],
-    [{ en: "In the Terrain tab, set {heightScale} to 450 m.", pt: "Na aba Terreno, ponha {heightScale} em 450 m." }, async (t) => { await t.terrain({ relief: 450 }); }],
-    [{ en: "Add {bedsYL} and choose “{pick_steps}”: hard and soft beds cut the walls.", pt: "Adicione {bedsYL} e escolha “{pick_steps}”: camadas duras e moles recortam as paredes." }, (t) => t.add("bedsYL", { amount: 85, a: 0, set: { style: "steps", spacing: 65, hard: 80, depth: 40 } })],
-    [{ en: "A light {erodeYL} opens side gorges and drops debris at the foot of the walls.", pt: "Uma {erodeYL} leve abre desfiladeiros laterais e deixa detritos ao pé das paredes." }, (t) => t.add("erodeYL", { amount: 20, a: 1, set: { style: "valleys", deposit: 60 } })],
-    [{ en: "Add {rampYL} with a dry, brown palette.", pt: "Adicione {rampYL} com uma paleta seca e marrom." }, (t) => t.add("rampYL", { amount: 60, a: 2, set: { ramp: "atlas" } })],
-    [{ en: "Another palette, desert red, goes only on the steep walls.", pt: "Outra paleta, vermelho de deserto, vai só nas paredes íngremes." }, async (t) => { await t.add("rampYL", { amount: 60, a: 2, set: { ramp: "outback" } }); await t.add("layerYL", { amount: 100, a: 3, b: 4, c: 2, set: { slopeLow: 35, soft: 14 } }); }],
-    [{ en: "{carryYL} drags the wall colour down the gullies.", pt: "A {carryYL} arrasta a cor das paredes pelas ravinas." }, (t) => t.add("carryYL", { amount: 60, a: 5, b: 2 })],
-    [{ en: "{weatherYL} lightens worn edges and darkens the cracks.", pt: "O {weatherYL} clareia as bordas gastas e escurece as fendas." }, (t) => t.add("weatherYL", { amount: 60, a: 6, b: 2 })],
-    [{ en: "Join height and colour in {surfaceYL} and look around.", pt: "Junte altura e cor na {surfaceYL} e olhe em volta." }, async (t) => { await t.add("surfaceYL", { amount: 100, a: 2, b: 7 }); await t.quality(1025); await t.show(); }],
+    [{ en: "Add {canyon} at 30 and delete the starter nodes.", pt: "Adicione {canyon} em 30 e apague os nodes iniciais." }, (t) => base(t, "canyon", { amount: 30 })],
+    [{ en: "In the Terrain tab, set {heightScale} to 480 m.", pt: "Na aba Terreno, ponha {heightScale} em 480 m." }, (t) => t.terrain({ relief: 480 })],
+    [{ en: "A plateau is never flat: {mix} the canyon with a little {noise}.", pt: "Um platô nunca é plano: use {mix} para juntar o cânion com um pouco de {noise}." }, async (t) => { await t.add("noise", { amount: 30 }); await t.add("mix", { amount: 25, a: 0, b: 1 }); }],
+    [{ en: "Add {bedsYL} and choose “{pick_steps}”: hard and soft beds cut the walls.", pt: "Adicione {bedsYL} e escolha “{pick_steps}”: camadas duras e moles recortam as paredes." }, (t) => t.add("bedsYL", { amount: 100, a: 2, set: { style: "steps", spacing: 60, hard: 95 } })],
+    [{ en: "{erodeYL} at 60 opens the side gorges. A high {set_angle} keeps the walls steep.", pt: "{erodeYL} em 60 abre os desfiladeiros laterais. {set_angle} alto mantém as paredes íngremes." }, (t) => t.add("erodeYL", { amount: 60, a: 3, set: { style: "valleys", softness: 10, angle: 100 } })],
+    [{ en: "Add {waterYL} at 14: the river fills the bottom of the canyon.", pt: "Adicione {waterYL} em 14: o rio ocupa o fundo do cânion." }, (t) => t.add("waterYL", { amount: 14, a: 4 })],
+    [{ en: "Colour the eroded rock with {rampYL}: pale desert for the plateau.", pt: "Dê cor à rocha com {rampYL}: deserto claro para o platô." }, (t) => t.add("rampYL", { amount: 45, a: 4, set: { ramp: "stone-desert", saturation: -30 } })],
+    [{ en: "Another palette, redder, goes only on the steep walls.", pt: "Outra paleta, mais vermelha, vai só nas paredes íngremes." }, async (t) => { await t.add("rampYL", { amount: 45, a: 4, set: { ramp: "atlas" } }); await t.add("layerYL", { amount: 100, a: 6, b: 7, c: 4, set: { slopeLow: 20, soft: 18 } }); }],
+    [{ en: "{weatherYL} lightens worn edges and darkens the cracks.", pt: "O {weatherYL} clareia as bordas gastas e escurece as fendas." }, (t) => t.add("weatherYL", { amount: 60, a: 8, b: 4 })],
+    [{ en: "The water: a dark blue-green {rampYL} below, the rock above {set_altLow} 14.", pt: "A água: uma {rampYL} verde-azulada escura embaixo e a rocha acima de {set_altLow} 14." }, async (t) => { await t.add("rampYL", { amount: 45, a: 4, set: { ramp: "boreal", light: -25 } }); await t.add("layerYL", { amount: 100, a: 10, b: 9, c: 4, set: { altLow: 14, soft: 1, breakup: 0 } }); }],
+    [{ en: "{surfaceYL}: the height with water on A, the colour on B. Look around.", pt: "{surfaceYL}: a altura com água em A e a cor em B. Olhe em volta." }, async (t) => { await t.add("surfaceYL", { amount: 100, a: 5, b: 11 }); await t.quality(1025); await t.show(); }],
   ],
 };

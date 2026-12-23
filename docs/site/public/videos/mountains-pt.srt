@@ -1,73 +1,77 @@
 1
-00:00:02,132 --> 00:00:06,954
-Comece com Cristas. Apague o node Térmica:
-este terreno terá uma erosão mais forte.
+00:00:02,145 --> 00:00:04,782
+Comece com Ruído em 5: poucas massas grandes,
 
 2
-00:00:07,014 --> 00:00:10,645
-Em Propriedades, troque Tipo para
-“Natural (cristas e vales)”.
+00:00:04,822 --> 00:00:07,614
+sem detalhe. Quem desenha
+as cristas é a erosão.
 
 3
-00:00:10,685 --> 00:00:13,307
-As cristas passam a se dividir como as reais.
+00:00:07,674 --> 00:00:11,614
+Na aba Terreno, teste outra Semente
+até gostar do pico. Esta é a 33.
 
 4
-00:00:13,367 --> 00:00:17,425
-Na aba Terreno, suba Altitude máxima
-para 900 m e teste outra Semente.
+00:00:11,674 --> 00:00:14,900
+Aperte Tab sobre o grafo e
+digite “Erosão por rios 72”.
 
 5
-00:00:17,485 --> 00:00:20,711
-Aperte Tab sobre o grafo e
-digite “Erosão por rios 62”.
-
-6
-00:00:20,751 --> 00:00:24,366
+00:00:14,940 --> 00:00:18,556
 O tipo “Vales abertos” corta as
 encostas como rios de verdade.
 
+6
+00:00:18,616 --> 00:00:21,967
+Encher os vales em 30 dá aos
+vales um fundo plano e calmo.
+
 7
-00:00:24,426 --> 00:00:28,131
-Adicione Cor de satélite e escolha
-uma paleta verde de floresta.
+00:00:22,027 --> 00:00:26,967
+Adicione Vales de geleira: geleiras antigas
+arredondam os vales e suavizam as dobras.
 
 8
-00:00:28,191 --> 00:00:31,719
-Adicione outra Cor de satélite,
-agora para o granito exposto.
+00:00:27,027 --> 00:00:31,379
+Agora a cor. Adicione Cor de satélite
+com uma paleta verde seca e escureça.
 
 9
-00:00:31,779 --> 00:00:34,770
-A Camada de textura põe o
-granito sobre a floresta.
+00:00:31,439 --> 00:00:35,850
+Outra Cor de satélite, para a rocha.
+Baixe a Saturação para ela ficar cinza.
 
 10
-00:00:34,810 --> 00:00:38,307
-Com Inclinação mínima em 46,
-ele fica só no terreno íngreme.
+00:00:35,910 --> 00:00:38,608
+A Camada de textura põe a rocha sobre o verde.
 
 11
-00:00:38,367 --> 00:00:42,190
-Adicione Neve sobre o terreno com
-erosão e ajuste a Linha da neve.
+00:00:38,648 --> 00:00:42,144
+Com Inclinação mínima em 38,
+ela fica só no terreno íngreme.
 
 12
-00:00:42,250 --> 00:00:46,484
+00:00:42,204 --> 00:00:45,967
+Adicione Neve sobre o terreno
+esculpido e ajuste a Linha da neve.
+
+13
+00:00:46,027 --> 00:00:50,261
 Clique em “Neve” em Mapas desta
 simulação: essa máscara diz onde há neve.
 
-13
-00:00:46,544 --> 00:00:51,866
+14
+00:00:50,321 --> 00:00:59,533
 Dê cor à neve e ponha essa camada
 por cima usando a máscara.
 
-14
-00:00:51,926 --> 00:00:55,513
+15
+00:00:59,593 --> 00:01:03,180
 A Superfície junta altura e cor.
 É esse node que você exporta.
 
-15
-00:00:55,573 --> 00:01:03,886
+16
+00:01:03,240 --> 00:01:12,630
 Aumente o detalhe da vista e olhe em volta.
 

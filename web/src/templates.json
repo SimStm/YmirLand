@@ -1,24 +1,95 @@
 [
-  {"id": "mountains", "label": "mountainsYL", "graph": {"nodes": [
-    {"op":"mountain","amount":52},
-    {"op":"erodeYL","a":0,"amount":62,"set":{"style":"valleys"}},
-    {"op":"rampYL","a":1,"amount":45,"set":{"ramp":"alpine-forest"}},
-    {"op":"rampYL","a":1,"amount":55,"set":{"ramp":"granite"}},
-    {"op":"layerYL","a":2,"b":3,"c":1,"amount":100,"set":{"slopeLow":34,"soft":22}},
-    {"op":"snowfieldYL","a":1,"amount":55,"set":{"line":42}},
-    {"op":"tapYL","a":5,"amount":50,"set":{"map":"snow"}},
-    {"op":"rampYL","a":5,"amount":15,"set":{"ramp":"ice-cap","low":0}},
-    {"op":"layerYL","a":4,"b":7,"mask":6,"amount":100},
-    {"op":"surfaceYL","a":5,"b":8,"amount":100}
-  ], "output": 9}},
-  {"id": "islands", "label": "islandsYL", "graph": {"nodes": [
+  {"id": "mountains", "label": "mountainsYL", "terrain": {"seed":21,"relief":520,"roughness":60}, "graph": {"nodes": [
+    {"op":"noise","amount":5},
+    {"op":"mountain","amount":65},
+    {"op":"mix","amount":45,"a":0,"b":1},
+    {"op":"erodeYL","amount":72,"a":2,"set":{"style":"valleys","size":62,"detail":45,"softness":50,"fill":40}},
+    {"op":"iceCutYL","amount":35,"a":3,"set":{"style":"trough","line":25,"load":60}},
+    {"op":"snowfieldYL","amount":45,"a":4,"set":{"line":68,"soft":30,"bury":25,"melt":50,"angle":40}},
+    {"op":"rampYL","amount":45,"a":4,"set":{"ramp":"cerrado","saturation":-10,"light":-22}},
+    {"op":"rampYL","amount":45,"a":4,"set":{"ramp":"granite","saturation":-65,"light":8}},
+    {"op":"layerYL","amount":100,"a":6,"b":7,"c":4,"set":{"slopeLow":38,"soft":24}},
+    {"op":"layerYL","amount":100,"a":8,"b":7,"c":4,"set":{"altLow":52,"soft":25}},
+    {"op":"rampYL","amount":10,"a":5,"set":{"ramp":"ice-cap","light":6}},
+    {"op":"tapYL","amount":50,"a":5,"set":{"map":"snow"}},
+    {"op":"layerYL","amount":100,"a":9,"b":10,"mask":11},
+    {"op":"surfaceYL","amount":100,"a":5,"b":12}
+  ], "output": 13}},
+  {"id": "snow", "label": "snowPeaksYL", "terrain": {"seed":33,"relief":600,"roughness":60}, "graph": {"nodes": [
+    {"op":"noise","amount":5},
+    {"op":"erodeYL","amount":72,"a":0,"set":{"style":"valleys","size":62,"detail":45,"softness":50,"fill":0}},
+    {"op":"iceCutYL","amount":30,"a":1,"set":{"style":"trough","line":25,"load":60}},
+    {"op":"snowfieldYL","amount":50,"a":2,"set":{"line":40,"soft":30,"bury":15,"melt":50,"angle":40}},
+    {"op":"rampYL","amount":45,"a":2,"set":{"ramp":"cerrado","saturation":-10,"light":-22}},
+    {"op":"rampYL","amount":45,"a":2,"set":{"ramp":"granite","saturation":-65,"light":8}},
+    {"op":"layerYL","amount":100,"a":4,"b":5,"c":2,"set":{"slopeLow":38,"soft":24}},
+    {"op":"layerYL","amount":100,"a":6,"b":5,"c":2,"set":{"altLow":30,"soft":25}},
+    {"op":"rampYL","amount":10,"a":3,"set":{"ramp":"ice-cap","light":6}},
+    {"op":"tapYL","amount":50,"a":3,"set":{"map":"snow"}},
+    {"op":"layerYL","amount":100,"a":7,"b":8,"mask":9},
+    {"op":"surfaceYL","amount":100,"a":3,"b":10}
+  ], "output": 11}},
+  {"id": "glacier", "label": "glacierPresetYL", "terrain": {"seed":11,"relief":600,"roughness":60}, "graph": {"nodes": [
+    {"op":"noise","amount":5},
+    {"op":"erodeYL","amount":72,"a":0,"set":{"style":"valleys","size":62,"detail":45,"softness":50,"fill":0}},
+    {"op":"iceCutYL","amount":55,"a":1,"set":{"style":"trough","line":25,"load":60}},
+    {"op":"snowfieldYL","amount":85,"a":2,"set":{"line":22,"soft":30,"bury":65,"melt":50,"angle":16}},
+    {"op":"rampYL","amount":45,"a":2,"set":{"ramp":"cerrado","saturation":-10,"light":-22}},
+    {"op":"rampYL","amount":45,"a":2,"set":{"ramp":"granite","saturation":-65,"light":8}},
+    {"op":"layerYL","amount":100,"a":4,"b":5,"c":2,"set":{"slopeLow":38,"soft":24}},
+    {"op":"layerYL","amount":100,"a":6,"b":5,"c":2,"set":{"altLow":10,"soft":25}},
+    {"op":"rampYL","amount":10,"a":3,"set":{"ramp":"ice-cap","light":6}},
+    {"op":"tapYL","amount":50,"a":3,"set":{"map":"snow"}},
+    {"op":"layerYL","amount":100,"a":7,"b":8,"mask":9},
+    {"op":"surfaceYL","amount":100,"a":3,"b":10}
+  ], "output": 11}},
+  {"id": "desert", "label": "canyon", "terrain": {"seed":7,"relief":480,"roughness":50}, "graph": {"nodes": [
+    {"op":"canyon","amount":30},
+    {"op":"noise","amount":30},
+    {"op":"mix","amount":25,"a":0,"b":1},
+    {"op":"bedsYL","amount":100,"a":2,"set":{"tilt":1,"spacing":60,"hard":95,"depth":0,"warp":5}},
+    {"op":"erodeYL","amount":60,"a":3,"set":{"style":"valleys","size":50,"detail":85,"softness":10,"angle":100}},
+    {"op":"waterYL","amount":14,"a":4},
+    {"op":"rampYL","amount":45,"a":4,"set":{"ramp":"atlas","saturation":-12,"light":-8}},
+    {"op":"rampYL","amount":45,"a":4,"set":{"ramp":"stone-desert","saturation":-30,"light":4}},
+    {"op":"layerYL","amount":100,"a":7,"b":6,"c":4,"set":{"slopeLow":20,"soft":18}},
+    {"op":"weatherYL","amount":60,"a":8,"b":4},
+    {"op":"rampYL","amount":45,"a":4,"set":{"ramp":"boreal","light":-25}},
+    {"op":"layerYL","amount":100,"a":10,"b":9,"c":4,"set":{"altLow":14,"soft":1,"breakup":0}},
+    {"op":"surfaceYL","amount":100,"a":5,"b":11}
+  ], "output": 12}},
+  {"id": "volcano", "label": "volcano", "terrain": {"seed":7,"relief":520,"roughness":45}, "graph": {"nodes": [
+    {"op":"volcano","amount":9},
+    {"op":"noise","amount":25},
+    {"op":"mix","amount":18,"a":0,"b":1},
+    {"op":"erodeYL","amount":38,"a":2,"set":{"style":"valleys","size":50,"detail":40,"softness":80}},
+    {"op":"rampYL","amount":45,"a":3,"set":{"ramp":"cerrado","saturation":-10,"light":-25}},
+    {"op":"rampYL","amount":45,"a":3,"set":{"ramp":"bare-andes","saturation":-55,"light":0}},
+    {"op":"layerYL","amount":100,"a":4,"b":5,"c":3,"set":{"altLow":38,"soft":40}},
+    {"op":"snowfieldYL","amount":40,"a":3,"set":{"line":74,"soft":20,"bury":15,"melt":40}},
+    {"op":"rampYL","amount":10,"a":7,"set":{"ramp":"ice-cap","light":6}},
+    {"op":"tapYL","amount":50,"a":7,"set":{"map":"snow"}},
+    {"op":"layerYL","amount":100,"a":6,"b":8,"mask":9},
+    {"op":"surfaceYL","amount":100,"a":7,"b":10}
+  ], "output": 11}},
+  {"id": "badlands", "label": "badlandsYL", "terrain": {"seed":7,"relief":320,"roughness":60}, "graph": {"nodes": [
+    {"op":"noise","amount":12},
+    {"op":"erodeYL","amount":85,"a":0,"set":{"style":"valleys","size":45,"detail":80,"softness":25,"fill":45}},
+    {"op":"bedsYL","amount":45,"a":1,"set":{"tilt":3,"spacing":25,"hard":60,"depth":0,"warp":10}},
+    {"op":"rampYL","amount":45,"a":2,"set":{"ramp":"pale-desert","saturation":-45,"light":-6}},
+    {"op":"rampYL","amount":45,"a":2,"set":{"ramp":"sandstone","saturation":-35,"light":4}},
+    {"op":"layerYL","amount":100,"a":3,"b":4,"c":2,"set":{"slopeLow":22,"soft":16}},
+    {"op":"weatherYL","amount":60,"a":5,"b":2},
+    {"op":"surfaceYL","amount":100,"a":2,"b":6}
+  ], "output": 7}},
+  {"id": "islands", "label": "islandsYL", "terrain": {"seed":42,"relief":240,"roughness":45}, "graph": {"nodes": [
     {"op":"islands","amount":32},
     {"op":"erodeYL","a":0,"amount":45,"set":{"style":"valleys"}},
-    {"op":"wetYL","a":1,"amount":12},
+    {"op":"rampYL","a":1,"amount":45,"set":{"ramp":"arctic-tundra","saturation":-30,"light":-12}},
     {"op":"waterYL","a":1,"amount":12},
-    {"op":"rampYL","a":1,"amount":40,"set":{"ramp":"tropical"}},
-    {"op":"rampYL","a":1,"amount":40,"set":{"ramp":"basalt"}},
-    {"op":"layerYL","a":4,"b":5,"c":1,"amount":90,"set":{"slopeLow":55,"soft":25}},
+    {"op":"rampYL","a":1,"amount":40,"set":{"ramp":"cerrado","light":-15}},
+    {"op":"rampYL","a":1,"amount":40,"set":{"ramp":"granite","saturation":-60}},
+    {"op":"layerYL","a":4,"b":5,"c":1,"amount":90,"set":{"slopeLow":76,"soft":25}},
     {"op":"layerYL","a":2,"b":6,"c":1,"amount":100,"set":{"altLow":13,"soft":3,"breakup":0}},
     {"op":"surfaceYL","a":3,"b":7,"amount":100}
   ], "output": 8}},
@@ -39,24 +110,6 @@
     {"op":"sedimentYL","a":0,"amount":65,"iterations":24,"channel":"flow"},
     {"op":"sedimentYL","a":0,"amount":65,"iterations":24,"channel":"deposits"},
     {"op":"mineralYL","a":1,"b":2,"mask":3,"amount":85},
-    {"op":"surfaceYL","a":1,"b":4,"amount":100}
-  ], "output": 5}},
-  {"id": "desert", "label": "canyon", "graph": {"nodes": [
-    {"op":"canyon","amount":35},
-    {"op":"erodeYL","a":0,"amount":50,"set":{"style":"valleys","deposit":70}},
-    {"op":"rampYL","a":1,"amount":55,"set":{"ramp":"sandstone"}},
-    {"op":"rampYL","a":1,"amount":50,"set":{"ramp":"rust-hills"}},
-    {"op":"layerYL","a":2,"b":3,"c":1,"amount":85,"set":{"slopeLow":35,"soft":30}},
-    {"op":"carryYL","a":4,"b":1,"amount":60},
-    {"op":"weatherYL","a":5,"b":1,"amount":50},
-    {"op":"surfaceYL","a":1,"b":6,"amount":100}
-  ], "output": 7}},
-  {"id": "volcano", "label": "volcano", "graph": {"nodes": [
-    {"op":"volcano","amount":34},
-    {"op":"erodeYL","a":0,"amount":50,"set":{"style":"valleys"}},
-    {"op":"rampYL","a":1,"amount":50,"set":{"ramp":"green-volcano"}},
-    {"op":"rampYL","a":1,"amount":50,"set":{"ramp":"black-lava"}},
-    {"op":"layerYL","a":2,"b":3,"c":1,"amount":100,"set":{"altLow":45,"soft":40}},
     {"op":"surfaceYL","a":1,"b":4,"amount":100}
   ], "output": 5}}
 ]

@@ -13,10 +13,10 @@ Six short films of the real app, each with subtitles and the same steps written 
 
 | Tutorial | You learn |
 | --- | --- |
-| [Mountain terrain](mountains.md) | natural ridges, river erosion, colours by slope, snow |
+| [Mountain terrain](mountains.md) | river erosion, glacial valleys, colours by slope, snow |
 | [A river across a valley](river.md) | a flat valley floor, a winding river, painting water with a mask |
 | [Forest, cliffs and waterfalls](forest.md) | rock steps, plants that grow where they can, foam on steep water |
-| [Canyons and gorges](canyon.md) | hard and soft rock layers, colour bands, dust carried by water |
+| [Canyons and gorges](canyon.md) | hard and soft rock layers, side gorges, a river painted by altitude |
 
 ## Terrain from the map {#map}
 

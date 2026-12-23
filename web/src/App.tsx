@@ -168,7 +168,7 @@ export default function App() {
     }
     setPicked(made.selected);
     if (next.nodes === graph.nodes && next.variables === graph.variables && next.world === graph.world && made.graph.output === graph.output) return;
-    edit((d) => ({ ...d, graph: made.graph }), sameField(graph, made.graph));
+    edit((d) => ({ ...d, graph: made.graph, ...(how.terrain && { terrain: { ...(d.terrain ?? items.defaults), ...how.terrain } }) }), sameField(graph, made.graph));
   };
   const setFinal = (node: number) => node !== graph.output && edit((d) => ({ ...d, graph: { ...graph, output: node } }));
   const addReport = (r: Report) => {
@@ -389,7 +389,7 @@ export default function App() {
     }
   };
   /** New project (File ▸ New, a sample, a template or a real area): asks the name, creates the folder on disk. */
-  const newDoc = async (sample?: string, start?: { graph: items.TerrainGraph; name: string }) => {
+  const newDoc = async (sample?: string, start?: { graph: items.TerrainGraph; name: string; terrain?: Partial<typeof items.defaults> }) => {
     if (!(await discardOk())) return;
     const name = await promptBox({ title: T("newDocument"), message: T("projectName"), value: start?.name ?? sample ?? T("untitled"), ok: T("ok"), cancel: T("cancel") });
     if (!name?.trim()) return;
@@ -399,7 +399,7 @@ export default function App() {
       setDialog(null);
       setArea("terrain");
       if (start) {
-        const document = { ...envelope.current, ...docRef.current, graph: start.graph } as StoredDoc;
+        const document = { ...envelope.current, ...docRef.current, graph: start.graph, ...(start.terrain && { terrain: { ...(docRef.current.terrain ?? items.defaults), ...start.terrain } }) } as StoredDoc;
         show(await api.saveProject(document, ref.project.file));
       }
       toast(ref.project.name, "ok", { title: T("projectCreated"), detail: ref.project.folder, action: { label: T("openFolder"), run: () => void api.reveal(ref.project.folder) } });
@@ -1192,7 +1192,7 @@ export default function App() {
         onSample={(name) => void newDoc(name)}
         onTemplate={(id) => {
           const m = TEMPLATES.find((x) => x.id === id)!;
-          void newDoc(undefined, { graph: structuredClone(m.graph), name: T(m.label) });
+          void newDoc(undefined, { graph: structuredClone(m.graph), name: T(m.label), terrain: m.terrain });
         }}
       />
       <ProjectsDialog open={dialog === "projects"} lang={lang} onClose={closeDialog} onOpen={(f) => void openDoc(f)} onNew={(sample) => void newDoc(sample)} />

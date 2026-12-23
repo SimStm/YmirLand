@@ -1,37 +1,53 @@
 WEBVTT
 
-00:00:02.133 --> 00:00:07.363
-Adicione Cânion e apague os nodes iniciais.
+00:00:02.135 --> 00:00:07.311
+Adicione Cânion em 30 e
+apague os nodes iniciais.
 
-00:00:07.423 --> 00:00:10.128
+00:00:07.371 --> 00:00:10.076
 Na aba Terreno, ponha
-Altitude máxima em 450 m.
+Altitude máxima em 480 m.
 
-00:00:10.188 --> 00:00:15.363
+00:00:10.136 --> 00:00:14.782
+Um platô nunca é plano: use Misturar para
+juntar o cânion com um pouco de Ruído.
+
+00:00:14.842 --> 00:00:20.017
 Adicione Camadas de rocha e escolha “Degraus”:
 camadas duras e moles recortam as paredes.
 
-00:00:15.423 --> 00:00:20.539
-Uma Erosão por rios leve abre desfiladeiros
-laterais e deixa detritos ao pé das paredes.
+00:00:20.077 --> 00:00:23.182
+Erosão por rios em 60 abre
+os desfiladeiros laterais.
 
-00:00:20.599 --> 00:00:23.716
-Adicione Cor de satélite com
-uma paleta seca e marrom.
+00:00:23.222 --> 00:00:26.135
+Ângulo de repouso alto
+mantém as paredes íngremes.
 
-00:00:23.776 --> 00:00:30.415
-Outra paleta, vermelho de deserto,
+00:00:26.195 --> 00:00:29.135
+Adicione Lago em 14: o rio
+ocupa o fundo do cânion.
+
+00:00:29.195 --> 00:00:32.846
+Dê cor à rocha com Cor de satélite:
+deserto claro para o platô.
+
+00:00:32.906 --> 00:00:39.979
+Outra paleta, mais vermelha,
 vai só nas paredes íngremes.
 
-00:00:30.475 --> 00:00:34.121
-A Cor levada pela água arrasta a
-cor das paredes pelas ravinas.
-
-00:00:34.181 --> 00:00:37.885
+00:00:40.039 --> 00:00:43.744
 O Desgaste da cor clareia as bordas
 gastas e escurece as fendas.
 
-00:00:37.945 --> 00:00:47.248
-Junte altura e cor na
-Superfície e olhe em volta.
+00:00:43.804 --> 00:00:44.409
+A água:
+
+00:00:44.449 --> 00:00:51.465
+uma Cor de satélite verde-azulada escura
+embaixo e a rocha acima de Altitude mínima 14.
+
+00:00:51.525 --> 00:01:01.568
+Superfície: a altura com água em
+A e a cor em B. Olhe em volta.
 

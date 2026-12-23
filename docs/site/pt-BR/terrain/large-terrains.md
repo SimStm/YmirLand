@@ -17,7 +17,7 @@ A erosão por rios, a neve, as encostas que deslizam e os nodes de água rodam n
 2. As vistas continuam rápidas: elas calculam até 2049 amostras. Para ver 4097, escolha esse valor em **Qualidade**, no botão **Exibição** da vista.
 3. **Exportar** calcula o tamanho inteiro. Antes, veja o **Pico estimado** em **Saída**.
 
-Em um computador com uma RTX 3060 Ti, exportar o modelo **Serra** com todos os arquivos extras levou 28 segundos em 2049, menos de 2 minutos em 4097 e 7 minutos em 8193, com 9 GB de memória. A erosão foi 6, 12 e 29 segundos desse tempo.
+Em um computador com uma RTX 3060 Ti, exportar um grafo de montanha com dez nodes com todos os arquivos extras levou 28 segundos em 2049, menos de 2 minutos em 4097 e 7 minutos em 8193, com 9 GB de memória. A erosão foi 6, 12 e 29 segundos desse tempo.
 
 - Acima de 4097, os rios são desenhados em 4097 e o terreno acrescenta o próprio relevo fino.
 - **Afloramentos**, **Fraturas**, **Cor levada pela água** e **Desgaste da cor** rodam no processador e levam vários minutos em 8193.
