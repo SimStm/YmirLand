@@ -118,6 +118,34 @@ public static class CityGridCheck
             foreach(var q in corner) Check(Mathf.Abs(q.z)<1e-3f || Mathf.Abs(q.x-40)<1e-3f,"corner stays square "+q);
             Debug.Log("YMIR_CITY_CURVES arc error "+Off(smooth).ToString("0.000")+" m (straight segments "+Off(linear).ToString("0.000")+" m)");
         }
+        {   // Building colliders: only around the players, kept for a while behind them, everywhere on request.
+            var solid=grid.transform.Find("YmirLand City").GetComponent<CityColliders>();
+            Check(solid && solid.Count>=45 && solid.ActiveCount==0,"colliders wait for a player");
+            solid.useMainCamera=false; solid.radius=20; solid.margin=10;
+            var house=solid.transform.GetChild(0).GetComponent<MeshRenderer>().bounds;
+            bool Solid(Bounds b)=>Physics.Raycast(new Vector3(b.min.x+.5f,b.max.y+50,b.min.z+.5f),Vector3.down,out var top,500) && top.collider.GetComponentInParent<CityColliders>();
+            var first=new GameObject("Player 1").transform; var second=new GameObject("Player 2").transform;
+            solid.Refresh(); Physics.SyncTransforms();
+            Check(solid.ActiveCount==0 && !Solid(house),"nothing solid without a player");
+            first.position=house.center; CityColliders.AddFocus(first);
+            solid.Refresh(); Physics.SyncTransforms(); int near=solid.ActiveCount;
+            Check(near>0 && near<solid.Count && Solid(house),"solid around a player");
+            var last=house; foreach(Transform t in solid.transform) { var b=t.GetComponent<MeshRenderer>().bounds; if((b.center-house.center).sqrMagnitude>(last.center-house.center).sqrMagnitude) last=b; }
+            Check(!Solid(last),"far building is not solid");
+            second.position=last.center; CityColliders.AddFocus(second); solid.Refresh(); Physics.SyncTransforms();
+            Check(Solid(house) && Solid(last),"solid around both players");
+            first.position=house.center+Vector3.right*(house.extents.x+25); solid.Refresh(); Physics.SyncTransforms();
+            Check(Solid(house),"stays solid within the margin");
+            first.position=last.center; solid.Refresh(); Physics.SyncTransforms();
+            Check(!Solid(house) && Solid(last),"released behind the player");
+            solid.Everywhere=true; solid.Refresh(); Check(solid.ActiveCount==solid.Count,"everywhere");
+            solid.Everywhere=false; solid.Refresh(); Physics.SyncTransforms(); Check(!Solid(house) && Solid(last),"back to near players");
+            CityColliders.RemoveFocus(first); CityColliders.RemoveFocus(second);
+            UnityEngine.Object.DestroyImmediate(first.gameObject); UnityEngine.Object.DestroyImmediate(second.gameObject);
+            CityImporter.AddColliders(solid.gameObject,BuildingColliders.None);
+            Check(solid==null && grid.transform.Find("YmirLand City").GetComponentsInChildren<MeshCollider>(true).Length==0,"colliders removed");
+            Debug.Log("YMIR_CITY_COLLIDERS_PASS "+near+" near one player");
+        }
         Debug.Log("YMIR_CITY_ROADS_PASS 6 splines, lengths, vertex clearance, reload");
         var meshes=new System.Collections.Generic.List<MeshFilter>();
         var styles=new System.Collections.Generic.HashSet<string>();

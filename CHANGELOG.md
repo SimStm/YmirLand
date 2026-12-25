@@ -2,6 +2,7 @@
 
 ## 0.1.0 — Unreleased
 
+- [Building colliders](knowledge/changes/2026-12-23/building-colliders/README.md): imported buildings are solid around the players, everywhere or never; scripts and servers say who the players are.
 - [False hills under tall buildings](knowledge/changes/2026-12-23/bare-ground/README.md): extracts with buildings lower the hills that towers leave in world relief; `bare_ground` turns it off.
 - [Realistic landscapes](knowledge/changes/2026-12-23/realistic-examples/README.md): softer alps, snowy peaks, glacier, river canyon, volcano and badlands as templates, new mountain and canyon tutorials, and pictures of the docs in English only.
 - [Documentation by task, tutorial videos and new pictures](knowledge/changes/2026-12-23/docs-tutorials/README.md): 41 pages in English and Portuguese, six timelapse tutorials with subtitles, and the building modules inside the Unity package.

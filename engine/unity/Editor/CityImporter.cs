@@ -658,6 +658,7 @@ namespace YmirLand.Editor
                     tile.heightmapPixelError=Mathf.Min(1,tile.heightmapPixelError);
                     EditorUtility.SetDirty(tile);
                 }
+                if(!roads) AddColliders(root,Colliders);
                 SaveMaterials(); kit?.Report();
                 AssetDatabase.SaveAssets();   // writes Meshes.asset once
                 File.Copy(path,output+"/city.json");

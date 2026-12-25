@@ -88,6 +88,34 @@ The modules come inside the package, in seven styles. To use your own, put a `Ym
 
 ![Unity · Roof detail](/images/ui/roofDetail.webp)
 
+### Solid buildings {#colliders}
+
+Buildings can stop cars, people and shots. Choose how in **Tools → YmirLand → Building Colliders** before importing:
+
+| Option | Buildings are solid | Good for |
+| --- | --- | --- |
+| **Near Players** (default) | within 150 m of each player | driving and walking in a large city |
+| **Everywhere** | always | small areas, and bots or shots far from the players |
+| **None** | never | pictures and views from the air |
+
+With **Near Players** the city follows the main camera until you say who the players are. Add the **Physics Focus** component to the player's prefab, or call it from a script:
+
+```csharp
+using YmirLand;
+
+CityColliders.AddFocus(player.transform);        // buildings around it become solid
+CityColliders.AddFocus(jet.transform, 400);      // a longer reach, in metres
+CityColliders.RemoveFocus(player.transform);
+CityColliders.RefreshAll();                      // now, not at the next physics step: after a spawn or teleport
+city.Everywhere = true;                          // every building of one city
+```
+
+- **Radius** and **Margin** are on the *City Colliders* component of the city. A building stays solid for the margin (40 m) behind you, so it does not switch on and off at the border.
+- **Multiplayer:** the server adds a focus for every player, and each client only for its own. A server has no camera, so without a focus nothing becomes solid. Matches in separate physics scenes of one server do not affect each other.
+- Anything that has to hit a building far from the players, such as a bot or a long shot, needs its own focus, or **Everywhere**.
+- The colliders use the plain mass of the building: window frames and sloped roofs are not part of them.
+- A city you already imported: call `CityImporter.AddColliders(city, BuildingColliders.NearPlayers)` from an editor script.
+
 ### Building materials {#building-materials}
 
 Keep textures next to city.json when extracting the sample. Each finish uses its matching folder, for example facade_brick_red, window_glass or roof_tiles_clay. The importer reads albedo.png as color, normal.png as a normal map and ao.png and metallic_smoothness.png as linear data. A missing albedo keeps the solid finish. Flat roofs repeat gravel every four metres. Window glass is transparent and glossy (Built-in Standard and URP Lit). Each glazed opening is cut through the wall. A dark window_interior backing sits 5 cm behind the glass, just outside the building shell, so neither the glass nor the lit windows ever show the wall. Doors stay opaque. building:material and roof:material pick the facade and roof finish (brick, concrete, glass, metal or render; tiles, metal or slate), and building:colour and roof:colour tint render, concrete, metal and roofs. Buildings with the same finish and a similar colour share one material. Tools > YmirLand > Lit Windows (Night) lights about a third of the window interiors with a warm glow (shop fronts twice as often). The choice per window is stable, so the same city.json lights the same windows on every import. Scripts set CityImporter.LitWindows to a share between 0 and 1. The glow is emission, so it also bakes into lightmaps.
@@ -115,6 +143,7 @@ Mint dots mark generated trees in forest and wood polygons. The grid includes ra
 | "Select the terrain exported from the same geographic area" | the two files come from different imports | export both from the same import, without a crop |
 | "No building footprints in this area" | nobody mapped them | import the area again with **OpenStreetMap + Overture** |
 | Buildings at the wrong height beside streets | they were imported before the streets | undo, import the streets, then the buildings |
+| The car drives through buildings | the city was imported without colliders, or nobody is near for **Near Players** | add **Physics Focus** to the player, or see [Solid buildings](#colliders) |
 | The Unity Editor is slow with many trees | each tree is an object | plant a prefab with levels of detail, or a smaller area |
 
 ## Related

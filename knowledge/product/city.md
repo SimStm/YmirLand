@@ -25,6 +25,8 @@ extract_area vector_sources is an ordered list of source ids (default osm, overt
 
 extract_area bare_ground (on by default, needs vectors) takes the hills made by tall buildings out of the heights before city.json is derived, so base_y, roads and datum_m follow the cleaned ground (ymirland/bare_ground.py). It acts only on Copernicus and on Terrarium tiles whose x-amz-meta-x-imagery-sources header starts with a survey that saw the roofs; if the header cannot be read, nothing changes and metadata.bare_ground.unavailable says why.
 
+engine/unity/Editor/Colliders.cs gives buildings and foundations a disabled MeshCollider each; engine/unity/Runtime/CityColliders.cs enables those near a focus (PhysicsFocus or CityColliders.AddFocus, else the main camera). A server registers one focus per player.
+
 engine/unity/Editor/ArcadeRoads.cs hands the roads to the Arcade Road Builder asset when it is in the Unity project, by reflection: a separate, closed product that never enters this repository. TerrainGrid.roadNetwork then turns off the levelling of Grading.cs.
 
 Road width comes from the width tag, else from the lanes, else from the class. The last two are guesses: fit_widths in ymirland/city.py narrows them, down to 65 %, where a building stands closer, and width_source becomes "buildings".

@@ -88,6 +88,34 @@ Os módulos vêm dentro do pacote, em sete estilos. Para usar os seus, ponha uma
 
 ![Unity · Detalhe do telhado](/images/ui/roofDetail.webp)
 
+### Prédios sólidos {#colliders}
+
+Os prédios podem parar carros, pessoas e tiros. Escolha como em **Tools → YmirLand → Building Colliders** antes de importar:
+
+| Opção | Os prédios são sólidos | Bom para |
+| --- | --- | --- |
+| **Near Players** (padrão) | até 150 m de cada jogador | dirigir e andar em uma cidade grande |
+| **Everywhere** | sempre | áreas pequenas, e bots ou tiros longe dos jogadores |
+| **None** | nunca | imagens e vistas aéreas |
+
+Com **Near Players**, a cidade segue a câmera principal até você dizer quem são os jogadores. Ponha o componente **Physics Focus** no prefab do jogador, ou chame por script:
+
+```csharp
+using YmirLand;
+
+CityColliders.AddFocus(player.transform);        // os prédios em volta ficam sólidos
+CityColliders.AddFocus(jet.transform, 400);      // alcance maior, em metros
+CityColliders.RemoveFocus(player.transform);
+CityColliders.RefreshAll();                      // agora, sem esperar o próximo passo da física: após criar ou teleportar
+city.Everywhere = true;                          // todos os prédios de uma cidade
+```
+
+- **Radius** e **Margin** ficam no componente *City Colliders* da cidade. Um prédio continua sólido durante a margem (40 m) atrás de você, então não fica ligando e desligando na borda.
+- **Multiplayer:** o servidor adiciona um foco para cada jogador, e cada cliente só para o seu. Um servidor não tem câmera, então sem foco nada fica sólido. Partidas em cenas de física separadas no mesmo servidor não afetam umas às outras.
+- O que precisa bater em um prédio longe dos jogadores, como um bot ou um tiro longo, precisa do próprio foco, ou de **Everywhere**.
+- Os colisores usam o volume simples do prédio: molduras de janela e telhados inclinados não entram.
+- Cidade já importada: chame `CityImporter.AddColliders(city, BuildingColliders.NearPlayers)` em um script de editor.
+
 ### Materiais dos prédios {#building-materials}
 
 Mantenha a pasta textures ao lado de city.json ao extrair o exemplo. Cada acabamento usa a pasta correspondente, como facade_brick_red, window_glass ou roof_tiles_clay. O importador lê albedo.png como cor, normal.png como mapa de normais e ao.png e metallic_smoothness.png como dados lineares. Sem albedo, mantém a cor sólida. Telhados planos repetem o cascalho a cada quatro metros. O vidro das janelas é transparente e brilhante (Standard da pipeline padrão e URP Lit). Cada abertura envidraçada atravessa a parede. Um fundo escuro (window_interior) fica 5 cm atrás do vidro, logo fora do volume do prédio, então nem o vidro nem as janelas acesas mostram a parede. As portas continuam opacas. building:material e roof:material escolhem o acabamento da fachada e do telhado (tijolo, concreto, vidro, metal ou reboco; telha, metal ou ardósia), e building:colour e roof:colour tingem reboco, concreto, metal e telhados. Prédios com o mesmo acabamento e cor parecida dividem um único material. Tools > YmirLand > Lit Windows (Night) acende cerca de um terço dos interiores das janelas com uma luz quente (vitrines de loja com o dobro da chance). A escolha de cada janela é estável: o mesmo city.json acende as mesmas janelas em toda importação. Scripts definem CityImporter.LitWindows com uma fração entre 0 e 1. A luz é emissão, então também entra nos lightmaps.
@@ -115,6 +143,7 @@ Os pontos verde-água indicam árvores geradas em polígonos de floresta e mata.
 | "Select the terrain exported from the same geographic area" | os dois arquivos vêm de importações diferentes | exporte os dois da mesma importação, sem recorte |
 | "No building footprints in this area" | ninguém os mapeou | importe a área de novo com **OpenStreetMap + Overture** |
 | Prédios na altura errada ao lado das ruas | eles foram importados antes das ruas | desfaça, importe as ruas e depois os prédios |
+| O carro atravessa os prédios | a cidade foi importada sem colisores, ou não há ninguém por perto em **Near Players** | ponha **Physics Focus** no jogador, ou veja [Prédios sólidos](#colliders) |
 | O Unity Editor fica lento com muitas árvores | cada árvore é um objeto | plante um prefab com níveis de detalhe, ou uma área menor |
 
 ## Veja também
