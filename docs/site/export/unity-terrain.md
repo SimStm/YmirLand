@@ -50,12 +50,36 @@ The exporter writes one tile at a time. The uncompressed size is for height and 
 
 The importer checks seams before moving roots. One row south follows negative Unity Z. Placement uses integer cell differences. Keep the loaded region near the local origin. Distant regions do not stream automatically. If filters or erosion change the edges, export the whole terrain as one multi-tile grid.
 
+## Ground textures seen from close up {#ground}
+
+The picture of the terrain looks right from far away and blurred under a player's feet. The package can put tiled textures in its place, with normal maps, and pick where each one goes.
+
+![The same place with the picture and with ground textures](/images/ui/groundUnity.webp)
+
+1. Select the grid root in the Hierarchy.
+2. Choose **Tools → YmirLand → Ground Textures → Landscape** for nature, or **Town** for a city.
+3. Look at the terrain from close up. Not happy with it? Choose **Back to the Picture**.
+4. Import the streets, buildings and trees after this step, not before.
+
+| Option | What it paints |
+| --- | --- |
+| **Landscape** | grass, dry grass, soil, loose stones and snow by the colour of the picture; rock where the ground is steeper than about 40° |
+| **Town** | concrete, and grass where the picture is green |
+
+- The **Ymir/Terrain** shader hides the repeat of the textures, projects them from the side on cliffs and lets stones stand out where two layers meet. It works in URP, HDRP and the Built-in pipeline of Unity 6. In URP or HDRP older than 17 the textures use the terrain shader of the pipeline, and the repeat shows.
+- The result is a normal Unity terrain: paint over it with the **Paint Texture** tool. The material is `Ground.mat`, in the folder of the terrain.
+- A terrain you painted with layers of your own is left alone.
+- HDRP draws at most eight layers. This tool uses up to six.
+
+From an editor script: `Ground.Dress(grid, Ground.Kind.Landscape)` and `Ground.Restore(grid)`, in `YmirLand.Editor`.
+
 ## Troubleshooting
 
 | What you see | Why | Fix |
 | --- | --- | --- |
 | **Tools → YmirLand** is missing | the package is not installed, or the project has a compile error | install it from disk and check the Console |
 | Lines between tiles | the tiles lost their neighbours | click **Reconnect Terrains** on the grid |
+| "The roads already shaped and painted this terrain" | ground textures come before the streets | undo or delete the streets, choose the textures, import the streets again |
 | The package disappeared | the extracted folder was moved or deleted | keep it in a fixed place outside `Assets` |
 
 ## Related

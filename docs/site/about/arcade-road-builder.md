@@ -14,6 +14,7 @@ Arcade Road Builder is a separate SIMSDEV product for Unity that builds complete
 | --- | --- | --- |
 | Streets | simple meshes with one surface, over the terrain | road network with lanes and markings |
 | Crossings | the meshes overlap | real intersections and crosswalks |
+| Sidewalks, lamps, benches, traffic lights | left out | built, in the style of the country |
 | Bridges and tunnels | left out | built, with the terrain cut and filled |
 | Buildings | modular, inside the real footprints | the same: they come from YmirLand |
 | Trees | your models on the mapped points | the same |
@@ -28,7 +29,16 @@ If the Arcade Road Builder asset is in the Unity project, **Import Road Splines*
 2. Import the roads. The network covers only the selected grid and carries the map credits.
 3. Import buildings and trees, which then stand on the shaped ground. Imported before the roads, they stay at the old height and the Console warns you.
 
-Undo removes the network and gives the relief back. To import again without undo, delete the roads of the network first and the network after them. Road tunnels are built too and open holes in the terrain; undo closes them. Two options in **Tools → YmirLand**, kept until the Editor closes: **Use Arcade Road Builder** (on) goes back to the YmirLand roads when off, and **Footways in Arcade Road Builder** (on) also builds footways, paths and steps; a pavement that only follows a street is left out.
+Undo removes the network and gives the relief back. To import again without undo, delete the roads of the network first and the network after them. Road tunnels are built too and open holes in the terrain; undo closes them. Options in **Tools → YmirLand**, kept until the Editor closes: **Use Arcade Road Builder** (on) goes back to the YmirLand roads when off, and **Footways in Arcade Road Builder** (on) also builds footways, paths and steps; a pavement that only follows a street is left out.
+
+### Streets in the style of the country {#look}
+
+The importer reads the country from the map and picks the traffic lights, the colour of the centre line and the side to drive on. São Paulo gets Brazilian streets with nothing to set.
+
+1. To choose another style, open **Tools → YmirLand → Street Look** before importing: **Plain**, **Brazil**, **United States**, **Canada**, **Japan**, **Australia**, **Europe** or **United Kingdom**. Other countries get **Plain**.
+2. For streets without sidewalks, lamps, benches, traffic lights and signs, turn off **Tools → YmirLand → Sidewalks and Street Objects** before importing.
+
+Country borders are approximate: within some 50 km of one, check the style and choose it by hand if needed. An older version of Arcade Road Builder without these options imports the streets as before.
 
 ## Related
 

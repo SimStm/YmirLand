@@ -17,6 +17,10 @@ Import each terrain.json with the same installed package. Roots initially overla
 
 Cell indices increase east and south. Local Unity Z increases north. The importer subtracts integer cell indices before converting offsets to float. The active root stays in place. Keep the loaded region small and near the local origin. This feature does not stream or automatically rebase a running scene. Avoid rotating or scaling the grids. Filtered graphs and separate erosion passes can change edge heights. Export them together as a single multi-tile grid if edges differ.
 
+## Ground textures
+
+Select the grid root and choose Tools → YmirLand → Ground Textures → Landscape or Town. Tiled textures with normal maps replace the baked picture: the colours of the picture and the slopes decide where each one goes. Back to the Picture undoes it. Do this before importing roads. The Ymir/Terrain shader needs URP or HDRP 17 or later, or Built-in; other versions use the terrain shader of the pipeline. Terrains with layers of your own are left alone. From scripts: Ground.Dress and Ground.Restore. Credits are in ThirdPartyNotices.md.
+
 ## Add building masses
 
 Enable OSM vectors before extracting a map. Save city.json and use that area as nodes. Export a full Unity grid from the geographic height file or its Surface. Select the imported grid root and choose Tools → YmirLand → Import City Buildings. Pick city.json. The frame identifier must match. Avoid cropping or transforming the footprint. Older exports without an identifier need a fresh extraction.
@@ -37,7 +41,7 @@ If the Arcade Road Builder asset is in the Unity project, Import Road Splines bu
 2. Import the roads. The network covers only the selected grid and carries the map credits.
 3. Import buildings and trees, which then stand on the shaped ground. Imported before the roads, they stay at the old height and the Console warns you.
 
-Undo removes the network and gives the relief back. To import again without undo, delete the roads of the network first and the network after them. Road tunnels are built too and open holes in the terrain; undo closes them. Two options in Tools → YmirLand, kept until the Editor closes: Use Arcade Road Builder (on) goes back to the YmirLand roads when off, and Footways in Arcade Road Builder (on) also builds footways, paths and steps; a pavement that only follows a street is left out.
+Undo removes the network and gives the relief back. To import again without undo, delete the roads of the network first and the network after them. Road tunnels are built too and open holes in the terrain; undo closes them. The streets get sidewalks, lamps, benches, traffic lights and the marks of the country of the map; Street Look picks another country and Sidewalks and Street Objects turns the rest off. Country borders are approximate. More options in Tools → YmirLand, kept until the Editor closes: Use Arcade Road Builder (on) goes back to the YmirLand roads when off, and Footways in Arcade Road Builder (on) also builds footways, paths and steps; a pavement that only follows a street is left out.
 
 ### Road materials
 

@@ -50,12 +50,36 @@ O exportador grava um bloco por vez. O tamanho sem compressão considera apenas 
 
 O importador confere as bordas antes de mover os terrenos. Uma linha a sul corresponde ao eixo Z negativo da Unity. A posição é calculada pela diferença entre índices inteiros. Mantenha a região carregada perto da origem local. Não há carregamento automático de regiões distantes. Se um filtro ou erosão alterar as bordas, exporte todo o relevo de uma vez com vários blocos.
 
+## Texturas de solo vistas de perto {#ground}
+
+A foto do terreno fica boa de longe e borrada debaixo dos pés do jogador. O pacote pode pôr no lugar dela texturas que se repetem, com normal map, e escolhe onde vai cada uma.
+
+![O mesmo lugar com a foto e com texturas de solo](/images/ui/groundUnity.webp)
+
+1. Selecione a raiz da grade na Hierarchy.
+2. Escolha **Tools → YmirLand → Ground Textures → Landscape** para natureza, ou **Town** para cidade.
+3. Olhe o terreno de perto. Não gostou? Escolha **Back to the Picture**.
+4. Importe ruas, prédios e árvores depois deste passo, não antes.
+
+| Opção | O que ela pinta |
+| --- | --- |
+| **Landscape** | grama, grama seca, terra, pedras soltas e neve pela cor da foto; rocha onde o chão passa de uns 40° |
+| **Town** | concreto, e grama onde a foto é verde |
+
+- O shader **Ymir/Terrain** esconde a repetição das texturas, projeta de lado nos paredões e deixa as pedras aparecerem onde duas camadas se encontram. Funciona em URP, HDRP e no pipeline Built-in da Unity 6. Em URP ou HDRP anterior à 17, as texturas usam o shader de terreno do pipeline, e a repetição aparece.
+- O resultado é um terreno comum da Unity: pinte por cima com a ferramenta **Paint Texture**. O material é o `Ground.mat`, na pasta do terreno.
+- Um terreno que você pintou com camadas suas não é alterado.
+- O HDRP desenha no máximo oito camadas. Esta ferramenta usa até seis.
+
+Em um script de editor: `Ground.Dress(grid, Ground.Kind.Landscape)` e `Ground.Restore(grid)`, em `YmirLand.Editor`.
+
 ## Resolução de problemas
 
 | O que você vê | Por quê | Como resolver |
 | --- | --- | --- |
 | **Tools → YmirLand** não aparece | o pacote não está instalado, ou o projeto tem erro de compilação | instale pelo disco e confira o Console |
 | Linhas entre os blocos | os blocos perderam os vizinhos | clique em **Reconnect Terrains** na grade |
+| "The roads already shaped and painted this terrain" | as texturas de solo vêm antes das ruas | desfaça ou apague as ruas, escolha as texturas e importe as ruas de novo |
 | O pacote sumiu | a pasta extraída foi movida ou apagada | mantenha em um lugar fixo fora de `Assets` |
 
 ## Veja também

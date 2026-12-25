@@ -14,6 +14,7 @@ O Arcade Road Builder é um produto separado da SIMSDEV para a Unity, que monta 
 | --- | --- | --- |
 | Ruas | malhas simples com um piso, sobre o terreno | rede de ruas com pistas e marcações |
 | Cruzamentos | as malhas se sobrepõem | cruzamentos de verdade e faixas de pedestre |
+| Calçadas, postes, bancos, semáforos | ficam de fora | montados, no estilo do país |
 | Pontes e túneis | ficam de fora | montados, com o terreno cortado e aterrado |
 | Prédios | modulares, dentro dos contornos reais | os mesmos: vêm do YmirLand |
 | Árvores | os seus modelos nos pontos mapeados | as mesmas |
@@ -28,7 +29,16 @@ Se o asset Arcade Road Builder estiver no projeto da Unity, **Import Road Spline
 2. Importe as ruas. A rede cobre só a grade selecionada e leva os créditos do mapa.
 3. Importe prédios e árvores, que então se apoiam no chão já moldado. Se vierem antes das ruas, ficam na altura antiga e o Console avisa.
 
-Desfazer remove a rede e devolve o relevo. Para importar de novo sem desfazer, apague primeiro as ruas da rede e depois a rede. Túneis de rua também são montados e abrem buracos no terreno; desfazer os fecha. Duas opções em **Tools → YmirLand**, válidas até fechar o Editor: **Use Arcade Road Builder** (ligada) volta às ruas do YmirLand quando desligada, e **Footways in Arcade Road Builder** (ligada) também monta calçadões, trilhas e escadas; a calçada que só acompanha uma rua fica de fora.
+Desfazer remove a rede e devolve o relevo. Para importar de novo sem desfazer, apague primeiro as ruas da rede e depois a rede. Túneis de rua também são montados e abrem buracos no terreno; desfazer os fecha. Opções em **Tools → YmirLand**, válidas até fechar o Editor: **Use Arcade Road Builder** (ligada) volta às ruas do YmirLand quando desligada, e **Footways in Arcade Road Builder** (ligada) também monta calçadões, trilhas e escadas; a calçada que só acompanha uma rua fica de fora.
+
+### Ruas no estilo do país {#look}
+
+O importador descobre o país pelo mapa e escolhe os semáforos, a cor da linha central e o lado da direção. São Paulo recebe ruas brasileiras sem configurar nada.
+
+1. Para escolher outro estilo, abra **Tools → YmirLand → Street Look** antes de importar: **Plain**, **Brazil**, **United States**, **Canada**, **Japan**, **Australia**, **Europe** ou **United Kingdom**. Outros países recebem **Plain**.
+2. Para ruas sem calçadas, postes, bancos, semáforos e placas, desligue **Tools → YmirLand → Sidewalks and Street Objects** antes de importar.
+
+As fronteiras são aproximadas: a até uns 50 km de uma delas, confira o estilo e escolha na mão se precisar. Uma versão mais antiga do Arcade Road Builder, sem essas opções, importa as ruas como antes.
 
 ## Veja também
 

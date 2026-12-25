@@ -2,6 +2,8 @@
 
 ## 0.1.0 — Unreleased
 
+- [Ground textures](knowledge/changes/2026-12-25/ground-textures/README.md): the Unity package has its own terrain shader and seven ground textures, placed by the colours and slopes of the imported terrain.
+- [Street looks](knowledge/changes/2026-12-25/street-looks/README.md): with Arcade Road Builder, imported streets get sidewalks, lamps, traffic lights and the marks of their country.
 - [Building colliders](knowledge/changes/2026-12-23/building-colliders/README.md): imported buildings are solid around the players, everywhere or never; scripts and servers say who the players are.
 - [False hills under tall buildings](knowledge/changes/2026-12-23/bare-ground/README.md): extracts with buildings lower the hills that towers leave in world relief; `bare_ground` turns it off.
 - [Realistic landscapes](knowledge/changes/2026-12-23/realistic-examples/README.md): softer alps, snowy peaks, glacier, river canyon, volcano and badlands as templates, new mountain and canyon tutorials, and pictures of the docs in English only.

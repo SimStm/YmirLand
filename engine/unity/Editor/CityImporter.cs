@@ -14,6 +14,7 @@ namespace YmirLand.Editor
         {
             public string frame_id, origin, units;
             public float width_m, depth_m;
+            public double[] requested_bbox_4326;
         }
         [Serializable] sealed class Ring { public float[] xz; }
         [Serializable] sealed class Building

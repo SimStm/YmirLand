@@ -27,6 +27,8 @@ extract_area bare_ground (on by default, needs vectors) takes the hills made by 
 
 engine/unity/Editor/Colliders.cs gives buildings and foundations a disabled MeshCollider each; engine/unity/Runtime/CityColliders.cs enables those near a focus (PhysicsFocus or CityColliders.AddFocus, else the main camera). A server registers one focus per player.
 
-engine/unity/Editor/ArcadeRoads.cs hands the roads to the Arcade Road Builder asset when it is in the Unity project, by reflection: a separate, closed product that never enters this repository. TerrainGrid.roadNetwork then turns off the levelling of Grading.cs.
+engine/unity/Editor/ArcadeRoads.cs hands the roads to the Arcade Road Builder asset when it is in the Unity project, by reflection: a separate, closed product that never enters this repository. TerrainGrid.roadNetwork then turns off the levelling of Grading.cs. ARBImportSettings carries the choices; Countries.cs maps the centre of the area to a street look.
+
+engine/unity/Editor/Ground.cs replaces the picture of a terrain with the textures of engine/unity/Ground under the Ymir/Terrain shader. It runs before the roads: Arcade Road Builder paints the same layers.
 
 Road width comes from the width tag, else from the lanes, else from the class. The last two are guesses: fit_widths in ymirland/city.py narrows them, down to 65 %, where a building stands closer, and width_source becomes "buildings".

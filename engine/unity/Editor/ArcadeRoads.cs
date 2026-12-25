@@ -46,6 +46,55 @@ namespace YmirLand.Editor
             return installed;
         }
 
+        /// <summary>Pavement marks, traffic lights and the side to drive on. Automatic reads the country from the map.</summary>
+        public enum StreetLook { Automatic, Plain, Brazil, UnitedStates, Canada, Japan, Australia, Europe, UnitedKingdom }
+
+        public static StreetLook ArcadeLook
+        {
+            get => (StreetLook)SessionState.GetInt("YmirLand.ArcadeLook",0);
+            set => SessionState.SetInt("YmirLand.ArcadeLook",(int)value);
+        }
+
+        const string ArcadeStreetsMenu="Tools/YmirLand/Sidewalks and Street Objects";
+
+        /// <summary>Sidewalks, lamps, benches, litter bins, traffic lights and signs in Arcade Road Builder.</summary>
+        public static bool ArcadeStreets
+        {
+            get => SessionState.GetBool("YmirLand.ArcadeStreets",true);
+            set => SessionState.SetBool("YmirLand.ArcadeStreets",value);
+        }
+
+        [MenuItem(ArcadeStreetsMenu,false,45)]
+        static void ToggleArcadeStreets() => ArcadeStreets=!ArcadeStreets;
+
+        [MenuItem(ArcadeStreetsMenu,true)]
+        static bool ToggleArcadeStreetsCheck() { Menu.SetChecked(ArcadeStreetsMenu,ArcadeStreets); return ArcadeRoads && ArcadeSettings!=null; }
+
+        const string LookMenu="Tools/YmirLand/Street Look/";
+        [MenuItem(LookMenu+"Automatic (country of the map)",false,46)] static void LookAutomatic() => ArcadeLook=StreetLook.Automatic;
+        [MenuItem(LookMenu+"Automatic (country of the map)",true)] static bool LookAutomaticCheck() => LookCheck("Automatic (country of the map)",StreetLook.Automatic);
+        [MenuItem(LookMenu+"Plain",false,60)] static void LookPlain() => ArcadeLook=StreetLook.Plain;
+        [MenuItem(LookMenu+"Plain",true)] static bool LookPlainCheck() => LookCheck("Plain",StreetLook.Plain);
+        [MenuItem(LookMenu+"Brazil",false,61)] static void LookBrazil() => ArcadeLook=StreetLook.Brazil;
+        [MenuItem(LookMenu+"Brazil",true)] static bool LookBrazilCheck() => LookCheck("Brazil",StreetLook.Brazil);
+        [MenuItem(LookMenu+"United States",false,62)] static void LookUnitedStates() => ArcadeLook=StreetLook.UnitedStates;
+        [MenuItem(LookMenu+"United States",true)] static bool LookUnitedStatesCheck() => LookCheck("United States",StreetLook.UnitedStates);
+        [MenuItem(LookMenu+"Canada",false,63)] static void LookCanada() => ArcadeLook=StreetLook.Canada;
+        [MenuItem(LookMenu+"Canada",true)] static bool LookCanadaCheck() => LookCheck("Canada",StreetLook.Canada);
+        [MenuItem(LookMenu+"Japan",false,64)] static void LookJapan() => ArcadeLook=StreetLook.Japan;
+        [MenuItem(LookMenu+"Japan",true)] static bool LookJapanCheck() => LookCheck("Japan",StreetLook.Japan);
+        [MenuItem(LookMenu+"Australia",false,65)] static void LookAustralia() => ArcadeLook=StreetLook.Australia;
+        [MenuItem(LookMenu+"Australia",true)] static bool LookAustraliaCheck() => LookCheck("Australia",StreetLook.Australia);
+        [MenuItem(LookMenu+"Europe",false,66)] static void LookEurope() => ArcadeLook=StreetLook.Europe;
+        [MenuItem(LookMenu+"Europe",true)] static bool LookEuropeCheck() => LookCheck("Europe",StreetLook.Europe);
+        [MenuItem(LookMenu+"United Kingdom",false,67)] static void LookUnitedKingdom() => ArcadeLook=StreetLook.UnitedKingdom;
+        [MenuItem(LookMenu+"United Kingdom",true)] static bool LookUnitedKingdomCheck() => LookCheck("United Kingdom",StreetLook.UnitedKingdom);
+        static bool LookCheck(string name,StreetLook look) { Menu.SetChecked(LookMenu+name,ArcadeLook==look); return ArcadeRoads && ArcadeSettings!=null; }
+
+        /// <summary>The look the roads of this map get: the chosen one, else the one of its country.</summary>
+        public static StreetLook LookOf(double latitude,double longitude) => ArcadeLook!=StreetLook.Automatic ? ArcadeLook :
+            Enum.TryParse(Countries.At(latitude,longitude),out StreetLook look) ? look : StreetLook.Plain;
+
         // The asset is optional and not a package, so nothing here can be a compile-time reference.
         static MethodInfo Arcade(string assembly,string type,string method,params Type[] arguments)
         {
@@ -66,7 +115,35 @@ namespace YmirLand.Editor
         static MethodInfo ArcadeImport => Arcade("ArcadeRoadBuilder.Editor","Editor.ARBImportWindow","Import",
             null,null,typeof(double2),typeof(bool),typeof(bool),typeof(bool),typeof(float),typeof(string));
 
-        public static bool ArcadeRoadsInstalled => ArcadeRead!=null && ArcadeCreate!=null && ArcadeImport!=null;
+        // Newer versions of the asset: all choices in one object.
+        static Type ArcadeSettings => Type.GetType("ArcadeRoadBuilder.Editor.ARBImportSettings, ArcadeRoadBuilder.Editor");
+
+        static void ArcadeRun(Component network,object map,Frame frame)
+        {
+            var type=ArcadeSettings;
+            var import=type==null ? null : Arcade("ArcadeRoadBuilder.Editor","Editor.ARBImportWindow","Import",null,null,type);
+            if(import==null)
+            {
+                ArcadeImport.Invoke(null,new object[]{network,map,default(double2),ArcadePaths,true,true,.3f,"Assets/Road Types"});
+                return;
+            }
+            var settings=Activator.CreateInstance(type);
+            void Set(string field,object value) => type.GetField(field)?.SetValue(settings,value);
+            var box=frame.requested_bbox_4326;
+            var look=box!=null && box.Length==4 ? LookOf((box[0]+box[2])/2,(box[1]+box[3])/2) : ArcadeLook==StreetLook.Automatic ? StreetLook.Plain : ArcadeLook;
+            var looks=Type.GetType("ArcadeRoadBuilder.Editor.ARBCountryLooks, ArcadeRoadBuilder.Editor");
+            var country=Type.GetType("ArcadeRoadBuilder.Editor.ARBCountryLook, ArcadeRoadBuilder.Editor");
+            bool known=looks!=null && country!=null && Enum.IsDefined(country,look.ToString());
+            if(known) looks.GetMethod("Apply")?.Invoke(null,new[]{Enum.Parse(country,look.ToString()),settings});
+            Set("paths",ArcadePaths);
+            // Road types keep the lines of their country, so each look has its own folder.
+            Set("typeFolder",known && look!=StreetLook.Plain ? "Assets/Road Types "+ObjectNames.NicifyVariableName(look.ToString()) : "Assets/Road Types");
+            if(!ArcadeStreets) { Set("sidewalks",0f); Set("streetObjects",false); Set("signals",false); }
+            import.Invoke(null,new[]{network,map,settings});
+            Debug.Log("YmirLand: street look "+(known ? look : StreetLook.Plain)+(ArcadeStreets ? ", with sidewalks and street objects." : "."));
+        }
+
+        public static bool ArcadeRoadsInstalled => ArcadeRead!=null && ArcadeCreate!=null && (ArcadeImport!=null || ArcadeSettings!=null);
 
         static GameObject ArcadeNetwork(string path,City city,TerrainGrid grid,float width,float depth)
         {
@@ -98,7 +175,7 @@ namespace YmirLand.Editor
                     Undo.RegisterCompleteObjectUndo(t.terrainData,"Import road network");
                     t.heightmapPixelError=Mathf.Min(t.heightmapPixelError,1);   // coarser terrain covers the pavement from afar
                 }
-                ArcadeImport.Invoke(null,new object[]{network,map,default(double2),ArcadePaths,true,true,.3f,"Assets/Road Types"});
+                ArcadeRun(network,map,city.frame);
                 Undo.RecordObject(grid,"Import road network");
                 grid.roadNetwork=network.gameObject;
                 EditorUtility.SetDirty(grid);
