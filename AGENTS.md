@@ -116,6 +116,14 @@ macOS / Linux: the same with `python3.13 -m venv .venv`, `.venv/bin/python`, `./
 - [ ] Docs in `knowledge/product/` updated when behaviour changed; roadmap items moved when their status changed.
 - [ ] Change bundle in `knowledge/changes/<yyyy-MM-dd>/<name>/` and a `CHANGELOG.md` line.
 
+## CHANGELOG.md
+
+One macro entry per feature or fix set (English, newest first).
+
+- Never break a line inside a paragraph or an item: one paragraph, one line. The screen that shows it wraps the text.
+- An item ends with its bundle in parentheses, when it has one: `- What changed. ([bundle-name](knowledge/changes/<date>/<bundle-name>/README.md))`. No `OKF:` lines at the top of a version.
+- Release notes are written for the people who download the app: `scripts/release.py notes` takes the version's section without the bundle links and without broken lines. A release text written by hand follows the same two rules.
+
 ## Do not
 
 - Do not commit or push without the owner asking.

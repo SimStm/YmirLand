@@ -46,6 +46,23 @@ def test_notes_without_a_section_fall_back_to_the_name():
     assert release.notes("9.9.9", LOG) == "YmirLand 9.9.9"
 
 
+def test_notes_have_no_bundle_links_and_no_broken_paragraphs():
+    text = LOG.replace("- Older.", """OKF: [`a`](knowledge/changes/2026-12-25/a/README.md) — why
+it was done
+
+- First line
+  goes on. ([a](knowledge/changes/2026-12-25/a/README.md), [b](knowledge/changes/2026-12-25/b/README.md))
+- See [the site](https://example.com).""")
+    assert release.notes("0.0.9", text) == "- First line goes on.\n- See [the site](https://example.com)."
+
+
+def test_changelog_has_one_line_per_paragraph_and_bundles_after_the_items():
+    with open(release.CHANGELOG, encoding="utf-8") as fh:
+        text = fh.read()
+    assert release.unwrap(text) == text.rstrip(" ")
+    assert not [line for line in text.split("\n") if line.startswith(("OKF:", "Details:"))]
+
+
 def test_apply_writes_the_version_everywhere(tmp_path, monkeypatch):
     init = tmp_path / "__init__.py"
     init.write_text('"""x"""\n\n__version__ = "0.1.0"\nAPP_NAME = "YmirLand"\n', encoding="utf-8")

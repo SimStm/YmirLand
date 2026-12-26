@@ -66,7 +66,7 @@ Manual only (`workflow_dispatch`; inputs `bump`: patch / minor / major, and `pub
    add-to-PATH script. Everything is kept as a workflow artifact for 7 days.
 3. **release**, only with `publish` ticked and every build passed: commit `Release v<v>` to the branch, annotated tag,
    push, then `gh release create` with the zips, installers, `SHA256SUMS.txt`, the Unity package zip and the CHANGELOG
-   section as notes. It needs the `RELEASE_DEPLOY_KEY` secret (a deploy key that may push to the protected branch).
+   section as notes, without links to change bundles and line breaks inside a paragraph. It needs the `RELEASE_DEPLOY_KEY` secret (a deploy key that may push to the protected branch).
    Where builds are published for good is still open (roadmap item `desktop-release`).
 
 `scripts/release.py apply` turns the `## <version> — Unreleased` section of `CHANGELOG.md` into
