@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-Nothing yet.
+- Nine old check scripts from early development left the repository; the app and the package did not change. ([scripts-cleanup](knowledge/changes/2026-12-27/scripts-cleanup/README.md))
 
 ## 1.0.0 — 2026-12-27
 
