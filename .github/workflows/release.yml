@@ -138,7 +138,8 @@ jobs:
           cat smoke/build.json
           zip="$(ls smoke/home/projects/Smoke/exports/terrain-*.zip)"
           test -f "$zip"
-          unzip -l "$zip" | grep -q "unity/Package/"
+          # Python reads the zip: the Windows runner has no unzip command
+          python -c "import sys, zipfile; sys.exit(not any('unity/Package/' in n for n in zipfile.ZipFile(sys.argv[1]).namelist()))" "$zip"
           ls -R smoke | head -40
       - name: Windows installer
         if: runner.os == 'Windows'
