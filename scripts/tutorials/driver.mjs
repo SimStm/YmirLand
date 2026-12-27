@@ -95,7 +95,7 @@ export class App {
     a.base = `http://127.0.0.1:${port}`;
     const flags = [`--remote-debugging-port=${a.dport}`, `--user-data-dir=${join(a.scratch, "profile")}`, "--no-first-run",
       "--no-default-browser-check", "--disable-extensions", "--disable-features=CalculateNativeWinOcclusion,Translate",
-      "--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding", "--force-device-scale-factor=1"];
+      "--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding", `--force-device-scale-factor=${a.scale ?? 1}`];
     if (a.window) flags.push(`--app=${a.base}/favicon.ico`, `--window-position=${a.at ?? "3500,120"}`, `--window-size=${a.width + 16},${a.height + 40}`);
     else flags.push("--headless=new", `--window-size=${a.width},${a.height}`, "about:blank");
     a.browser = spawn((a.window ? [...BROWSERS].reverse() : BROWSERS).find((b) => existsSync(b)), flags, { stdio: "ignore" });
