@@ -1,6 +1,10 @@
 # Changelog
 
-## 1.0.0 — Unreleased
+## Unreleased
+
+Nothing yet.
+
+## 1.0.0 — 2026-12-27
 
 - First public release: installers for Windows and macOS, zips for the three systems and the Unity package, on GitHub and on forge.sims.dev.br. ([public-release](knowledge/changes/2026-12-27/public-release/README.md))
 - Release notes and the CHANGELOG are easier to read: no line breaks inside a paragraph, and no internal links in the releases. ([changelog-one-line](knowledge/changes/2026-12-25/changelog-one-line/README.md))
@@ -133,3 +137,4 @@
 - React Flow terrain graph, inspector, typed masks and textures, drawing, adjustable previews, regional ZIP builds and [verification notes](knowledge/product/verification.md).
 
 - Initial local editor with terrain synthesis and geographic extracts. ([initial-app](knowledge/changes/2026-12-20/initial-app/README.md))
+
