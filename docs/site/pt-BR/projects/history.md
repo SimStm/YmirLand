@@ -24,14 +24,14 @@ Cada salvamento com mudança guarda o anterior na pasta `.ymirland-history`, den
 - As imagens guardadas no projeto fazem parte de cada versão. Arquivos externos continuam como referência.
 - As versões ocupam espaço em disco, e nada as apaga por você.
 
-## Resolução de problemas
+## Solução de problemas
 
-| O que você vê | Por quê | Como resolver |
+| O que você vê | Por quê | Solução |
 | --- | --- | --- |
 | Nenhuma versão na lista | o projeto foi salvo só uma vez, ou sem mudanças | mude algo e salve de novo |
 | A pasta do projeto cresce | todas as versões ficam ali | apague arquivos antigos em `.ymirland-history` |
 
-## Veja também
+## Relacionados
 
 - [A pasta do app](../guide/app-folder.md)
 - [Arquivos de projeto](../guide/file-format.md)

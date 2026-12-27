@@ -37,7 +37,7 @@ Antes à esquerda e depois à direita. Ele dá uma **cor**. Ligue em **B** de **
 
 **Variáveis e resolução** funciona igual em todos os nodes: veja [Como os nodes funcionam](../terrain/nodes.md#variables).
 
-## Veja também
+## Relacionados
 
 - [Terreno montanhoso](../tutorials/mountains.md)
 - [Cor](../terrain/colour.md#surface)

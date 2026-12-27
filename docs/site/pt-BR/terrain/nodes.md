@@ -107,15 +107,15 @@ As fórmulas usam ponto decimal e os sinais `+`, `-`, `*` e `/`. Os nomes `seed`
 3. Veja o resultado. O node trabalha na grade pequena, e o resultado é ampliado para o tamanho do projeto.
 4. Volte à resolução cheia antes de exportar, porque os detalhes pequenos e o alcance da água mudam com a grade.
 
-## Resolução de problemas
+## Solução de problemas
 
-| O que você vê | Por quê | Como resolver |
+| O que você vê | Por quê | Solução |
 | --- | --- | --- |
 | Um aviso em uma entrada do node | essa entrada ainda precisa de uma fonte | clique em **Conectar para mim** |
 | A ligação não prende | os tipos são diferentes, ou ela faria um ciclo | conecte altura com altura, máscara com máscara, cor com cor |
 | A exportação traz o terreno errado | a bandeira está em outro node | clique com o botão direito no certo e escolha **Usar como saída final** |
 
-## Veja também
+## Relacionados
 
 - [Organizar um grafo](../projects/organise.md)
 - [Terreno montanhoso](../tutorials/mountains.md)

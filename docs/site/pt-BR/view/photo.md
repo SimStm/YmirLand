@@ -33,14 +33,14 @@ Tire fotos do terreno com até 8192 × 8192 pixels, ou ande sobre ele na altura 
 3. Ajuste **Altura dos olhos**, em metros, em **Exibição**.
 4. Aperte `Esc` para voltar à câmera anterior.
 
-## Resolução de problemas
+## Solução de problemas
 
-| O que você vê | Por quê | Como resolver |
+| O que você vê | Por quê | Solução |
 | --- | --- | --- |
 | A foto 8K para no meio | faltou memória ao navegador | escolha **2K**, ou feche outros programas |
 | A foto fica mole de perto | o terreno tem menos amostras que a foto tem pixels | antes, suba a **Resolução** e a **Qualidade na tela** |
 
-## Veja também
+## Relacionados
 
 - [Exibição e luz](display.md)
 - [Terrenos grandes e a placa de vídeo](../terrain/large-terrains.md)

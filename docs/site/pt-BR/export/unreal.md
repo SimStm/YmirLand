@@ -43,15 +43,15 @@ Não importe o R16 da pasta principal. Ele guarda as alturas de outro jeito.
 
 Uma resolução, largura ou faixa de altitude nova precisa de uma pasta de destino nova.
 
-## Resolução de problemas
+## Solução de problemas
 
-| O que você vê | Por quê | Como resolver |
+| O que você vê | Por quê | Solução |
 | --- | --- | --- |
 | A Landscape fica alta ou plana demais | a escala é diferente da exportação | copie os valores de `unreal/README.md` |
 | Pontas em todo lugar depois da importação | foi usado o R16 da pasta principal | importe `LandscapeImport/height.r16` |
 | O script recusa a pasta | a grade ou a escala mudou desde a última vez | escolha um destino novo |
 
-## Veja também
+## Relacionados
 
 - [Houdini](houdini.md)
 - [Arquivos da exportação](formats.md)

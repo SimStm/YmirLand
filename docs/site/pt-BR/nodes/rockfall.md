@@ -44,7 +44,7 @@ Clique em um mapa em Propriedades para adicioná-lo como máscara. Ele usa a mes
 - **Caminhos**
 - **Cicatrizes**
 
-## Veja também
+## Relacionados
 
 - [Rocha](../terrain/rock.md#rockfall)
 - [Todos os nodes](index.md)

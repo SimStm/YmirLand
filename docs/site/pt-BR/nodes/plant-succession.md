@@ -47,7 +47,7 @@ Clique em um mapa em Propriedades para adicioná-lo como máscara. Ele usa a mes
 - **Capim**
 - **Zonas mortas**
 
-## Veja também
+## Relacionados
 
 - [Floresta, paredões e quedas d'água](../tutorials/forest.md)
 - [Areia, rios sinuosos e plantas](../terrain/sand-rivers-plants.md#dunes-rivers-plants)

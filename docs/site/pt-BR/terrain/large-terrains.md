@@ -26,15 +26,15 @@ Em um computador com uma RTX 3060 Ti, exportar um grafo de montanha com dez node
 
 Pela linha de comando: `ymirland-cli graphics-card` mostra a placa e `ymirland-cli graphics-card --no-use` a desliga.
 
-## Resolução de problemas
+## Solução de problemas
 
-| O que você vê | Por quê | Como resolver |
+| O que você vê | Por quê | Solução |
 | --- | --- | --- |
 | O app pede para reduzir a resolução | o grafo usaria mais de um terço da memória | use um tamanho menor, ou menos nodes com texturas |
 | A exportação demora | alguns nodes rodam no processador | veja a lista acima |
 | A placa de vídeo não aparece | o driver não oferece suporte | tudo continua funcionando no processador |
 
-## Veja também
+## Relacionados
 
 - [Terreno na Unity](../export/unity-terrain.md)
 - [Fila e memória](../export/queue.md)

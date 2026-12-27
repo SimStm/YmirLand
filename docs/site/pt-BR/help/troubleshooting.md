@@ -1,4 +1,4 @@
-# Resolução de problemas
+# Solução de problemas
 
 Comece aqui quando algo não parecer certo. Cada página desta documentação também tem a própria tabela.
 
@@ -11,7 +11,7 @@ Comece aqui quando algo não parecer certo. Cada página desta documentação ta
 
 ## O app {#app}
 
-| O que você vê | Por quê | Como resolver |
+| O que você vê | Por quê | Solução |
 | --- | --- | --- |
 | Um painel sumiu | ele foi fechado | **Exibir → Painéis**, ou **Exibir → Layout → Restaurar o layout padrão** |
 | Meu projeto não está na lista | o app usa outra pasta | **Preferências → Pasta do app** |
@@ -20,7 +20,7 @@ Comece aqui quando algo não parecer certo. Cada página desta documentação ta
 
 ## O terreno {#terrain}
 
-| O que você vê | Por quê | Como resolver |
+| O que você vê | Por quê | Solução |
 | --- | --- | --- |
 | A vista não acompanha o meu node | a vista está presa | escolha o node selecionado na lista do alto da vista |
 | O terreno está plano ou pontudo | a **Altitude máxima** não combina com a **Largura** | para montanhas, tente um pico de 20 a 45% da largura |
@@ -29,7 +29,7 @@ Comece aqui quando algo não parecer certo. Cada página desta documentação ta
 
 ## Mapas {#maps}
 
-| O que você vê | Por quê | Como resolver |
+| O que você vê | Por quê | Solução |
 | --- | --- | --- |
 | **não cobre esta área** | a fonte é nacional | [escolha outra fonte](../maps/sources.md) |
 | Terreno sem ruas | o serviço de ruas está ocupado | [use uma reserva](../maps/buildings.md) |
@@ -37,13 +37,13 @@ Comece aqui quando algo não parecer certo. Cada página desta documentação ta
 
 ## Unity {#unity}
 
-| O que você vê | Por quê | Como resolver |
+| O que você vê | Por quê | Solução |
 | --- | --- | --- |
 | **Tools → YmirLand** não aparece | o pacote não está instalado | [instale pelo disco](../export/unity-terrain.md) |
 | O `city.json` é recusado | ele vem de outra importação | exporte de novo junto com o terreno, sem recorte |
 | Nenhuma árvore | nenhum modelo de árvore foi indicado | preencha **Fallback model** |
 
-## Veja também
+## Relacionados
 
 - [Limitações](../limitations.md)
 - [Tour pela interface](../guide/interface.md)

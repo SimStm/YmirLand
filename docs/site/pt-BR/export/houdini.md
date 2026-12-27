@@ -34,15 +34,15 @@ Quando exportar de novo por cima dos mesmos arquivos, recalcule o SOP.
 
 A máscara viaja com 8 bits: 256 níveis do preto ao branco.
 
-## Resolução de problemas
+## Solução de problemas
 
-| O que você vê | Por quê | Como resolver |
+| O que você vê | Por quê | Solução |
 | --- | --- | --- |
 | O script não acha os arquivos | `YML_BUNDLE` aponta para outra pasta | use a pasta em que o ZIP inteiro foi extraído |
 | **update** recusa o campo de altura | a resolução ou o espaçamento é diferente | use **create** para fazer um novo |
 | A máscara cai no pico errado | a imagem foi virada ou recortada | grave com o exemplo **write_mask** |
 
-## Veja também
+## Relacionados
 
 - [Landscape da Unreal](unreal.md)
 - [Compartilhar uma coleção de terrenos](../projects/library.md)

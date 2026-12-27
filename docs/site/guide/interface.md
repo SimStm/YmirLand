@@ -120,6 +120,14 @@ message to the authors. Real maps also contact external services on request.
 
 ![The feedback form](/images/ui/feedback.webp)
 
+## Troubleshooting
+
+| What you see | Why | Fix |
+| --- | --- | --- |
+| A panel is gone | it was closed | **View → Panels**, or **View → Layout → Reset to the default layout** |
+| A notice went away before you read it | notices close by themselves | read the last lines of the **Log** panel |
+| The view does not follow the selected node | the view is pinned | choose the selected node in the list at the top of the view |
+
 ## Related
 
 - [How nodes work](../terrain/nodes.md)

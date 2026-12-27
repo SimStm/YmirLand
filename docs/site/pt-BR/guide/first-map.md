@@ -38,16 +38,16 @@ Transforme um lugar real em terreno: busque um endereço, escolha a área e impo
 
 O texto da busca vai para o Nominatim, o serviço de endereços do OpenStreetMap. Os serviços de mapa veem qual área você pede: AWS e EOX no relevo e na foto padrão, Overpass ou Overture nas ruas. As respostas, inclusive endereços, ficam em `cache/geography` na [pasta do app](app-folder.md). Limpe em **Preferências → Pasta do app**.
 
-## Resolução de problemas
+## Solução de problemas
 
-| O que você vê | Por quê | Como resolver |
+| O que você vê | Por quê | Solução |
 | --- | --- | --- |
 | "… covers … only", ou **não cobre esta área** | a fonte é nacional e a área está fora dela | escolha uma fonte mundial, ou veja [Fontes](../maps/sources.md) |
 | Terreno sem ruas | o Overpass e a reserva dele falharam | importe de novo mais tarde, ou [ponha o Overture primeiro](../maps/buildings.md) |
 | Faltam prédios | ninguém os mapeou no OpenStreetMap | mude **Prédios** para **OpenStreetMap + Overture** ([como](../maps/buildings.md)) |
 | Foto borrada | a foto padrão tem 10 m por pixel | use uma foto nacional onde houver ([fotos aéreas](../maps/europe.md#aerial)) |
 
-## Veja também
+## Relacionados
 
 - [Um lugar real como terreno](../tutorials/real-map.md), o vídeo
 - [Do mapa para a Unity](../tutorials/map-to-unity.md)

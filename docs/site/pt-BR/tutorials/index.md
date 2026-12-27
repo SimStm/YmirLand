@@ -25,7 +25,7 @@ Seis filmes curtos do app de verdade, cada um com legendas e os mesmos passos es
 | [Um lugar real como terreno](real-map.md) | escolher a área e as fontes, e usar tudo como nodes |
 | [Do mapa para a Unity](map-to-unity.md) | terreno, ruas, prédios e árvores em uma cena da Unity |
 
-## Veja também
+## Relacionados
 
 - [Seu primeiro terreno](../guide/first-project.md)
 - [Como os nodes funcionam](../terrain/nodes.md)

@@ -49,15 +49,15 @@ ymirland-cli list-projects
 ymirland-cli build-terrain Fjord
 ```
 
-## Resolução de problemas
+## Solução de problemas
 
-| O que você vê | Por quê | Como resolver |
+| O que você vê | Por quê | Solução |
 | --- | --- | --- |
 | A vista não muda quando movo um controle | a vista está presa a outro node | escolha o node selecionado na lista do alto da vista |
 | O ZIP só tem uma imagem | a saída final é uma máscara ou uma textura | clique com o botão direito em um node de altura ou na **Superfície** e escolha **Usar como saída final** |
 | O terreno parece plano | a **Largura** é grande e a **Altitude máxima** é baixa | suba a **Altitude máxima** ou diminua a **Largura** |
 
-## Veja também
+## Relacionados
 
 - [Como os nodes funcionam](../terrain/nodes.md)
 - [Terreno montanhoso](../tutorials/mountains.md), a mesma ideia a partir de um grafo vazio

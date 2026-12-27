@@ -42,14 +42,14 @@ Transforme um grupo de nodes em um painel pequeno com os próprios controles, e 
 
 Este navegador guarda até 16 painéis.
 
-## Resolução de problemas
+## Solução de problemas
 
-| O que você vê | Por quê | Como resolver |
+| O que você vê | Por quê | Solução |
 | --- | --- | --- |
 | Não dá para **Criar e instalar** | já há 16 painéis guardados | remova um pela lixeira |
 | Um controle do painel não muda nada | ele vale para a próxima inserção, não para os nodes que já estão no grafo | mude esses nodes em **Propriedades** |
 
-## Veja também
+## Relacionados
 
 - [Compartilhar uma coleção de terrenos](library.md)
 - [Organizar um grafo](organise.md)

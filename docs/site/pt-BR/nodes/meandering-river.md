@@ -44,7 +44,7 @@ Clique em um mapa em Propriedades para adicioná-lo como máscara. Ele usa a mes
 - **Várzea**
 - **Bancos de areia**
 
-## Veja também
+## Relacionados
 
 - [Um rio cortando um vale](../tutorials/river.md)
 - [Areia, rios sinuosos e plantas](../terrain/sand-rivers-plants.md#dunes-rivers-plants)

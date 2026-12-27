@@ -61,15 +61,15 @@ Com a intensidade em 50, as cores ficam espaçadas por igual do ponto mais baixo
 
 As posições e o raio são porcentagens do terreno.
 
-## Resolução de problemas
+## Solução de problemas
 
-| O que você vê | Por quê | Como resolver |
+| O que você vê | Por quê | Solução |
 | --- | --- | --- |
 | A exportação sai sem cor | a saída final é uma altura | conecte a cor na **Superfície** e use-a como saída final |
 | A cor muda em faixas retas | a paleta segue só a altitude | suba **Grão** e **Variação natural** |
 | A segunda cor cobre tudo | a **Camada de textura** está sem altura em **C** e sem máscara | conecte uma das duas |
 
-## Veja também
+## Relacionados
 
 - [Terreno montanhoso](../tutorials/mountains.md)
 - [Exibição e luz](../view/display.md)

@@ -45,15 +45,15 @@ Um vale com o fundo largo e quase plano. Se estiver estreito, suba **Encher os v
 3. Adicione **Camada de textura**: o prado em **A**, os azuis em **B**, o mapa do rio em **Máscara**.
 4. Adicione **Superfície**, com o node do rio em **A** e a cor em **B**.
 
-## Resolução de problemas
+## Solução de problemas
 
-| O que você vê | Por quê | Como resolver |
+| O que você vê | Por quê | Solução |
 | --- | --- | --- |
 | O rio está quase reto | ali o terreno é íngreme | baixe a **Altitude máxima** ou suba **Encher os vales** |
 | Azul sobre os morros | a máscara está em outra entrada | conecte **Água do rio** em **Máscara**, não em **C** |
 | O rio sai pelo lado errado | ele segue o caminho baixo mais longo deste terreno | mude a **Semente** |
 
-## Veja também
+## Relacionados
 
 - [Areia, rios sinuosos e plantas](../terrain/sand-rivers-plants.md)
 - [Erosão, rios e neve](../terrain/erosion.md)

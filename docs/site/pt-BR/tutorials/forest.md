@@ -48,15 +48,15 @@ Paredes e patamares nas encostas. Siga o rio: ele cai sempre que cruza uma pared
 
 As quedas d'água fazem parte do relevo e da cor. Para ver água em movimento, adicione na engine, por exemplo com um sistema de partículas sobre as áreas brancas.
 
-## Resolução de problemas
+## Solução de problemas
 
-| O que você vê | Por quê | Como resolver |
+| O que você vê | Por quê | Solução |
 | --- | --- | --- |
 | Nenhuma queda d'água | o rio corre ao longo dos degraus, sem cruzar | mude a **Semente** ou a direção das camadas |
 | Árvores nas paredes | a **Altura das copas** as esconde, ou o granito começa íngreme demais | baixe a **Inclinação mínima** do granito |
 | Tudo é floresta | a **Umidade** é alta em todo lugar | baixe a **Umidade** ou suba **Zonas mortas** |
 
-## Veja também
+## Relacionados
 
 - [Rocha](../terrain/rock.md)
 - [Areia, rios sinuosos e plantas](../terrain/sand-rivers-plants.md)

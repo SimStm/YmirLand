@@ -42,15 +42,15 @@ Importe Telluride, uma cidade entre montanhas no Colorado, com relevo medido, fo
 
 Os créditos das fontes ficam na imagem, no projeto e em toda exportação. Mantenha-os ao publicar.
 
-## Resolução de problemas
+## Solução de problemas
 
-| O que você vê | Por quê | Como resolver |
+| O que você vê | Por quê | Solução |
 | --- | --- | --- |
 | "USGS 3DEP covers the United States only" | a área fica em outro país | escolha uma fonte daquele país, ou **Terrarium** |
 | Nenhuma árvore | a foto é grossa demais para copas soltas | escolha uma área menor ou aumente **Detalhe da imagem** |
 | A importação parou | um serviço não respondeu | importe de novo; o que já baixou fica guardado |
 
-## Veja também
+## Relacionados
 
 - [Seu primeiro mapa real](../guide/first-map.md)
 - [Do mapa para a Unity](map-to-unity.md)

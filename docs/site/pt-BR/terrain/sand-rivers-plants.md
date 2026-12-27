@@ -32,15 +32,15 @@ Três simulações mudam o terreno e deixam mapas para colorir. Adicione cada ma
 2. **Zonas mortas** abre falhas de vento, fogo e seca. O capim volta primeiro. Elas também são um mapa.
 3. **Altura das copas** eleva o terreno sob as árvores. Em 0 a altura não muda e só os mapas são feitos.
 
-## Resolução de problemas
+## Solução de problemas
 
-| O que você vê | Por quê | Como resolver |
+| O que você vê | Por quê | Solução |
 | --- | --- | --- |
 | Dunas pequenas demais | o terreno é largo | suba o **Tamanho das dunas** ou diminua a **Largura** |
 | O rio não faz curvas | o chão é íngreme | baixe a **Altitude máxima**, ou ponha antes uma **Erosão por rios** com **Encher os vales** |
 | Nenhuma árvore | o chão está acima do **Limite das árvores**, ou seco | suba o **Limite das árvores** ou a **Umidade** |
 
-## Veja também
+## Relacionados
 
 - [Um rio cortando um vale](../tutorials/river.md)
 - [Floresta, paredões e quedas d'água](../tutorials/forest.md)

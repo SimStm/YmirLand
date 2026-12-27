@@ -93,14 +93,14 @@ desenvolvedor com as pastas de código-fonte.
 Não há nada a fazer: toda feature declarada no app está no `manifest` dele e pode ser rodada com `call`, e o app anota
 o lugar dele no registro do Forge toda vez que roda. Use `ymirland-cli manifest` para ver o que os outros vão ver.
 
-## Resolução de problemas
+## Solução de problemas
 
-| O que você vê | Por quê | Como resolver |
+| O que você vê | Por quê | Solução |
 | --- | --- | --- |
 | Um app não está na lista | ele está em outra pasta e nunca rodou | clique em **Vincular pasta…** |
 | As features de um app não aparecem | ele ainda não responde ao `manifest` | atualize o app, ou chame com `--argv` |
 
-## Veja também
+## Relacionados
 
 - [Configurar o servidor MCP](../mcp/index.md)
 - [Referência da linha de comando](../reference/cli.md)

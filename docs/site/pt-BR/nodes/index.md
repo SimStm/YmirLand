@@ -137,7 +137,7 @@ Todos os nodes da Biblioteca, por grupo. Cada um tem uma página com imagem, o q
 | [Profundidade da água](water-depth-mask.md) | Dá a profundidade da água de uma inundação como máscara. |
 | [Dunas ao vento](wind-blown-sand.md) | Deixa o vento levar a areia e formar dunas. |
 
-## Veja também
+## Relacionados
 
 - [Como os nodes funcionam](../terrain/nodes.md)
 - [Erosão, rios, neve e gelo](../terrain/erosion.md)

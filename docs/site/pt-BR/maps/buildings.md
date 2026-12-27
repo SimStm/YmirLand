@@ -75,15 +75,15 @@ O resultado é uma estimativa. Em três áreas centrais de São Paulo, comparada
 
 Pela linha de comando: `--bare-ground false` desliga. O `metadata.json` informa a mudança em `bare_ground`.
 
-## Resolução de problemas
+## Solução de problemas
 
-| O que você vê | Por quê | Como resolver |
+| O que você vê | Por quê | Solução |
 | --- | --- | --- |
 | A área veio sem ruas | todos os servidores estavam ocupados, e não havia reserva | ponha **Se falhar, usar** em **Overture Maps** e importe de novo |
 | Poucos prédios | o OpenStreetMap não tem os prédios dali | ponha **Prédios** em **OpenStreetMap + Overture** |
 | Um morro real ficou mais baixo | ele é estreito e coberto de torres | desligue **Tirar prédios do relevo** |
 
-## Veja também
+## Relacionados
 
 - [Ruas, prédios e árvores na Unity](../export/unity-city.md)
 - [Quando um serviço de mapas cai](fallbacks.md)

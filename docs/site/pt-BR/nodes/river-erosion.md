@@ -46,7 +46,7 @@ Clique em um mapa em Propriedades para adicioná-lo como máscara. Ele usa a mes
 - **Desgaste**
 - **Depósitos**
 
-## Veja também
+## Relacionados
 
 - [Terreno montanhoso](../tutorials/mountains.md)
 - [Erosão, rios, neve e gelo](../terrain/erosion.md#rivers)

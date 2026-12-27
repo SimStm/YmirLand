@@ -25,7 +25,7 @@ Este node não tem nada para ajustar.
 
 **Variáveis e resolução** e **Ignorar efeito** funcionam igual em todos os nodes: veja [Como os nodes funcionam](../terrain/nodes.md#variables).
 
-## Veja também
+## Relacionados
 
 - [Como os nodes funcionam](../terrain/nodes.md#branches)
 - [Todos os nodes](index.md)

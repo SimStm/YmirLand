@@ -23,7 +23,7 @@ Ele não tem entrada de terreno, então pode ser o primeiro node do grafo. Ele d
 
 **Variáveis e resolução** funciona igual em todos os nodes: veja [Como os nodes funcionam](../terrain/nodes.md#variables).
 
-## Veja também
+## Relacionados
 
 - [Floresta, paredões e quedas d'água](../tutorials/forest.md)
 - [Como os nodes funcionam](../terrain/nodes.md)

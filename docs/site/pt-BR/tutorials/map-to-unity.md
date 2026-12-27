@@ -38,15 +38,15 @@ O pacote monta um mapa para dirigir ou andar, não uma cópia da rua real: as ru
 5. Escolha **Import Vegetation**, indique um modelo de árvore e abra o mesmo arquivo. As árvores do filme vêm do [AskrGarden](https://forge.sims.dev.br/br/askrgarden/).
 6. Salve a cena.
 
-## Resolução de problemas
+## Solução de problemas
 
-| O que você vê | Por quê | Como resolver |
+| O que você vê | Por quê | Solução |
 | --- | --- | --- |
 | "Building modules not found" | o pacote foi copiado sem a pasta `Kit` | extraia o ZIP inteiro e instale o pacote de novo |
 | "Select the terrain exported from the same geographic area" | o `city.json` e o terreno vêm de importações diferentes | exporte os dois da mesma importação, sem recorte |
 | Prédios flutuam ou afundam perto das ruas | eles vieram antes das ruas | desfaça e importe as ruas primeiro |
 
-## Veja também
+## Relacionados
 
 - [Ruas, prédios e árvores na Unity](../export/unity-city.md)
 - [Terreno na Unity](../export/unity-terrain.md)

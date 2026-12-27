@@ -101,16 +101,16 @@ A foto do terreno fica boa de longe e borrada debaixo dos pés do jogador. O pac
 
 Em um script de editor: `Ground.Dress(grid, Ground.Kind.Landscape)` e `Ground.Restore(grid)`, em `YmirLand.Editor`.
 
-## Resolução de problemas
+## Solução de problemas
 
-| O que você vê | Por quê | Como resolver |
+| O que você vê | Por quê | Solução |
 | --- | --- | --- |
 | **Tools → YmirLand** não aparece | o pacote não está instalado, ou o projeto tem erro de compilação | instale pelo disco e confira o Console |
 | Linhas entre os blocos | os blocos perderam os vizinhos | clique em **Reconnect Terrains** na grade |
 | "The roads already shaped and painted this terrain" | as texturas de solo vêm antes das ruas | desfaça ou apague as ruas, escolha as texturas e importe as ruas de novo |
 | O pacote sumiu | a pasta extraída foi movida ou apagada | mantenha em um lugar fixo fora de `Assets` |
 
-## Veja também
+## Relacionados
 
 - [Ruas, prédios e árvores na Unity](unity-city.md)
 - [Terrenos grandes e a placa de vídeo](../terrain/large-terrains.md)

@@ -60,15 +60,15 @@ As pedras são medidas em metros, pela **Largura** do terreno. Uma pedra menor q
 
 Só as malhas têm a saliência. Mapas de altura e Terrains da Unity guardam uma altura para cada ponto, então ficam com o terreno sem ela. A grade completa está em `terrain-full.ply`. Se `mesh.target_met` for falso em `manifest.json`, a malha leve não chegou ao erro que você pediu.
 
-## Resolução de problemas
+## Solução de problemas
 
-| O que você vê | Por quê | Como resolver |
+| O que você vê | Por quê | Solução |
 | --- | --- | --- |
 | Nenhuma pedra | cada uma é menor que uma amostra | suba a **Resolução** ou o **Tamanho das pedras** |
 | Sem saliência na Unity | um Terrain da Unity guarda uma altura por ponto | importe a malha OBJ do ZIP |
 | Camadas só nas paredes | o resto do chão é plano | escolha **Lâminas inclinadas** |
 
-## Veja também
+## Relacionados
 
 - [Cânions e desfiladeiros](../tutorials/canyon.md)
 - [Floresta, paredões e quedas d'água](../tutorials/forest.md)

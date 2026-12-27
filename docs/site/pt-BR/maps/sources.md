@@ -40,15 +40,15 @@ Vêm do **OpenStreetMap**, com o **Overture Maps** de reserva. O Overture també
 
 Cada importação grava as fontes e os créditos em `metadata.json` e os mostra na imagem. Mantenha-os no seu jogo ou mapa. Google Maps, Mapbox e serviços parecidos não estão aqui porque os termos deles proíbem guardar ou exportar os dados.
 
-## Resolução de problemas
+## Solução de problemas
 
-| O que você vê | Por quê | Como resolver |
+| O que você vê | Por quê | Solução |
 | --- | --- | --- |
 | **não cobre esta área** | a fonte é nacional | escolha outra, ou uma fonte mundial |
 | Relevo nítido sob uma foto borrada | a foto é a de 10 m | escolha uma foto nacional e suba o **Detalhe da imagem** |
 | Falta um país | ninguém o adicionou ainda | [adicione a sua fonte](own-sources.md) |
 
-## Veja também
+## Relacionados
 
 - [Seu primeiro mapa real](../guide/first-map.md)
 - [Quando um serviço de mapas cai](fallbacks.md)

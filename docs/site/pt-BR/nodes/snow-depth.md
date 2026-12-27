@@ -28,7 +28,7 @@ Antes à esquerda e depois à direita. Ele dá uma **máscara**. Ligue na entrad
 
 **Variáveis e resolução** funciona igual em todos os nodes: veja [Como os nodes funcionam](../terrain/nodes.md#variables).
 
-## Veja também
+## Relacionados
 
 - [Erosão, rios, neve e gelo](../terrain/erosion.md)
 - [Todos os nodes](index.md)

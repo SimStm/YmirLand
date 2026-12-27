@@ -97,7 +97,7 @@ L = {
         "add_index": "Ponha o ponteiro sobre o grafo e aperte `Tab`.", "type_index": "Digite o nome de um node das tabelas abaixo e aperte **Enter**.",
         "read_index": "Clique no nome dele aqui para ver o que cada ajuste faz.",
         "connect": "Ligue {what}.", "to": "{what} em **{port}**", "and": " e ",
-        "see": "**O que você vê:** {what}", "use": "Como usar", "settings": "Ajustes", "maps": "Mapas desta simulação", "related": "Veja também",
+        "see": "**O que você vê:** {what}", "use": "Como usar", "settings": "Ajustes", "maps": "Mapas desta simulação", "related": "Relacionados",
         "input": "Entrada", "what": "O que ligar", "setting": "Ajuste", "default": "Padrão", "range": "Faixa", "does": "O que faz",
         "kinds": {"h": "altura", "m": "máscara", "t": "cor"},
         "out": {"h": "Ele dá uma **altura**. Ligue em outro node de altura, ou em **A** de **Superfície**.",

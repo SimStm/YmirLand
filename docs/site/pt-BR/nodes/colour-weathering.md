@@ -33,7 +33,7 @@ Antes à esquerda e depois à direita. Ele dá uma **cor**. Ligue em **B** de **
 
 **Variáveis e resolução** e **Ignorar efeito** funcionam igual em todos os nodes: veja [Como os nodes funcionam](../terrain/nodes.md#variables).
 
-## Veja também
+## Relacionados
 
 - [Cânions e desfiladeiros](../tutorials/canyon.md)
 - [Cor](../terrain/colour.md#surface)

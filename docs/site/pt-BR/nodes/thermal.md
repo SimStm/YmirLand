@@ -28,7 +28,7 @@ Antes à esquerda e depois à direita. Ele dá uma **altura**. Ligue em outro no
 
 **Variáveis e resolução** e **Ignorar efeito** funcionam igual em todos os nodes: veja [Como os nodes funcionam](../terrain/nodes.md#variables).
 
-## Veja também
+## Relacionados
 
 - [Como os nodes funcionam](../terrain/nodes.md#first)
 - [Todos os nodes](index.md)

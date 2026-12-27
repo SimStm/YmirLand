@@ -122,7 +122,15 @@ para os autores. O mapa também consulta serviços externos quando você pede.
 
 ![O formulário de feedback](/images/ui/feedback.webp)
 
-## Veja também
+## Solução de problemas
+
+| O que você vê | Por quê | Solução |
+| --- | --- | --- |
+| Um painel sumiu | ele foi fechado | **Exibir → Painéis**, ou **Exibir → Layout → Restaurar o layout padrão** |
+| Um aviso sumiu antes de você ler | os avisos fecham sozinhos | leia as últimas linhas do painel **Registro** |
+| A vista não acompanha o node selecionado | a vista está presa | escolha o node selecionado na lista do alto da vista |
+
+## Relacionados
 
 - [Como os nodes funcionam](../terrain/nodes.md)
 - [Exibição e luz](../view/display.md)

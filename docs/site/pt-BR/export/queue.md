@@ -43,15 +43,15 @@ A fila para no primeiro erro, e o item fica ali para você rodar de novo ou canc
 
 A estimativa não é exata. Deixe espaço para o navegador, o app e os outros programas.
 
-## Resolução de problemas
+## Solução de problemas
 
-| O que você vê | Por quê | Como resolver |
+| O que você vê | Por quê | Solução |
 | --- | --- | --- |
 | A fila parou | uma exportação falhou, e as próximas esperam | abra o relatório, corrija a causa e rode a fila de novo |
 | Uma exportação da fila tem ajustes antigos | cada item guarda uma cópia do momento em que entrou | remova o item e adicione de novo |
 | Um relatório não tem a memória medida | o relatório é antigo, ou o sistema não informa o número | rode a exportação de novo no Windows para comparar |
 
-## Veja também
+## Relacionados
 
 - [Arquivos da exportação](formats.md)
 - [Terrenos grandes e a placa de vídeo](../terrain/large-terrains.md)

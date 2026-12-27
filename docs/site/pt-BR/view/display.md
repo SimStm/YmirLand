@@ -59,15 +59,15 @@ Nodes com etapas guardadas não são mudados pelo botão.
 
 Isto muda só a vista. As fotos grandes (de 2K a 8K) usam a malha inteira, e a exportação usa a **Resolução** do terreno.
 
-## Resolução de problemas
+## Solução de problemas
 
-| O que você vê | Por quê | Como resolver |
+| O que você vê | Por quê | Solução |
 | --- | --- | --- |
 | Girar a vista está lento | a malha é densa | baixe a **Qualidade na tela**, ou ligue **Detalhe por distância** |
 | O terreno está todo cinza | o estilo é **Argila**, ou a vista mostra uma altura sem cor | escolha **Realista** e selecione a **Superfície** |
 | A exportação tem outras cores | as cores de exibição valem só na tela | conecte uma cor na **Superfície** |
 
-## Veja também
+## Relacionados
 
 - [Fotos em até 8K e caminhada](photo.md)
 - [Vistas, no tour pela interface](../guide/interface.md#views)

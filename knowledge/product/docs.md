@@ -22,13 +22,13 @@ docs/site/
   public/images/ui/                   pictures (English interface, for both languages), WebP
   public/images/ui-pt/                older Portuguese pictures, no new ones
   public/videos/                      subtitles of the tutorials: <name>-<en|pt>.vtt and .srt
-  scripts/pages.mjs                   the one list of pages: groups, order and titles of the sidebar
+  scripts/pages.mjs                   only for YmirLand: the list of pages (groups, order, sidebar titles), what each kind of
+                                      page may skip, the video players and public/llms.txt
   scripts/check-locales.mjs           en and pt-BR have the same files, headings, steps, tables, code and images; every
-                                      page has a TL;DR; the sections are in order; every link,
-                                      anchor and picture exists
+                                      page has a TL;DR of 3 to 7 steps, troubleshooting and related pages; every link,
+                                      anchor and picture exists. Same file in every Forge app: change it in forge-boilerplate
   scripts/prepare.mjs                 Markdown → src/content/docs (git-ignored): {#id} anchors, ::: info / warning,
-                                      relative links, Portuguese pictures, video players, search descriptions,
-                                      HowTo and VideoObject data, public/llms.txt
+                                      relative links, Portuguese pictures, search descriptions, HowTo data. Also shared
   src/styles/docs.css                 the colours of the app, the box of the TL;DR, the video player
   astro.config.mjs                    Starlight; base /<slug>/docs/, locales root (en) + pt-br
 ```

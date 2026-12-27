@@ -29,7 +29,7 @@ Antes à esquerda e depois à direita. Ele dá uma **cor**. Ligue em **B** de **
 
 **Variáveis e resolução** e **Ignorar efeito** funcionam igual em todos os nodes: veja [Como os nodes funcionam](../terrain/nodes.md#variables).
 
-## Veja também
+## Relacionados
 
 - [Cor](../terrain/colour.md)
 - [Todos os nodes](index.md)

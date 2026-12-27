@@ -41,7 +41,7 @@ Clique em um mapa em Propriedades para adicioná-lo como máscara. Ele usa a mes
 - **Ar calmo**
 - **Cristas das dunas**
 
-## Veja também
+## Relacionados
 
 - [Areia, rios sinuosos e plantas](../terrain/sand-rivers-plants.md#dunes-rivers-plants)
 - [Todos os nodes](index.md)

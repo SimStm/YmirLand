@@ -75,15 +75,15 @@ ymirland-cli app-info
 Ele mostra a versão e a [pasta do app](app-folder.md) em JSON. A primeira execução cria essa pasta nos seus Documentos
 e copia os exemplos para dentro dela.
 
-## Resolução de problemas
+## Solução de problemas
 
-| O que você vê | Por quê | Como resolver |
+| O que você vê | Por quê | Solução |
 | --- | --- | --- |
 | O Windows ou o macOS bloqueia o app | o programa ainda não é assinado | siga [A primeira abertura](#first-start) |
 | `ymirland-cli` não é encontrado | o terminal já estava aberto na instalação, ou ele não está no `PATH` | abra um terminal novo, ou rode o script *add to PATH* do zip |
 | Um Mac com chip Intel não abre | a versão é para Apple Silicon | rode pela [pasta do código](#source) |
 
-## Veja também
+## Relacionados
 
 - [Seu primeiro terreno](first-project.md)
 - [A pasta do app](app-folder.md)

@@ -37,15 +37,15 @@ Em **Propriedades → Saída**, marque os arquivos que entram no ZIP em **Mais a
 
 Pela linha de comando: `ymirland-cli build-terrain Fjord --formats '["exr","tiff","glb"]'`.
 
-## Resolução de problemas
+## Solução de problemas
 
-| O que você vê | Por quê | Como resolver |
+| O que você vê | Por quê | Solução |
 | --- | --- | --- |
 | O ZIP não tem cor | a saída final é uma altura | use **Superfície** como saída final |
 | A malha parece mais simples do que a vista | o GLB tem 513 vértices por lado e guarda o relevo mais fino no mapa de normais | diminua **Erro alvo da malha**, ou use um arquivo de altura |
 | As alturas saem erradas em outro programa | a imagem de 16 bits guarda só de 0 a 1 | use `height.exr` ou `height.tif`, que estão em metros |
 
-## Veja também
+## Relacionados
 
 - [Trazer alturas e modelos de outros programas](../terrain/import.md)
 - [Terrenos grandes e a placa de vídeo](../terrain/large-terrains.md)

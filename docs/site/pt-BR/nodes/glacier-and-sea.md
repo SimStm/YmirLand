@@ -35,7 +35,7 @@ Antes à esquerda e depois à direita. Ele dá uma **altura**. Ligue em outro no
 
 **Variáveis e resolução** e **Ignorar efeito** funcionam igual em todos os nodes: veja [Como os nodes funcionam](../terrain/nodes.md#variables).
 
-## Veja também
+## Relacionados
 
 - [Erosão, rios, neve e gelo](../terrain/erosion.md#polar)
 - [Todos os nodes](index.md)

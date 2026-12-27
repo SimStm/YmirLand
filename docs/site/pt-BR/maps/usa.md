@@ -32,15 +32,15 @@ O relevo padrão (Terrarium) tem cerca de 30 m de detalhe real na maior parte do
 
 Em Twin Peaks, em San Francisco, o 3DEP mostra os cortes das ruas, as bordas dos terraços e as cristas que a fonte do mundo todo borra.
 
-## Resolução de problemas
+## Solução de problemas
 
-| O que você vê | Por quê | Como resolver |
+| O que você vê | Por quê | Solução |
 | --- | --- | --- |
 | "USGS 3DEP covers the United States only" | o retângulo está fora do país | escolha outra fonte em [Fontes de mapa](sources.md) |
 | A foto fica borrada sobre um relevo nítido | a imagem ainda é a do Sentinel-2 | ponha **Imagem** em **NAIP** e aumente **Detalhe da imagem** |
 | A área é recusada no zoom 17 | uma importação cobre no máximo 16 blocos | escolha um lado de uns 600 m, ou zoom 16 |
 
-## Veja também
+## Relacionados
 
 - [Um lugar real como terreno](../tutorials/real-map.md)
 - [Fontes de mapa](sources.md)

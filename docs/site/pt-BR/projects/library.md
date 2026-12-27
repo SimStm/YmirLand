@@ -43,14 +43,14 @@ Remover um terreno da coleção não muda os projetos que já o usam.
 A exportação para Houdini traz um utilitário em Python que calcula esses terrenos em segundo plano. O `README.md` da pasta `houdini` mostra como iniciar, acompanhar e cancelar. Ele sempre calcula o terreno inteiro, mesmo quando a exportação é um recorte.
 :::
 
-## Resolução de problemas
+## Solução de problemas
 
-| O que você vê | Por quê | Como resolver |
+| O que você vê | Por quê | Solução |
 | --- | --- | --- |
 | A importação é recusada | já existe um modelo com o mesmo nome | renomeie ou remova o seu e importe de novo |
 | Um modelo novo não está na lista | outra janela o salvou | clique em **Atualizar** |
 
-## Veja também
+## Relacionados
 
 - [Reutilizar um ramo como extensão](extensions.md)
 - [Versões de um projeto](history.md)

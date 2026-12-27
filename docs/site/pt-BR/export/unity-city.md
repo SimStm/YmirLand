@@ -205,9 +205,9 @@ O mesmo `city.json` sempre acende as mesmas janelas. A luz é emissão, então t
 - A mesma área com os mesmos ajustes sempre dá as mesmas árvores.
 - Uma importação acrescenta até 500 delas. Se chegar ao limite, escolha uma área menor.
 
-## Resolução de problemas
+## Solução de problemas
 
-| O que você vê | Por quê | Como resolver |
+| O que você vê | Por quê | Solução |
 | --- | --- | --- |
 | "Select the terrain exported from the same geographic area" | os dois arquivos vêm de importações diferentes | exporte os dois da mesma importação, sem recorte |
 | "No building footprints in this area" | ninguém os mapeou | importe a área de novo com **OpenStreetMap + Overture** |
@@ -215,7 +215,7 @@ O mesmo `city.json` sempre acende as mesmas janelas. A luz é emissão, então t
 | O carro atravessa os prédios | a cidade foi importada sem colisores, ou não há ninguém por perto em **Near Players** | ponha **Physics Focus** no jogador, ou veja [Prédios sólidos](#colliders) |
 | O Unity Editor fica lento com muitas árvores | cada árvore é um objeto | plante um prefab com níveis de detalhe, ou uma área menor |
 
-## Veja também
+## Relacionados
 
 - [Do mapa para a Unity](../tutorials/map-to-unity.md), o vídeo
 - [Terreno na Unity](unity-terrain.md)

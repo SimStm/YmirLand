@@ -28,14 +28,14 @@ Para ruas de uma cidade real, use [Mapa real](../guide/first-map.md) em vez de d
 4. Desenhe na vista 2D.
 5. Adicione outro **Pintar relevo** para o próximo traço. Cada node guarda um.
 
-## Resolução de problemas
+## Solução de problemas
 
-| O que você vê | Por quê | Como resolver |
+| O que você vê | Por quê | Solução |
 | --- | --- | --- |
 | A estrada sai fina ou serrilhada | a vista tem poucas amostras | suba **Qualidade na tela** para 513 ou mais |
 | Um traço novo trocou o antigo | cada **Pintar relevo** guarda um traço | adicione outro **Pintar relevo** depois dele |
 
-## Veja também
+## Relacionados
 
 - [Como os nodes funcionam](nodes.md)
 - [Ruas, prédios e árvores na Unity](../export/unity-city.md)

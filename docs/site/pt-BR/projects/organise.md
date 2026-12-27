@@ -35,14 +35,14 @@ Mantenha um grafo grande legível com grupos, portais e pilhas de filtros.
 
 A intensidade e a máscara da pilha misturam o resultado final com a entrada.
 
-## Resolução de problemas
+## Solução de problemas
 
-| O que você vê | Por quê | Como resolver |
+| O que você vê | Por quê | Solução |
 | --- | --- | --- |
 | A pilha não muda nada | **Repetições** está em 0, ou os filtros estão desligados | ponha 1 ou mais e marque as caixas |
 | Um portal não aceita uma cor | ele leva só alturas | use uma ligação comum para cores e máscaras |
 
-## Veja também
+## Relacionados
 
 - [Como os nodes funcionam](../terrain/nodes.md)
 - [Reutilizar um ramo como extensão](extensions.md)

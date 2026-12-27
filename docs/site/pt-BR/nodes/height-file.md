@@ -22,7 +22,7 @@ Ele não tem entrada de terreno, então pode ser o primeiro node do grafo. Ele d
 
 **Variáveis e resolução** funciona igual em todos os nodes: veja [Como os nodes funcionam](../terrain/nodes.md#variables).
 
-## Veja também
+## Relacionados
 
 - [Trazer alturas e modelos de outros programas](../terrain/import.md)
 - [Todos os nodes](index.md)

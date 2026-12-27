@@ -54,15 +54,15 @@ O terreno usa a face mais alta em cada ponto. Cavernas, paredes verticais e os m
 
 Se `target_met` for falso, a malha chegou ao limite de 200 linhas por lado antes do erro que você pediu. Use `height.npy` quando precisar de todas as alturas.
 
-## Resolução de problemas
+## Solução de problemas
 
-| O que você vê | Por quê | Como resolver |
+| O que você vê | Por quê | Solução |
 | --- | --- | --- |
 | O arquivo raw é recusado | grades raw não têm cabeçalho e precisam ser quadradas | exporte uma grade quadrada, ou use TIFF ou EXR |
 | O terreno sai plano ou alto demais | o arquivo não diz as alturas em metros | ajuste a **Altitude máxima** à mão |
 | As cavernas sumiram | uma grade de alturas guarda só a face mais alta | mantenha a caverna como malha separada na engine |
 
-## Veja também
+## Relacionados
 
 - [Formatos](../export/formats.md)
 - [Como os nodes funcionam](nodes.md)

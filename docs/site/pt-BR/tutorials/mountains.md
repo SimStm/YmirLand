@@ -47,15 +47,15 @@ Cristas longas que se dividem na descida e vales com o fundo calmo. Se as encost
 4. Adicione uma **Camada de textura**: a cor anterior em **A**, o gelo em **B** e o mapa da neve em **Máscara**.
 5. Adicione **Superfície**, com a neve em **A** e essa última cor em **B**.
 
-## Resolução de problemas
+## Solução de problemas
 
-| O que você vê | Por quê | Como resolver |
+| O que você vê | Por quê | Solução |
 | --- | --- | --- |
 | Encostas cheias de dobras fortes | o terreno é alto demais para a largura | baixe a **Altitude máxima** ou aumente **Vales de geleira** |
 | Cor da neve no lugar errado | a máscara vem de outro node | conecte o mapa feito por esta **Neve** |
 | Neve só como cor, sem espessura | a **Superfície** recebe a altura de antes da neve | conecte a **Neve** em **A** |
 
-## Veja também
+## Relacionados
 
 - [Erosão, rios e neve](../terrain/erosion.md)
 - [Cor](../terrain/colour.md)

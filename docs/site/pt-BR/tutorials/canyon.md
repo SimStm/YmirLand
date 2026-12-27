@@ -39,15 +39,15 @@ Abra um cânion profundo com camadas de rocha nas paredes, desfiladeiros laterai
 4. Para a água, adicione **Cor de satélite** com **Mata boreal** e **Claridade** em -25. Depois uma **Camada de textura**: água em **A**, rocha em **B**, a altura com erosão em **C**, **Altitude mínima** em 14, **Suavidade** em 1 e **Borda irregular** em 0.
 5. Adicione **Superfície**, com o lago em **A** e essa cor em **B**.
 
-## Resolução de problemas
+## Solução de problemas
 
-| O que você vê | Por quê | Como resolver |
+| O que você vê | Por quê | Solução |
 | --- | --- | --- |
 | Lâminas inclinadas e longas em vez de degraus | **Tipo** está em **Lâminas inclinadas** | mude para **Degraus** |
 | O rio se parte em lagoas | o nível está abaixo das partes altas do fundo | aumente o **Lago** e a **Altitude mínima** no mesmo valor |
 | Cor de água nas margens | os dois níveis são diferentes | use o mesmo número em **Lago** e **Altitude mínima** |
 
-## Veja também
+## Relacionados
 
 - [Rocha](../terrain/rock.md)
 - [Cor](../terrain/colour.md)

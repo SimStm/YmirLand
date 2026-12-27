@@ -40,7 +40,15 @@ O importador descobre o país pelo mapa e escolhe os semáforos, a cor da linha 
 
 As fronteiras são aproximadas: a até uns 50 km de uma delas, confira o estilo e escolha na mão se precisar. Uma versão mais antiga do Arcade Road Builder, sem essas opções, importa as ruas como antes.
 
-## Veja também
+## Solução de problemas
+
+| O que você vê | Por quê | Solução |
+| --- | --- | --- |
+| As ruas continuam como malhas simples | o asset não está no projeto, ou a opção está desligada | ligue **Tools → YmirLand → Use Arcade Road Builder** e importe as ruas de novo |
+| Prédios e árvores na altura errada | foram importados antes das ruas | importe os prédios e as árvores de novo |
+| Ruas no estilo de outro país | a área fica perto de uma fronteira | escolha o estilo em **Tools → YmirLand → Street Look** e importe as ruas de novo |
+
+## Relacionados
 
 - [Ruas, prédios e árvores na Unity](../export/unity-city.md)
 - [Do mapa para a Unity](../tutorials/map-to-unity.md)

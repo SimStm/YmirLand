@@ -58,14 +58,14 @@ A mesma receita sem a montanha na base, mais alta, com **Linha da neve** em 40. 
 
 Erosão por rios forte em terreno baixo e depois **Camadas de rocha** em 45. A altitude máxima é só 320.
 
-## Resolução de problemas
+## Solução de problemas
 
-| O que você vê | Por quê | Como resolver |
+| O que você vê | Por quê | Solução |
 | --- | --- | --- |
 | As montanhas parecem uma cortina dobrada | o terreno é alto demais para a largura | diminua **Altitude máxima** para perto de um quarto da largura |
 | Tudo fica coberto de pequenas ondulações | a base tem detalhe demais | diminua **Ruído** para um valor entre 5 e 15 |
 
-## Veja também
+## Relacionados
 
 - [Terreno montanhoso](../tutorials/mountains.md)
 - [Erosão, rios e neve](erosion.md)

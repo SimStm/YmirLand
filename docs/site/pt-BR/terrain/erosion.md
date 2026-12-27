@@ -138,15 +138,15 @@ Cada node guarda até 12 etapas ou 240 passos, e um projeto até 480 passos. As 
 
 O gelo é calculado em até 257 × 257 células e ampliado para o tamanho do terreno. Os passos não têm duração real.
 
-## Resolução de problemas
+## Solução de problemas
 
-| O que você vê | Por quê | Como resolver |
+| O que você vê | Por quê | Solução |
 | --- | --- | --- |
 | A erosão muda em outra resolução | a água segue a grade | escolha a **Resolução** final antes do ajuste fino |
 | Margens de rio moles | o terreno é alto para a **Largura** dele | suba a **Largura** ou baixe a **Altitude máxima** |
 | Um mapa não combina com o terreno | o mapa vem de outra simulação | crie de novo em **Mapas desta simulação** do node certo |
 
-## Veja também
+## Relacionados
 
 - [Terreno montanhoso](../tutorials/mountains.md)
 - [Rocha](rock.md)

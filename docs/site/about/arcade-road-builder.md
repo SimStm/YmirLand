@@ -40,6 +40,14 @@ The importer reads the country from the map and picks the traffic lights, the co
 
 Country borders are approximate: within some 50 km of one, check the style and choose it by hand if needed. An older version of Arcade Road Builder without these options imports the streets as before.
 
+## Troubleshooting
+
+| What you see | Why | Fix |
+| --- | --- | --- |
+| The streets are still simple meshes | the asset is not in the project, or its option is off | turn on **Tools → YmirLand → Use Arcade Road Builder** and import the roads again |
+| Buildings and trees at the wrong height | they were imported before the roads | import the buildings and trees again |
+| Streets in the style of another country | the area is close to a border | choose it in **Tools → YmirLand → Street Look** and import the roads again |
+
 ## Related
 
 - [Streets, buildings and trees in Unity](../export/unity-city.md)

@@ -48,14 +48,14 @@ ymirland-cli generate-texture road_cobblestone --subject "paralelepípedo de gra
 
 Cada chamada é cobrada na sua conta do OpenRouter.
 
-## Resolução de problemas
+## Solução de problemas
 
-| O que você vê | Por quê | Como resolver |
+| O que você vê | Por quê | Solução |
 | --- | --- | --- |
 | A chave não é salva | o provedor a recusou | copie de novo da página do provedor e confira o plano |
 | A chave salva não é usada | uma variável `YMIRLAND_KEY_…` vem primeiro | remova a variável e abra o app de novo |
 
-## Veja também
+## Relacionados
 
 - [Fontes de mapa](sources.md)
 - [Adicionar a sua fonte de mapa](own-sources.md)
