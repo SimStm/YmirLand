@@ -19,7 +19,7 @@ tags: [product, server, python, desktop, cli]
 | dev page | `cd web; npm run dev` | Vite on 5173 with `/api` proxied to 127.0.0.1:8800 (run `ymirland-cli serve` beside it) |
 
 Installed builds are `<slug>.exe` (window) and `<slug>-cli.exe` (command line) in one program folder
-(`knowledge/roadmap/in-validation/desktop-release`). Every CLI run, window start and MCP start writes the app's entry in the
+([`desktop-release.md`](./desktop-release.md)). Every CLI run, window start and MCP start writes the app's entry in the
 Forge registry (`interop.md`).
 
 ## Folders

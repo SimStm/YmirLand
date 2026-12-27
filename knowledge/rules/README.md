@@ -24,4 +24,4 @@ boilerplate keeps these rules and adds its own (determinism, file format…).
 | [`documentation.md`](./documentation.md) | bilingual Starlight docs, step by step, screenshots, original names |
 | [`local-only.md`](./local-only.md) | 127.0.0.1 only, no data leaves except feedback on Send |
 | [`originality.md`](./originality.md) | study other tools, never copy their names, branding, UI or files |
-| [`roadmap.md`](./roadmap.md) | future work lives only in `knowledge/roadmap/<status>/<item>/` |
+| [`roadmap.md`](./roadmap.md) | planned work and research are kept outside this repository |

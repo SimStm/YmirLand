@@ -1,20 +1,15 @@
 ---
 type: Playbook
-title: Roadmap items
-description: Future work lives only in knowledge/roadmap/<status>/<item>/; the folder is the item's status.
+title: Planned work
+description: The roadmap is not kept in this public repository; it lives in the owner's private hub.
 tags: [agents, rules, roadmap, planning]
 ---
 
-# Roadmap items
+# Planned work
 
-- Do file every piece of future work as `knowledge/roadmap/<status>/<item-name>/README.md` (kebab-case, no date,
-  never renamed) and add a row to `knowledge/roadmap/README.md`.
-- Status folders: `pending` (proposed, accepted, planned, blocked), `in-progress` (a change bundle exists),
-  `in-validation` (implemented, checks running), `recheck-in-future` (delivered, named leftovers open), `done`
-  (finished or dropped, with the reason).
-- Do start each item README with a status block:
-  `**Status:** <status> · **Priority:** <n or —> · **Created:** yyyy-MM-dd · **Updated:** yyyy-MM-dd · **Depends on:** <items or —> · **Origin:** <where it came from>`,
-  then goal, what exists today (real file paths), proposal, open questions, draft acceptance.
-- Do move the folder (not copy) when the status changes, and update the index the same day.
-- Do not keep roadmap lists in `product/`, in a change bundle or in chat. Do not invent owner decisions.
-- Same convention as AskrGarden and PBrokkR.
+- Do keep in this repository only the changes (`knowledge/changes/`), the product docs (`knowledge/product/`)
+  and the rules (`knowledge/rules/`).
+- Do send plans, ideas and studies (market, papers, talks, formats) to the owner's private hub, one folder per item. Do
+  not create a `knowledge/roadmap/` or `knowledge/research/` folder here.
+- Do keep `docs/site/limitations.md` true: it says what the program does not do yet.
+- Do not write owner decisions that were not made.

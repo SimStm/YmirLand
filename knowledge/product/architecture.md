@@ -76,4 +76,4 @@ apps ── ymirland-cli call <f>┘
 - `python scripts/docs_reference.py --check`: the generated reference pages match the features.
 - `cd docs/site; npm run build:forge`: documentation (both languages, same structure).
 - CI: `.github/workflows/checks.yml` runs them on push and pull requests (jobs `verify` and `documentation`).
-- A browser smoke test of the shell, `scripts/ui_smoke.mjs`, runs inside pytest (`tests/test_ui_smoke.py`; skip with `YMIRLAND_SKIP_UI_SMOKE=1`): `knowledge/roadmap/in-validation/ui-smoke-test`.
+- A browser smoke test of the shell, `scripts/ui_smoke.mjs`, runs inside pytest (`tests/test_ui_smoke.py`; skip with `YMIRLAND_SKIP_UI_SMOKE=1`).

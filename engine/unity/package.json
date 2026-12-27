@@ -1,6 +1,6 @@
 {
   "name": "com.simsdev.ymirland",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "displayName": "YmirLand Terrain Importer",
   "description": "Import and connect tiled YmirLand terrain packages.",
   "unity": "2022.3",

@@ -4,7 +4,7 @@ Agent-facing guide for this repository. Read it whole before changing anything. 
 (`@AGENTS.md`), so edits go here.
 
 **What it is:** Local terrain authoring tool. Keep terrain math in ymirland/terrain.py.
-Review knowledge/references/ before planning features. Keep the procedural path offline.
+Keep the procedural path offline.
 Only user-initiated geographic operations may contact the documented providers, with attribution and bounded requests.
 
 **Language:** code, identifiers, comments, JSON keys, `knowledge/`, `CHANGELOG.md` and `README.md` are in
@@ -16,7 +16,8 @@ Only user-initiated geographic operations may contact the documented providers, 
 2. Read every `knowledge/rules/*.md` file **except** `knowledge/rules/README.md`.
 3. Read `knowledge/product/ui-shell.md` before touching the page, `server.md` before touching the server,
    `mcp.md` / `interop.md` before touching those, and `docs.md` before touching `docs/site/`.
-4. For planned work, check `knowledge/roadmap/` first: future work lives only there.
+4. For planned work, ask the owner: the roadmap and the research are not in this public repository
+   (`knowledge/rules/roadmap.md`).
 
 ## Stack
 
@@ -52,9 +53,8 @@ ymirland.cmd ymirland.sh ymirland-cli.cmd ymirland-cli.sh   launchers from a che
 knowledge/
   rules/             short always-on rules (any agent)
   product/           durable knowledge: architecture, app-folder, file-format, interop, mcp, server, ui-shell,
-                     feedback, docs
+                     feedback, docs, providers, verification
   changes/           OKF change bundles
-  roadmap/           future work, one folder per item, grouped by status
 ```
 
 Generated, never committed: `.venv/`, `.cache/`, `out/`, `build/`, `dist/`, `release/`, `smoke/`, `web/node_modules/`, `web/dist/`, `docs/site/node_modules/`,
@@ -113,7 +113,7 @@ macOS / Linux: the same with `python3.13 -m venv .venv`, `.venv/bin/python`, `./
 - [ ] A new capability is a feature (CLI + MCP + page), documented in English and Portuguese, with screenshots when
       it has UI.
 - [ ] New UI text in both languages in `i18n.ts`; new actions are `Command`s with a menu, palette or key entry.
-- [ ] Docs in `knowledge/product/` updated when behaviour changed; roadmap items moved when their status changed.
+- [ ] Docs in `knowledge/product/` updated when behaviour changed.
 - [ ] Change bundle in `knowledge/changes/<yyyy-MM-dd>/<name>/` and a `CHANGELOG.md` line.
 
 ## CHANGELOG.md

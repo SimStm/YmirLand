@@ -4,11 +4,11 @@ O YmirLand cria terrenos para jogos. Monte uma paisagem com nodes, ou transforme
 
 ![A janela do YmirLand: vistas 3D e 2D acima dos nodes, biblioteca à esquerda, propriedades à direita](/images/ui/main.webp)
 
-O YmirLand está em desenvolvimento. Ainda não há instalador público: esta documentação acompanha a versão 0.1.0.
+O YmirLand é gratuito e de código aberto. [Baixe](https://forge.sims.dev.br/br/ymirland/#download) para Windows, macOS ou Linux, ou veja o [código-fonte](https://github.com/SimStm/YmirLand).
 
 ## TL;DR
 
-1. [Abra o app](guide/install.md). A janela de boas-vindas aparece.
+1. [Instale e abra o app](guide/install.md). A janela de boas-vindas aparece.
 2. Clique em um modelo, por exemplo **Serra**. O terreno aparece em 3D em poucos segundos.
 3. Clique em um node, mova os controles em **Propriedades** e veja o terreno mudar.
 4. Aperte `Ctrl+S` para salvar o projeto e `Ctrl+E` para exportar um ZIP com alturas, cor e malhas.

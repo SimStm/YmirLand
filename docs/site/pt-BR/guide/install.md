@@ -6,15 +6,24 @@ código-fonte. Os dois funcionam igual, e outros apps do Forge conseguem usar qu
 
 ## TL;DR
 
-1. Ainda não há instalador público. Pegue a pasta do código-fonte.
-2. Crie o ambiente do Python e monte a página uma vez ([comandos](#source)).
-3. Abra `ymirland.cmd` no Windows, ou `ymirland.sh` no macOS e no Linux.
+1. [Baixe o YmirLand](https://forge.sims.dev.br/br/ymirland/#download) para o seu sistema.
+2. Execute o instalador no Windows, arraste o app para Aplicativos no macOS, ou descompacte a pasta no Linux.
+3. Abra o YmirLand. Na primeira vez, o Windows ou o macOS pede confirmação ([por quê](#first-start)).
 4. A janela de boas-vindas aparece. Escolha um modelo.
 
 ## Programa instalado {#installer}
 
-Quando o app tiver releases, baixe o instalador na página dele em forge.sims.dev.br e execute. No Windows ele instala,
-sem pedir permissão de administrador, em:
+Baixe em [forge.sims.dev.br](https://forge.sims.dev.br/br/ymirland/#download) ou nas
+[releases do GitHub](https://github.com/SimStm/YmirLand/releases/latest). Não precisa de Python nem de Node.
+
+| Sistema | Arquivo | O que fazer |
+| --- | --- | --- |
+| Windows x64 | `ymirland-<version>-windows-x64-setup.exe` | execute |
+| macOS, Apple Silicon | `ymirland-<version>-macos-arm64.dmg` | abra e arraste o YmirLand para Aplicativos |
+| Linux x64 | `ymirland-<version>-linux-x64.zip` | descompacte e rode `./ymirland` |
+
+Windows e macOS também têm um zip que roda de qualquer pasta. No Windows o instalador grava, sem pedir permissão de
+administrador, em:
 
 ```text
 %LOCALAPPDATA%\Programs\YmirLand\
@@ -25,13 +34,21 @@ sem pedir permissão de administrador, em:
 O instalador também pode abrir arquivos `.ymirland` com dois cliques e mostrar o terreno deles no Explorer
 ([Fotos do terreno](file-format.md#pictures)).
 
-Abra o **YmirLand** pelo menu Iniciar. Para usar a linha de comando de qualquer pasta, coloque essa pasta no `PATH`.
+Abra o **YmirLand** pelo menu Iniciar. O instalador do Windows também coloca o `ymirland-cli` no `PATH` (uma opção, já
+marcada). Os zips e a imagem de disco trazem um script *add to PATH* para isso.
+
+### A primeira abertura {#first-start}
+
+Os programas ainda não são assinados, então o sistema pergunta uma vez:
+
+- **Windows**: na janela do SmartScreen, escolha **Mais informações** e depois **Executar assim mesmo**.
+- **macOS**: tente abrir o app uma vez, depois vá em **Ajustes do Sistema > Privacidade e Segurança** e escolha **Abrir Mesmo Assim**.
 
 ## Pela pasta do código-fonte {#source}
 
 Você precisa do Python 3.13 e do Node.js 22 ou mais novo.
 
-1. Baixe o código-fonte e abra um terminal na pasta dele.
+1. Clone `https://github.com/SimStm/YmirLand.git` e abra um terminal na pasta.
 2. Crie o ambiente Python e gere a página uma vez:
 
 ```powershell

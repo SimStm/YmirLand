@@ -66,8 +66,8 @@ Manual only (`workflow_dispatch`; inputs `bump`: patch / minor / major, and `pub
    add-to-PATH script. Everything is kept as a workflow artifact for 7 days.
 3. **release**, only with `publish` ticked and every build passed: commit `Release v<v>` to the branch, annotated tag,
    push, then `gh release create` with the zips, installers, `SHA256SUMS.txt`, the Unity package zip and the CHANGELOG
-   section as notes, without links to change bundles and line breaks inside a paragraph. It needs the `RELEASE_DEPLOY_KEY` secret (a deploy key that may push to the protected branch).
-   Where builds are published for good is still open (roadmap item `desktop-release`).
+   section as notes, without links to change bundles and line breaks inside a paragraph. With a protected branch it needs the `RELEASE_DEPLOY_KEY` secret (a deploy key that may push to it); without the secret the workflow's own token is used.
+   The Forge site then copies the release to its CDN (`sync-releases` workflow of the site repository).
 
 `scripts/release.py apply` turns the `## <version> — Unreleased` section of `CHANGELOG.md` into
 `## <version> — <date>` and leaves a fresh `## Unreleased` / `Nothing yet.` on top (an empty one becomes
@@ -98,8 +98,6 @@ no path is ever in the address. Never register the DLL on a developer's machine 
 
 ## Open points
 
-Code signing (SmartScreen and Gatekeeper warnings) and where builds are published (GitHub releases or the Forge CDN)
-are the owner's to decide. Not done: a thumbnail provider for macOS (a Quick Look extension
-needs a signed app bundle) and Linux (a `.thumbnailer` entry plus MIME type, once there is a package), a Linux package,
-auto-update, and running the macOS and Linux
-builds (the workflow has not run yet; this repository has no remote or commits).
+Code signing (SmartScreen and Gatekeeper warnings) is the owner's to decide. Not done: a thumbnail provider for macOS (a Quick Look extension
+needs a signed app bundle) and Linux (a `.thumbnailer` entry plus MIME type, once there is a package), a Linux package and
+auto-update.

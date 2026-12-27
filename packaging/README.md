@@ -21,7 +21,7 @@ settings live outside it (`Documents/YmirLand` by default), so a new version can
 ## First start
 
 - **Windows**: SmartScreen may say the app is unrecognised (it is not signed). Choose *More info* > *Run anyway*.
-- **macOS**: right-click `ymirland` > *Open* the first time, then *Open* again in the dialog.
+- **macOS**: try to open `ymirland` once, then choose *Open Anyway* in *System Settings > Privacy & Security*.
 - **Linux**: run `./ymirland`. The window uses Edge, Chrome or Chromium when one is installed, otherwise your
   browser.
 
@@ -87,7 +87,7 @@ esta pasta.
 
 - **Windows**: o SmartScreen pode dizer que o app não é reconhecido (ele não é assinado). Escolha *Mais informações*
   > *Executar assim mesmo*.
-- **macOS**: clique com o botão direito em `ymirland` > *Abrir* na primeira vez, e *Abrir* de novo no aviso.
+- **macOS**: tente abrir `ymirland` uma vez, depois escolha *Abrir Mesmo Assim* em *Ajustes do Sistema > Privacidade e Segurança*.
 - **Linux**: rode `./ymirland`. A janela usa o Edge, o Chrome ou o Chromium quando há um instalado; senão, o seu
   navegador.
 

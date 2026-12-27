@@ -5,7 +5,7 @@ cresce.
 
 ## TL;DR
 
-1. O YmirLand roda no seu computador e ainda está em desenvolvimento.
+1. O YmirLand roda no seu computador, e os programas ainda não são assinados.
 2. Ele faz terrenos para ver e jogar, não levantamentos nem previsões.
 3. Na Unity ele monta ruas simples e prédios modulares.
 4. Leia a parte sobre a engine que você usa antes de planejar um projeto.
@@ -44,6 +44,6 @@ aparecem na lista ([Outros apps do Forge](apps/index.md)).
 - Os caminhos da Unreal e do Houdini têm testes locais, mas ainda não foram conferidos dentro desses programas.
 - Mundos grandes não são carregados aos poucos com o jogo rodando.
 
-## Ainda sem release pública {#release}
+## Programas sem assinatura {#release}
 
-A versão 0.1.0 está em desenvolvimento. Não há instalador para baixar, e os arquivos podem mudar antes da primeira release.
+Os downloads não são assinados: o Windows e o macOS perguntam antes da primeira abertura ([Instalação](guide/install.md#installer)). No macOS só há versão para Apple Silicon, e no Linux só um zip. O app não se atualiza sozinho.

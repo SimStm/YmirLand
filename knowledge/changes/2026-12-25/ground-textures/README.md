@@ -42,5 +42,4 @@ An imported terrain only had its baked picture, blurred at eye level.
 
 - Unity 2022.3, 6000.0 and 6000.7, Metal and WebGPU were not tested. Below URP or HDRP 17 the shader is not used.
 - The picture decides: a red roof or a shadow can ask for the wrong layer. Paint over it by hand.
-- Still missing: a Shader Graph version and relief (POM) per layer
-  ([roadmap](../../../roadmap/recheck-in-future/unity-terrain-shader/README.md)).
+- Still missing: a Shader Graph version and relief (POM) per layer.

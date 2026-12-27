@@ -11,9 +11,7 @@
 #            (packaging/README.md) and the add-to-PATH script. The files are kept as workflow artifacts.
 #   release  only when "publish" is ticked and every build passed: commits "Release vX.Y.Z" to main, tags it and
 #            publishes the GitHub release with the zips, the installers, their SHA-256 sums and the CHANGELOG section
-#            as notes. Where builds are published for good (GitHub releases or the Forge CDN) is still the owner's
-#            decision (knowledge/roadmap/pending/desktop-release/README.md): with "publish" off, nothing is
-#            committed, tagged or released.
+#            as notes. With "publish" off, nothing is committed, tagged or released.
 #
 # Details: knowledge/product/desktop-release.md.
 name: Release

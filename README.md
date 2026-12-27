@@ -4,7 +4,20 @@ Shape the land. Forge your world.
 
 Create reusable graph panels with the [extension SDK](knowledge/product/extensions.md) and the [Fjord Strata example](web/src/fjord.extension.json).
 
-A local SIMSDEV Forge terrain editor for artists and game developers. Source preview 0.1.0. No installer yet.
+A local SIMSDEV Forge terrain editor for artists and game developers. It runs on your computer, without an account.
+
+## Download
+
+Get the [latest release](https://github.com/SimStm/YmirLand/releases/latest), or pick your system on [forge.sims.dev.br](https://forge.sims.dev.br/ymirland/#download). No Python or Node needed.
+
+| System | File |
+| --- | --- |
+| Windows x64 | `ymirland-<version>-windows-x64-setup.exe` (no administrator needed) or the `.zip` |
+| macOS, Apple Silicon | `ymirland-<version>-macos-arm64.dmg` or the `.zip` |
+| Linux x64 | `ymirland-<version>-linux-x64.zip` |
+| Unity | `YmirLand-Unity-<version>.zip`, the MIT package on its own; terrain exports already include it |
+
+The programs are not signed yet: Windows SmartScreen asks once (**More info > Run anyway**), and macOS asks for **System Settings > Privacy & Security > Open Anyway**. `SHA256SUMS.txt` lists the checksums. Documentation: [forge.sims.dev.br/ymirland/docs](https://forge.sims.dev.br/ymirland/docs/).
 
 ![Terrain editor](docs/site/public/images/ui/main.webp)
 
@@ -27,6 +40,6 @@ Connect heights, masks and textures in a React Flow graph with 104 node types. E
 
 A graph holds up to 64 nodes and exports up to 8193 × 8193 heights ([large terrains](docs/site/terrain/large-terrains.md)). Unity grid export supports a streaming refinement pass up to 32769 samples per side. Synthetic detail is opt-in. Real extracts are
 limited to 16 tile pairs. Project save stores procedural settings and notes. Keep imported ZIP files separately.
-See [verification notes](knowledge/references/README.md). Run pytest, npm --prefix web test and npm --prefix docs/site run build:forge.
+See [verification notes](knowledge/product/verification.md). Run pytest, npm --prefix web test and npm --prefix docs/site run build:forge.
 
-GPL-3.0-only for the app. Data retains its own attribution and terms. See [providers](knowledge/references/providers.md).
+GPL-3.0-only for the app. Data retains its own attribution and terms. See [providers](knowledge/product/providers.md).

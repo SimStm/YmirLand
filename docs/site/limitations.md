@@ -4,7 +4,7 @@ What YmirLand does not do, so you know before you plan around it. Keep this page
 
 ## TL;DR
 
-1. YmirLand runs on your computer and is still in development.
+1. YmirLand runs on your computer, and its programs are not signed yet.
 2. It makes terrain to look at and play on, not surveys or forecasts.
 3. In Unity it builds simple streets and modular buildings.
 4. Read the part about the engine you use before planning a project.
@@ -43,6 +43,6 @@ contract) is still found and can be called with raw arguments (`argv`), but its 
 - The Unreal and Houdini paths have local tests but were not checked inside those programs yet.
 - Large worlds are not streamed while the game runs.
 
-## No public release yet {#release}
+## Programs without a signature {#release}
 
-Version 0.1.0 is in development. There is no installer to download, and files may change before the first release.
+The downloads are not signed: Windows and macOS ask before the first start ([Install](guide/install.md#installer)). On macOS there is a build for Apple Silicon only, and on Linux only a zip. The app does not update itself.

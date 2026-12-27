@@ -1,6 +1,6 @@
 # Terrain depth: rock, view, sand, graphics card and exchange formats
 
-Five steps of the [checklist](../../../roadmap/in-progress/terrain-depth/README.md). User guide: sections 44 to 47 of
+Five steps of the terrain checklist. User guide: sections 44 to 47 of
 `docs/site/terrain/` and "See more of the terrain" in `interface.md`.
 
 ## New nodes and settings

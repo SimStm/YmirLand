@@ -19,4 +19,5 @@ tags: [product, index]
 | [`feedback.md`](./feedback.md) | Help ▸ Leave your feedback: contract, idempotency, errors, privacy |
 | [`desktop-release.md`](./desktop-release.md) | the PyInstaller programs, installers and the manual release workflow |
 | [`docs.md`](./docs.md) | the bilingual Starlight documentation: layout, generated parts, screenshots, publishing |
-| [Reference](../references/README.md) | Terrain validation |
+| [`providers.md`](./providers.md) | geographic services: usage policies and attribution |
+| [`verification.md`](./verification.md) | commands that check the terrain features before a release |

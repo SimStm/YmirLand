@@ -34,7 +34,7 @@ ymirland-cli import-asset Garden "C:/Pictures/rose.png"
 {
   "format": "ymirland-project",
   "version": 1,
-  "app": { "name": "YmirLand", "version": "0.1.0" },
+  "app": { "name": "YmirLand", "version": "1.0.0" },
   "name": "Garden",
   "created": "2026-12-20T00:00:00Z",
   "modified": "2026-12-20T00:00:00Z",
