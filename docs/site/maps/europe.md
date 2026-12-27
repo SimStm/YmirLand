@@ -57,6 +57,14 @@ All are keyless and go up to image zoom 19 (**Image detail** ×8 at zoom 16), wi
 
 On a border the services paint the outside pure white or black. Where a tile has such pixels, YmirLand asks the service for a small transparency mask, so snow and white roofs stay, and fills the outside from Sentinel-2 (EOX), which is then credited too. The fill is coarser (10 m), but the area has no blank patch.
 
+## Troubleshooting
+
+| What you see | Why | Fix |
+| --- | --- | --- |
+| "… covers … only" | the rectangle is outside the region of that source | choose the pair of the right country |
+| Part of the photo is less sharp | past the border the picture comes from Sentinel-2 | move the rectangle away from the border |
+| Bavaria asks for a smaller area | it downloads at most 25 tiles of 1 km | choose a smaller **Side (m)** |
+
 ## Related
 
 - [Map sources](sources.md)

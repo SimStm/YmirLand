@@ -28,32 +28,66 @@ Ruas completas são o trabalho de outro produto, o [Arcade Road Builder](../abou
 
 ## Traga a área {#city}
 
-1. Abra **Mapa real**, escolha uma região pequena e ative **Incluir ruas e prédios** antes de importar. Cada lado deve ter no máximo 0,1 grau. Use **Sobrepor vetores** para conferir a imagem. Azul indica construções e água, dourado indica vias e verde marca uso do solo e árvores.
-2. Salve **city.json** ou extraia o arquivo do ZIP geográfico junto com o **osm.json**. Se o Overpass estiver indisponível, o download das imagens ainda funciona.
-3. Use a região como nodes. Mantenha a Superfície original selecionada. Exporte uma grade para a Unity sem recorte. Os arquivos recebem o mesmo identificador de mapa.
-4. Instale o pacote e importe a grade. Selecione a raiz, escolha **Tools → YmirLand → Import City Buildings** e abra **city.json**. Salve e reabra a cena. Projetos antigos sem identificador de mapa precisam de nova extração.
+1. No YmirLand, abra **Mapa real** e escolha uma região pequena, de até 0,1 grau de cada lado.
+2. Ligue **Incluir ruas e prédios**.
+3. Para encher as matas de árvores, escolha **Espaçamento na floresta**. 12 m é um bom começo.
+4. Clique em **Importar área**.
+5. Ligue **Sobrepor vetores** e compare as linhas com a foto.
+6. Salve o **city.json**.
+7. Clique em **Novo projeto** e exporte o terreno para a Unity, sem recorte.
 
 ![Uma área importada, com ruas e prédios sobre a foto](/images/ui/map-area.webp)
 
-Os telhados são planos, e os pátios ficam abertos. O importador usa o vértice mais baixo do contorno sobre o terreno e respeita a altura mínima das partes elevadas. As partes substituem o contorno geral. Se faltarem partes, podem aparecer lacunas. Água e uso do solo estão disponíveis apenas no arquivo de dados.
+| Cor no mapa | O que é |
+| --- | --- |
+| Azul | prédios e água |
+| Dourado | ruas |
+| Verde | uso do solo e árvores |
+| Pontos verde-água | árvores acrescentadas nas matas |
 
-![Os prédios de Russian Hill na Unity](/images/ui/cityUnity.webp)
+O terreno e o `city.json` levam o mesmo número de mapa, então o pacote percebe quando não combinam. Um projeto feito antes de esse número existir precisa de uma importação nova.
 
-Este comando solicita dados reais. Preserve os créditos das fontes e a atribuição ao OpenStreetMap em city.json.
+Pela linha de comando:
 
 ```sh
 python -m ymirland extract-area --south -23.56 --west -46.64 --north -23.54 --east -46.62 --vectors
 ```
 
+::: warning Créditos
+Mantenha os créditos que vêm no `city.json`, inclusive o do OpenStreetMap, quando publicar a cena.
+:::
+
 ## Ruas {#streets}
 
-Selecione novamente a raiz da grade e escolha **Tools → YmirLand → Import Road Splines**. Abra o mesmo city.json. O pacote usa Unity Splines 2.9.2. Cada trecho tem uma spline editável e uma malha estática de pavimento. Entre os pontos do OSM a rua segue uma curva Catmull-Rom centrípeta que passa por todos os pontos, então uma curva desenhada com poucos pontos sai redonda e os cruzamentos continuam ligados. Viradas acima de 50° continuam como esquinas. Editar os pontos não reconstrói o pavimento. Pontes e túneis ficam de fora. A importação limita o erro visual do terreno a 1 pixel e eleva o piso em 20 a 29 cm. Os cruzamentos têm sobreposição de malhas e ainda não têm regras de trânsito.
+1. Selecione a raiz da grade na Hierarchy.
+2. Escolha **Tools → YmirLand → Import Road Splines**.
+3. Abra o `city.json`. Cada trecho ganha uma malha e uma spline.
 
 ![As ruas de Russian Hill na Unity, sobre a foto](/images/ui/roadsUnity.webp)
 
+- As ruas ficam de 20 a 29 cm acima do chão, para o terreno não aparecer através delas.
+- As curvas saem redondas. Viradas acima de 50° continuam como esquinas.
+- As malhas se sobrepõem nos cruzamentos, e não há regras de trânsito.
+- Pontes e túneis ficam de fora.
+- Mover os pontos de uma spline não refaz a malha dela.
+
+O pacote instala o Unity Splines 2.9.2.
+
 ### Materiais das ruas {#road-materials}
 
-Coloque a pasta textures ao lado de city.json antes de importar as vias. Use road_asphalt_new para asfalto e pisos sem classificação, road_gravel para brita, road_rural_dirt para terra e road_cobblestone para paralelepípedos. Cada pasta aceita albedo.png, normal.png, ao.png e metallic_smoothness.png. O último mapa guarda metalicidade no canal vermelho e suavidade no alfa. A cor se repete a cada quatro metros. Sem albedo o importador usa uma cor sólida.
+1. Ponha uma pasta `textures` ao lado do `city.json` antes de importar as ruas.
+2. Dentro dela, crie uma pasta para cada piso da tabela.
+3. Ponha as imagens em cada pasta: `albedo.png`, `normal.png`, `ao.png` e `metallic_smoothness.png`.
+4. Importe as ruas.
+
+| Pasta | Onde é usada |
+| --- | --- |
+| `road_asphalt_new` | asfalto, e ruas sem piso conhecido |
+| `road_gravel` | brita |
+| `road_rural_dirt` | terra |
+| `road_cobblestone` | paralelepípedo |
+
+A textura se repete a cada 4 m. Em `metallic_smoothness.png`, o vermelho é o metálico e o alfa é a suavidade. Sem `albedo.png`, a rua fica com uma cor lisa.
 
 ## Prédios modulares {#facades}
 
@@ -118,23 +152,58 @@ city.Everywhere = true;                          // todos os prédios de uma cid
 
 ### Materiais dos prédios {#building-materials}
 
-Mantenha a pasta textures ao lado de city.json ao extrair o exemplo. Cada acabamento usa a pasta correspondente, como facade_brick_red, window_glass ou roof_tiles_clay. O importador lê albedo.png como cor, normal.png como mapa de normais e ao.png e metallic_smoothness.png como dados lineares. Sem albedo, mantém a cor sólida. Telhados planos repetem o cascalho a cada quatro metros. O vidro das janelas é transparente e brilhante (Standard da pipeline padrão e URP Lit). Cada abertura envidraçada atravessa a parede. Um fundo escuro (window_interior) fica 5 cm atrás do vidro, logo fora do volume do prédio, então nem o vidro nem as janelas acesas mostram a parede. As portas continuam opacas. building:material e roof:material escolhem o acabamento da fachada e do telhado (tijolo, concreto, vidro, metal ou reboco; telha, metal ou ardósia), e building:colour e roof:colour tingem reboco, concreto, metal e telhados. Prédios com o mesmo acabamento e cor parecida dividem um único material. Tools > YmirLand > Lit Windows (Night) acende cerca de um terço dos interiores das janelas com uma luz quente (vitrines de loja com o dobro da chance). A escolha de cada janela é estável: o mesmo city.json acende as mesmas janelas em toda importação. Scripts definem CityImporter.LitWindows com uma fração entre 0 e 1. A luz é emissão, então também entra nos lightmaps.
+1. Ponha uma pasta `textures` ao lado do `city.json` antes de importar os prédios.
+2. Dentro dela, crie uma pasta para cada acabamento, como `facade_brick_red`, `window_glass` ou `roof_tiles_clay`.
+3. Ponha `albedo.png`, `normal.png`, `ao.png` e `metallic_smoothness.png` em cada pasta.
+4. Importe os prédios.
 
 ![Unity · PBR](/images/ui/pbrHouse.webp)
 
+| Etiqueta no mapa | O que muda |
+| --- | --- |
+| `building:material` | as paredes: tijolo, concreto, vidro, metal ou reboco |
+| `roof:material` | o telhado: telha, metal ou ardósia |
+| `building:colour`, `roof:colour` | o tom do reboco, do concreto, do metal e dos telhados |
+
+Sem `albedo.png`, o acabamento fica com uma cor lisa. Prédios com o mesmo acabamento e uma cor parecida dividem um material. O vidro das janelas é transparente na pipeline padrão e na URP.
+
+### Janelas acesas à noite {#night}
+
+1. Ligue **Tools → YmirLand → Lit Windows (Night)**.
+2. Importe os prédios. Cerca de um terço das janelas acende, e as vitrines de loja, com o dobro da chance.
+
+O mesmo `city.json` sempre acende as mesmas janelas. A luz é emissão, então também entra nos lightmaps. Em um script, ponha em `CityImporter.LitWindows` um valor entre 0 e 1.
+
 ## Árvores {#trees}
 
-1. Exporte uma árvore em FBX pelo AskrGarden e arraste o arquivo para Assets na Unity. O pacote de exemplo inclui Vegetation/english_oak.fbx e Vegetation/scots_pine.fbx.
-2. Selecione a raiz da grade importada. Abra **Tools → YmirLand → Import Vegetation** e atribua o FBX ou um prefab ao campo **Fallback model**. Se quiser, atribua um modelo por classe em **Broadleaved** (folhosas), **Needleleaved** (coníferas) e **Palm** (palmeiras).
-3. Clique em **Choose city.json and plant** e selecione o arquivo da região. Salve a cena. Cada árvore mantém o vínculo com o modelo original.
-
-Cada árvore usa o modelo da sua classe de folha. A classe vem do gênero ou da espécie no OSM, como Pinus, Picea ou Syagrus, ou então de leaf_type. Árvores sem classe conhecida, ou de uma classe sem modelo atribuído, usam o modelo padrão (fallback). Sem ele, essas árvores ficam de fora e o Console informa quantas. Fileiras de árvores (natural=tree_row) viram uma árvore a cada 8 m. As árvores geradas na mata seguem o leaf_type dela: mata mista alterna as duas classes, e as coníferas ficam com 10 a 18 m. Na ausência de altura, o importador usa 7 m. Uma segunda importação cria outro grupo. Desfaça a primeira para substituí-la. Para preencher áreas de mata, ative **Incluir ruas e prédios** e escolha **Espaçamento na floresta** antes de importar. Experimente 12 m. Reduza o espaçamento para aumentar a densidade. Deixe desativado para manter apenas os pontos mapeados.
-
-Os pontos verde-água indicam árvores geradas em polígonos de floresta e mata. A grade inclui deslocamentos aleatórios e se repete com o mesmo recorte e ajustes. As alturas de 6 a 12 m são estimativas. O plantio evita construções, vias, água, vazios internos e a proximidade de árvores mapeadas. O limite é de 500 árvores adicionais por extração. Se aparecer o aviso de limite, escolha uma região menor.
+1. Exporte uma árvore em FBX do [AskrGarden](https://forge.sims.dev.br/br/askrgarden/) e arraste para `Assets`. Qualquer prefab de árvore também serve.
+2. Selecione a raiz da grade.
+3. Escolha **Tools → YmirLand → Import Vegetation**.
+4. Ponha a árvore em **Fallback model**.
+5. Se tiver mais árvores, preencha **Broadleaved** (folhosas), **Needleleaved** (coníferas) e **Palm** (palmeiras).
+6. Clique em **Choose city.json and plant** e abra o arquivo.
+7. Salve a cena.
 
 ![Uma rua com árvores do AskrGarden na Unity](/images/ui/forestUnity.webp)
 
 ![AskrGarden · Unity](/images/ui/oakUnity.webp)
+
+### Qual modelo cada árvore recebe {#tree-models}
+
+- O gênero ou a espécie no mapa escolhe a classe. Sem eles, o tipo de folha escolhe.
+- Uma árvore de classe desconhecida, ou de uma classe sem modelo, recebe o **Fallback model**. Sem ele, a árvore fica de fora, e o Console diz quantas foram.
+- Uma fileira de árvores vira uma árvore a cada 8 m.
+- Uma árvore sem altura fica com 7 m.
+- Importar de novo cria um segundo grupo. Desfaça o primeiro antes de trocar.
+
+### Árvores dentro das matas {#woods}
+
+**Espaçamento na floresta**, em **Mapa real**, acrescenta árvores dentro das matas do mapa. Um espaçamento menor deixa a mata mais densa. Desligado, você recebe só as árvores que alguém mapeou.
+
+- Elas ficam longe de prédios, ruas, água e árvores mapeadas.
+- As alturas são estimativas: de 6 a 12 m, e de 10 a 18 m para coníferas.
+- A mesma área com os mesmos ajustes sempre dá as mesmas árvores.
+- Uma importação acrescenta até 500 delas. Se chegar ao limite, escolha uma área menor.
 
 ## Resolução de problemas
 

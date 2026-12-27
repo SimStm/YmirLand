@@ -11,38 +11,53 @@ Mude como o terreno aparece na tela: estilo, sol, céu, névoa e detalhe. Nada a
 
 ![O cartão Exibição](/images/ui/display.webp)
 
-## Ilumine a grade completa e pinte a erosão {#lighting}
+## Mostrar o relevo pequeno com luz {#lighting}
 
-Escolha **Material aluvial** na biblioteca. Selecione a superfície e, em **Exibição**, reduza a qualidade na tela para 129. Alterne a iluminação da grade completa para comparar a mesma geometria. Ajuste a oclusão do céu para destacar ravinas. A iluminação preserva as alturas. Superfícies com saliências usam a iluminação da malha.
+1. Abra **Exibição** na vista 3D.
+2. Baixe a **Qualidade na tela** para 129.
+3. Ligue **Normais e oclusão da grade**. As ravinas voltam a aparecer, na mesma malha leve.
+4. Suba **Oclusão do céu** para escurecer os vãos.
 
 ![Normais da grade completa e oclusão do céu](/images/ui/lightGrid.webp)
 
-1. Siga a conexão da montanha até a erosão hidráulica. Os dois mapas de erosão recebem a mesma altura **original**. Mantenha chuva, evaporação, intensidade e iterações iguais às da erosão.
-2. Selecione um mapa de erosão. O fluxo acumula a água que sai de cada célula. O desgaste soma o material removido e os depósitos somam o material devolvido ao solo. O sedimento suspenso é o que sobra na água no fim. Cada máscara é normalizada separadamente. O fluxo usa compressão logarítmica.
-3. Ligue a altura erodida à entrada A de Material aluvial, o fluxo a B e os depósitos à máscara opcional. Encostas íngremes expõem rocha. A intensidade controla o escurecimento por umidade e a areia depositada. Experimente desconectar os depósitos.
-4. Ligue a mesma altura erodida e o material à Superfície. Exporte uma grade de 4 × 4 para a Unity. Cada bloco recebe a cor base. O importador ainda não aplica os mapas separados de normais e oclusão automaticamente. A luz da cena influencia o resultado.
+A luz muda só a aparência, nunca as alturas. Penhascos com saliência usam a luz da malha.
+
+## Pintar o que a água fez {#alluvial}
+
+1. Salve o projeto e clique no modelo **Material aluvial** da **Biblioteca**.
+2. Selecione **Material aluvial**. A altura erodida está em **A**, o fluxo em **B** e os depósitos na máscara.
+3. Suba a intensidade para ter chão molhado mais escuro e mais areia. As encostas íngremes mostram rocha.
+4. Selecione **Superfície** para ver no terreno.
 
 ![Grafo aluvial](/images/ui/alluvial.webp)
 
 ![Grade na Unity depois de reabrir a cena](/images/ui/alluvialUnity.webp)
 
-### Escave vales largos
+Os dois mapas da erosão recebem a altura **original**, não a erodida, e precisam dos mesmos ajustes da erosão. Veja [Mapas da erosão](../nodes/erosion-maps.md) e [Material aluvial](../nodes/alluvial-material.md).
 
-Selecione a erosão hidráulica. Ajuste **Erosão em escala ampla** para 85. A primeira simulação usa um quarto da resolução por eixo e soma apenas a mudança de altura antes da simulação em resolução completa. Zero mantém a etapa única original. Clique em **Sincronizar erosão e mapas** para copiar os ajustes, a resolução e a expressão de intensidade para os ramos que recebem a mesma altura e máscara de chuva. Ramos com etapas salvas ficam de fora. Selecione Superfície novamente para ver o material.
+## Escavar vales largos e manter os mapas iguais {#broad}
+
+1. Selecione **Erosão hidráulica**.
+2. Suba **Erosão em escala ampla** para 85. Uma erosão larga roda antes da fina.
+3. Clique em **Sincronizar erosão e mapas**. Os mapas que recebem a mesma altura ganham os mesmos ajustes.
+4. Selecione **Superfície** de novo.
 
 ![Controle de escala ampla e sincronização](/images/ui/hydroSync.webp)
 
-## Ajuste a prévia à distância da câmera {#distance}
+Nodes com etapas guardadas não são mudados pelo botão.
 
-1. Escolha Serra, ajuste a malha para 513 × 513 e ative **Detalhe por distância**, os dois em **Exibição** na vista.
-2. Aproxime a câmera do pico. O contador mostra o número de triângulos e a porcentagem da malha completa. O editor mantém mais triângulos perto de encostas irregulares do que em áreas planas.
-3. Reduza a tolerância em pixels para preservar detalhes pequenos. Aumente para simplificar mais. A estimativa usa a distância da câmera e o erro de altura. Os blocos preservam as bordas compartilhadas.
+## Desenhar menos triângulos de longe {#distance}
+
+1. Abra **Exibição** e ponha a **Qualidade na tela** em 513.
+2. Ligue **Detalhe por distância**.
+3. Aproxime a vista de um pico. O contador mostra quantos triângulos são desenhados.
+4. Baixe a **Tolerância visual** para manter as formas pequenas, ou suba para desenhar menos.
 
 ![Malha distante](/images/ui/lodFar.webp)
 
 ![Malha de perto](/images/ui/lodNear.webp)
 
-O controle começa desligado e afeta apenas a prévia. Saliências mantêm a malha fixa. A foto rápida captura a vista atual e as fotos de 2K a 8K usam toda a malha selecionada. A exportação usa as configurações de geração do terreno.
+Isto muda só a vista. As fotos grandes (de 2K a 8K) usam a malha inteira, e a exportação usa a **Resolução** do terreno.
 
 ## Resolução de problemas
 

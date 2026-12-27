@@ -29,12 +29,30 @@ spans the terrain height set in the **Terrain** tab. A grid that is not square k
 These are the open formats most terrain tools export. Project files of other tools (their nodes and settings) are not
 read.
 
-## Import and export meshes {#meshes}
+## Bring a 3D model {#meshes}
 
-1. Drop an OBJ onto the graph or choose **OBJ model** and open the file in Properties. Choose Y or Z up and the file unit. Use triangles or convex polygons. The UI accepts up to 5 MB, 100,000 vertices and 120,000 triangles.
-2. Projection takes the highest face at each sample. Caves, vertical walls and OBJ materials are lost. The longest horizontal dimension fills the terrain square. Set the export width to that distance in metres to retain scale.
-3. Select a height output. Choose 5 m under **Mesh error target** and press Ctrl+E. Uniform grids use up to 129 samples per axis. Adaptive mode adds rows and columns up to the target or the limit of 200 per axis.
-4. Extract terrain.obj or terrain.usda from the ZIP. Both use Y up, metres and UV coordinates. The mesh.max_error_m field in manifest.json measures maximum vertical deviation at terrain samples. If target_met is false, review the warning and use height.npy to preserve the exported grid.
+1. Drop an OBJ on the graph, or add **OBJ model** and open the file in **Properties**.
+2. Choose which axis points up, **Y** or **Z**.
+3. Choose the unit of the file.
+4. In the **Terrain** tab, set the **Width** to the longest side of the model, in metres.
+
+| Limit | Value |
+| --- | --- |
+| File size | 5 MB |
+| Vertices | 100,000 |
+| Triangles | 120,000 |
+
+The terrain takes the highest face at each point. Caves, vertical walls and the materials of the OBJ are lost. Faces must be triangles or convex polygons.
+
+## Export a light mesh {#mesh-export}
+
+1. Select a height.
+2. In **Properties → Output**, set **Mesh error target** to 5 m.
+3. Press `Ctrl+E`.
+4. Take `terrain.obj` or `terrain.usda` from the ZIP. Both have Y up, metres and UVs.
+5. Open `manifest.json` and look at `mesh.max_error_m`, the largest height difference.
+
+If `target_met` is false, the mesh reached its limit of 200 lines per side before the error you asked for. Use `height.npy` when you need every height.
 
 ## Troubleshooting
 

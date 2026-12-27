@@ -12,43 +12,71 @@ Export the terrain as native Unity Terrains that fit each other, with their colo
 
 ## Connect multiple Unity Terrains {#unity-grid}
 
-![Unity tile settings](/images/ui/unityTiles.webp)
+A large terrain works better in Unity as a grid of tiles.
 
-1. Select a height or surface output. Pick 513 samples and 2000 m width. Set **Unity tiles** to **4 × 4** and use the full area. Export the ZIP and extract it. Each of the 16 tiles covers 500 m with 129 samples per side. Adjacent tiles share the last sample.
-2. Install the importer once in the Unity Package Manager. Choose **Install package from disk** and select **unity/Package/package.json**. Keep the package folder at a stable location outside Assets.
-3. In the destination scene choose **Tools → YmirLand → Import Terrain Grid** and select **unity/terrain.json**. Save the scene. Move the grid root to reposition all tiles together. Keep scale at one.
-4. Inspect the TerrainGrid component. **Reconnect Terrains** restores the links. A new import creates another asset folder and grid. Undo removes the scene objects while retaining the assets.
+1. Select a height or a surface.
+2. In the **Terrain** tab, set the resolution to 513 and the width to 2000 m.
+3. In the **Output** tab, set **Unity tiles** to **4 × 4** and use the full area.
+4. Press `Ctrl+E` and extract the ZIP. You have 16 tiles of 500 m.
+5. In Unity, choose **Tools → YmirLand → Import Terrain Grid** and open `unity/terrain.json`.
+6. Save the scene.
+
+![Unity tile settings](/images/ui/unityTiles.webp)
 
 ![Connected grid rendered after scene reload](/images/ui/unityGrid.webp)
 
+- Move the root to move all the tiles together. Keep its scale at 1.
+- **Reconnect Terrains**, in the **TerrainGrid** component, links the tiles again.
+- Each tile has a collider and one layer with the colour.
+- Importing again makes another grid and another folder. Undo removes the objects of the scene and keeps the files.
+- More tiles split the same detail. They do not add any.
+
 ![Same tiles moved apart for inspection](/images/ui/unitySplit.webp)
 
-The second view temporarily moves the tiles apart for inspection. Heights and colours use the same borders. Each Terrain has a collider and one baked colour layer. Unusual crop sizes may be resampled. Increasing the tile count divides existing detail. The source grid goes up to 8193 samples per side.
+In this picture the tiles were moved apart by hand. Neighbours share the same heights and colours at the border.
 
 ## Refine the Unity grid {#refinement}
 
-![Per-tile resolution and displacement](/images/ui/refinedTiles.webp)
+1. Set the resolution to 513 and **Unity tiles** to **4 × 4**.
+2. Set **Tile samples** to 1025. The whole grid now has 4097 samples per side, one every 0.49 m on a terrain 2000 m wide.
+3. Leave **Procedural detail** at 0 to keep the measured heights, only smoother. Use 0 for real places.
+4. For an invented terrain, try 42. It adds small ridges on the slopes.
+5. Export and import as in the section above.
 
-1. Start with a 513-sample field and choose a **4 × 4** grid. Set **Tile samples** to 1025. Shared borders give 4097 samples per axis. A 2000 m terrain now has a spacing of approximately 0.49 m.
-2. Leave **Procedural detail** at zero to interpolate the elevation data. To add synthetic ridges on slopes, try 42. The control appears when the output has at least twice the source intervals. Use the same seed to reproduce it. For a measured DEM, keep this setting at zero.
-3. Export and import as described above. The base graph, generic mesh and other engine packages keep their own resolution. The Unity textures use interpolated colour.
+![Per-tile resolution and displacement](/images/ui/refinedTiles.webp)
 
 ![4097 samples across sixteen Unity Terrains](/images/ui/refinedUnity.webp)
 
-The exporter writes one tile at a time. The uncompressed size is for height and RGB samples only. Allow extra memory and disk space when loading all Terrains in Unity. The maximum selectable grid has 32769 samples per axis. Start with a small grid to check the receiving project.
+- **Procedural detail** appears when the tiles have at least twice the samples of the terrain.
+- The same seed gives the same detail.
+- Only the Unity tiles get finer. The other files of the ZIP keep the resolution of the project.
+- The largest grid has 32,769 samples per side. Test a small one first: Unity needs memory for all the tiles.
 
 ## Connect independently exported regions {#world}
 
-1. Select **Ridges** or **Noise** in the graph. In the **Terrain** tab of Properties enable **World grid**. Enter the column, row and width in metres. Press Enter to confirm each field. These are procedural region indices. Use the real map for geographic coordinates.
-2. Export the entire cell to Unity with a 2 × 2 grid. Use the right arrow to step one column east and export again. Keep generator settings, seed, width, resolution and refinement identical. Each cell contains four Terrains.
+Make a world larger than one terrain by exporting cells that fit together.
+
+1. Select **Ridges** or **Noise**.
+2. In the **Terrain** tab, turn on **World grid**.
+3. Type the column, the row and the width in metres. Press **Enter** after each one.
+4. Export with **Unity tiles** in **2 × 2**.
+5. Click the right arrow to go one column east.
+6. Export again, without changing any other setting.
+7. In Unity, import the `unity/terrain.json` of each cell. They start on top of each other.
+8. In the Hierarchy, select their roots. Click last the one that must stay in place.
+9. Choose **Tools → YmirLand → Join Selected World Cells**.
+10. Save the scene.
 
 ![World coordinates in the editor](/images/ui/world.webp)
 
-3. Install the package once ([how](#unity-grid)) and import each `unity/terrain.json`. The roots initially overlap. In the Hierarchy select the roots with the stationary anchor last. Choose **Tools → YmirLand → Join Selected World Cells**. Save the scene. To extend the region include all linked roots in the selection.
-
 ![Three regions with 12 Unity Terrains](/images/ui/worldUnity.webp)
 
-The importer checks seams before moving roots. One row south follows negative Unity Z. Placement uses integer cell differences. Keep the loaded region near the local origin. Distant regions do not stream automatically. If filters or erosion change the edges, export the whole terrain as one multi-tile grid.
+- To add a cell later, select the roots that are already joined too.
+- The package checks that the borders match before it moves anything. If a filter or an erosion changed the borders, export the whole terrain as one grid instead.
+- One row south is negative Z in Unity.
+- Distant cells do not load by themselves. Keep the ones you use near the origin.
+
+For a real place, use [Real map](../guide/first-map.md): these columns and rows are not coordinates of the Earth.
 
 ## Ground textures seen from close up {#ground}
 

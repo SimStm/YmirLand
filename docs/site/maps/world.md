@@ -21,6 +21,13 @@ Terrarium stays the default. In the same São Paulo area the two agree closely (
 
 The licence asks for this notice, which YmirLand adds to the metadata and shows on the view: "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved". The organisations in charge of the Copernicus programme do not incur any liability for its use.
 
+## Troubleshooting
+
+| What you see | Why | Fix |
+| --- | --- | --- |
+| Hills where there are only buildings | Copernicus measures roofs and tree tops | leave **Take buildings out of the relief** on |
+| The relief has little detail | the data has a point every 30 m | use a national source from [Map sources](sources.md) |
+
 ## Related
 
 - [Map sources](sources.md)

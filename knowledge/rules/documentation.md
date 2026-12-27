@@ -10,7 +10,12 @@ tags: [agents, rules, documentation]
 - Do keep the user documentation in `docs/site/`: English at the root, Brazilian Portuguese in `pt-BR/`, the same
   files with the same headings, code blocks and images (`npm run check` fails otherwise).
 - Do keep one task per page, listed in `docs/site/scripts/pages.mjs`, with a TL;DR of numbered steps right after the
-  first paragraph.
+  first paragraph. The TL;DR is its own section and the first one; the site draws a box around it.
+- Do give each task its own `##` section, with one action in each numbered step. Put values and limits in a table, not
+  inside the steps. End with "Troubleshooting" (what you see, why, fix) and then "Related"; `npm run check` fails when
+  these sections are out of order.
+- Do give every node a page. A new node needs its text in English and Portuguese in `docs/site/nodes.toml` and a
+  picture (`python scripts/docs_node_pictures.py --only <op>`), then `python scripts/docs_nodes.py`.
 - Do write simply: what it is for, then numbered steps, then an example the reader can copy. Show the desktop app
   and the matching command.
 - Do keep original names in both languages: commands, features, MCP tools, arguments, JSON fields, file and folder

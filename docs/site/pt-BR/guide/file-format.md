@@ -94,3 +94,16 @@ ymirland-cli validate-project Garden
 Quando o formato muda, `version` sobe e o app atualiza documentos antigos ao abrir (o arquivo é regravado na versão
 nova no próximo salvamento). Um documento de um app mais novo é recusado com uma mensagem pedindo para atualizar o
 app, assim um app mais velho nunca salva por cima e perde dados.
+
+## Resolução de problemas
+
+| O que você vê | Por quê | Como resolver |
+| --- | --- | --- |
+| O app pede uma atualização para abrir um arquivo | uma versão mais nova o salvou | instale a versão mais recente |
+| O Explorer não mostra o terreno | a opção do instalador não foi marcada | rode o instalador de novo e marque a opção |
+| Um item aponta para um arquivo que falta | o arquivo foi tirado de `assets/` | rode `validate-project` para achá-lo e ponha de volta |
+
+## Veja também
+
+- [A pasta do app](app-folder.md)
+- [Versões de um projeto](../projects/history.md)

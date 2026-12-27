@@ -9,14 +9,47 @@ Prepare the heights and the material layers for an Unreal Landscape. This path i
 3. In the `unreal` folder, run `python landscape.py ../LandscapeImport`.
 4. In Landscape mode, import `LandscapeImport/height.r16` with the values of `unreal/README.md`.
 
-## Export a Landscape {#landscape}
+## Export from YmirLand {#landscape}
+
+1. Select the final surface.
+2. In **Properties → Output**, choose **Unreal Landscape** or **Unreal + Houdini** under **3D target**.
+3. Set the full width of the terrain in metres. Do this before you crop.
+4. Set an elevation range that covers every peak and valley. Keep the same range in later exports.
+5. Press `Ctrl+E`.
+6. Extract the whole ZIP.
 
 ![Select both engine formats in Properties](/images/ui/engines.webp)
 
-1. Start with **Highlands**. Select the final surface. In the **Output** tab of Properties choose **Unreal Landscape** or **Unreal + Houdini** under **3D target**. Set the full terrain width in metres before cropping.
-2. Set the elevation range to cover every peak and valley. At ±2048 m the step is 6.25 cm. Keep the same range for later updates. Export and extract the whole ZIP.
-3. From the unreal directory run `python landscape.py ../LandscapeImport`. Use an empty destination for the first run. In Landscape mode import **LandscapeImport/height.r16**. The root R16 has a different encoding.
-4. Follow **unreal/README.md** for section counts, placement, scale and the three material layers. After changing terrain, run the script again on the same destination and reimport in the editor. Back up painted layers first. A change of grid or transform requires a new destination.
+With a range of ±2048 m, each height step is 6.25 cm. A wider range makes bigger steps.
+
+## Import in Unreal {#import}
+
+1. Open a terminal in the `unreal` folder of the ZIP.
+2. Run `python landscape.py ../LandscapeImport`. The destination has to be empty the first time.
+3. In Unreal, open **Landscape** mode and import `LandscapeImport/height.r16`.
+4. Copy the section counts, the position and the scale from `unreal/README.md`.
+5. Add the three material layers listed in the same file.
+
+::: warning
+Do not import the R16 of the root folder. It stores the heights in another way.
+:::
+
+## Update the terrain {#update}
+
+1. Save a copy of the layers you painted by hand in Unreal.
+2. Export again from YmirLand with the same width and elevation range.
+3. Run the script on the same destination.
+4. Import the heights again in Unreal.
+
+A new resolution, width or elevation range needs a new destination folder.
+
+## Troubleshooting
+
+| What you see | Why | Fix |
+| --- | --- | --- |
+| The Landscape is too tall or too flat | the scale differs from the export | copy the values of `unreal/README.md` |
+| Spikes all over after the import | the R16 of the root folder was used | import `LandscapeImport/height.r16` |
+| The script refuses the folder | the grid or the scale changed since the last run | choose a new destination |
 
 ## Related
 

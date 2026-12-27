@@ -84,3 +84,17 @@ ymirland-cli mcp --allow "D:/Downloads"
   Preferências ou pela linha de comando.
 - Toda tool diz se só lê, se altera arquivos ou se remove dados, assim o assistente pode perguntar antes de remover
   qualquer coisa.
+
+## Resolução de problemas
+
+| O que você vê | Por quê | Como resolver |
+| --- | --- | --- |
+| O assistente não mostra as ferramentas | ele estava aberto quando você mudou os ajustes | reinicie-o |
+| Um caminho é recusado | ele está fora da pasta do app | inicie o servidor com `--allow` e essa pasta |
+| O servidor HTTP não inicia em outro endereço | ali ele exige um token | adicione `--token` |
+
+## Veja também
+
+- [Ferramentas MCP](tools.md)
+- [Referência da linha de comando](../reference/cli.md)
+- [A pasta do app](../guide/app-folder.md)

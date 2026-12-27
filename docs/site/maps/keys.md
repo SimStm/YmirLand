@@ -9,19 +9,51 @@ Optional providers add data when you have an account with them. Everything else 
 3. Click **Test and save**. A refused key is not saved.
 4. Choose the provider in **Real map**.
 
-## Use optional sources with an API key {#keys}
+## Add a key {#keys}
 
-The real-map extract works without any key: Terrarium elevation, Sentinel-2 imagery and OpenStreetMap vectors. Optional providers add sharper data when you have an account with them.
+Real maps work without any key. Some services give sharper data when you have an account with them.
 
-1. Open **Preferences → API keys**. Each row shows what the provider adds (elevation, imagery or textures), whether a key is saved and the last test.
-2. Paste the key and choose **Test and save**. YmirLand asks the provider first; a refused key is not saved. **Test** repeats the check later and **Remove** forgets the key.
-3. In **Real map**, pick **Elevation** (MapTiler or OpenTopography COP30) and **Imagery** (MapTiler Satellite). **Image detail** ×2 to ×8 fetches imagery from deeper zooms, so the texture is sharper than the height grid. Up to 64 image tiles per extract.
+1. Open **Preferences → API keys**.
+2. Find the service. The row says what it adds: elevation, imagery or textures.
+3. Paste the key.
+4. Click **Test and save**. A key that the service refuses is not saved.
+5. In **Real map**, choose the service in **Elevation** (MapTiler or OpenTopography COP30) or in **Imagery** (MapTiler Satellite).
+6. Raise **Image detail** for a sharper photo, up to 64 image tiles in one import.
 
 ![Preferences, API keys tab](/images/ui/prefs-keys.webp)
 
-On Windows the key is sealed for your user (DPAPI) in `config/keys.json` inside the app folder; on macOS and Linux that file can only be read by your user. It is never shown back, not even to the CLI or MCP tools: they see the last four characters. A variable such as `YMIRLAND_KEY_MAPTILER` wins over the saved key and is never written. Each extract lists its sources in `metadata.json` (`sources`, `credits`). Keyed providers have their own terms: read them before you publish a game or a map that uses their data. The MapTiler Cloud terms (read on 2026-12-22) forbid exporting map content without a written agreement and limit the free plan to non-commercial use.
+**Test** checks the key again, and **Remove** forgets it.
 
-With an OpenRouter key, `ymirland-cli generate-texture road_cobblestone --subject "grey granite setts, wet"` (or the MCP tool `generate_texture`) asks an image model for the material, makes it tileable and writes `textures/road_cobblestone/albedo.png` and `normal.png` in the app folder. Copy that folder next to city.json and the Unity importer uses it. Each call is billed to your OpenRouter account.
+::: warning Read the terms of each service
+They have their own rules for games and maps that use their data. The terms of MapTiler Cloud, read on 2026-12-22, forbid exporting map content without a written agreement, and the free plan is only for non-commercial use.
+:::
+
+## Where the key is kept {#storage}
+
+- On Windows, it is encrypted for your user in `config/keys.json`, in the app folder. On macOS and Linux, only your user can read that file.
+- The app, the command line and the MCP tools never show it again: only the last four characters.
+- A variable such as `YMIRLAND_KEY_MAPTILER` is used before the saved key, and is never written to disk.
+- Each import lists its sources and credits in `metadata.json`.
+
+## Make textures with OpenRouter {#textures}
+
+1. Save an OpenRouter key.
+2. Run the command below, or ask an AI agent to use the `generate_texture` tool.
+3. Copy the new folder from `textures`, in the app folder, to the `textures` folder beside `city.json`.
+4. Import the city in Unity. The package uses the new material.
+
+```sh
+ymirland-cli generate-texture road_cobblestone --subject "grey granite setts, wet"
+```
+
+Each call is billed to your OpenRouter account.
+
+## Troubleshooting
+
+| What you see | Why | Fix |
+| --- | --- | --- |
+| The key is not saved | the provider refused it | copy it again from the page of the provider and check its plan |
+| The saved key is not used | a `YMIRLAND_KEY_…` variable comes first | remove the variable and open the app again |
 
 ## Related
 

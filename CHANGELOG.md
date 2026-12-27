@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Documentation on one model: a highlighted TL;DR, one action per step, and a page with a picture and all the settings for each of the 104 nodes, in English and Portuguese. ([docs-one-model](knowledge/changes/2026-12-27/docs-one-model/README.md))
 - Nine old check scripts from early development left the repository; the app and the package did not change. ([scripts-cleanup](knowledge/changes/2026-12-27/scripts-cleanup/README.md))
 
 ## 1.0.0 — 2026-12-27

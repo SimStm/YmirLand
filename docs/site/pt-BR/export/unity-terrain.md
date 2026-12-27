@@ -12,43 +12,71 @@ Exporte o terreno como Terrains nativos da Unity que se encaixam, já com cores,
 
 ## Conectar vários Terrains na Unity {#unity-grid}
 
-![Configuração de blocos para Unity](/images/ui/unityTiles.webp)
+Um terreno grande funciona melhor na Unity como uma grade de blocos.
 
-1. Selecione uma saída de altura ou superfície. Use 513 amostras e largura de 2000 m. Em **Blocos Unity**, escolha **4 × 4** com a área inteira. Exporte e extraia o ZIP. Cada um dos 16 blocos cobre 500 m com 129 amostras por lado. A última amostra de cada bloco é compartilhada com o vizinho.
-2. Instale o importador uma vez pelo Package Manager da Unity. Escolha **Install package from disk** e abra **unity/Package/package.json**. Mantenha a pasta do pacote em um local estável fora de Assets.
-3. Na cena de destino, abra **Tools → YmirLand → Import Terrain Grid** e selecione **unity/terrain.json**. Salve a cena. Mova o objeto raiz para reposicionar o conjunto. Mantenha a escala em um.
-4. Confira o componente TerrainGrid. **Reconnect Terrains** refaz as conexões. Uma nova importação cria outra pasta de assets e outra grade. Desfazer remove os objetos da cena e preserva os assets.
+1. Selecione uma altura ou uma superfície.
+2. Na aba **Terreno**, ponha a resolução em 513 e a largura em 2000 m.
+3. Na aba **Saída**, ponha **Blocos Unity** em **4 × 4** e use a área inteira.
+4. Aperte `Ctrl+E` e extraia o ZIP. Você tem 16 blocos de 500 m.
+5. Na Unity, escolha **Tools → YmirLand → Import Terrain Grid** e abra `unity/terrain.json`.
+6. Salve a cena.
+
+![Configuração de blocos para Unity](/images/ui/unityTiles.webp)
 
 ![Grade conectada após reabrir a cena na Unity](/images/ui/unityGrid.webp)
 
+- Mova a raiz para mover todos os blocos juntos. Mantenha a escala dela em 1.
+- **Reconnect Terrains**, no componente **TerrainGrid**, liga os blocos de novo.
+- Cada bloco tem um colisor e uma camada com a cor.
+- Importar de novo cria outra grade e outra pasta. Desfazer remove os objetos da cena e mantém os arquivos.
+- Mais blocos dividem o mesmo detalhe. Eles não acrescentam nenhum.
+
 ![Mesmos blocos afastados para inspeção](/images/ui/unitySplit.webp)
 
-A segunda imagem afasta os blocos temporariamente para inspeção. A altura e a cor coincidem nas bordas. Cada Terrain recebe um collider e uma camada de cor pré-calculada. Recortes fora das dimensões padrão podem passar por reamostragem. Aumentar o número de blocos divide o detalhe existente. A grade de origem vai até 8193 amostras por lado.
+Nesta imagem os blocos foram afastados à mão. Vizinhos têm as mesmas alturas e cores na borda.
 
 ## Refinar a grade da Unity {#refinement}
 
-![Resolução e detalhe procedural por bloco](/images/ui/refinedTiles.webp)
+1. Ponha a resolução em 513 e **Blocos Unity** em **4 × 4**.
+2. Ponha **Amostras por bloco** em 1025. A grade inteira passa a ter 4097 amostras por lado, uma a cada 0,49 m em um terreno de 2000 m.
+3. Deixe **Detalhe procedural** em 0 para manter as alturas medidas, só mais suaves. Use 0 para lugares reais.
+4. Para um terreno inventado, experimente 42. Ele acrescenta cristas pequenas nas encostas.
+5. Exporte e importe como na seção acima.
 
-1. Comece com uma grade de 513 amostras e escolha **4 × 4** blocos. Defina **Amostras por bloco** como 1025. As bordas compartilhadas resultam em 4097 amostras por eixo. Em um terreno de 2000 m, o espaçamento fica em cerca de 0,49 m.
-2. Deixe **Detalhe procedural** em zero para interpolar os dados de elevação. Para criar cristas sintéticas nas encostas, experimente 42. O controle aparece quando a saída tem pelo menos o dobro dos intervalos da origem. Mantenha a semente para reproduzir o resultado. Para um DEM medido, mantenha o detalhe em zero.
-3. Exporte e importe como na seção anterior. O grafo de base, a malha genérica e os pacotes dos outros motores mantêm suas próprias resoluções. As texturas da Unity usam cores interpoladas.
+![Resolução e detalhe procedural por bloco](/images/ui/refinedTiles.webp)
 
 ![4097 amostras distribuídas por 16 Terrains na Unity](/images/ui/refinedUnity.webp)
 
-O exportador grava um bloco por vez. O tamanho sem compressão considera apenas altura e RGB. Reserve memória e disco extras para carregar todos os Terrains na Unity. A maior grade selecionável tem 32769 amostras por eixo. Comece com uma grade pequena para conferir o projeto de destino.
+- **Detalhe procedural** aparece quando os blocos têm pelo menos o dobro das amostras do terreno.
+- A mesma semente dá o mesmo detalhe.
+- Só os blocos da Unity ficam mais finos. Os outros arquivos do ZIP mantêm a resolução do projeto.
+- A maior grade tem 32.769 amostras por lado. Teste uma pequena antes: a Unity precisa de memória para todos os blocos.
 
 ## Conectar regiões exportadas separadamente {#world}
 
-1. Selecione **Cristas** ou **Ruído** no grafo. No painel de propriedades, abra **Terreno** e ative **Grade de mundo**. Digite a coluna, a linha e a largura em metros. Pressione Enter para confirmar cada campo. Os índices representam regiões procedurais. Para coordenadas geográficas use **Mapa real**.
-2. Exporte a região inteira para Unity com uma grade 2 × 2. Use a seta para a direita para ir uma coluna a leste e exporte de novo. Mantenha os mesmos parâmetros, semente, largura, resolução e refinamento. Cada região terá quatro Terrains.
+Faça um mundo maior que um terreno exportando células que se encaixam.
+
+1. Selecione **Cristas** ou **Ruído**.
+2. Na aba **Terreno**, ligue **Grade de mundo**.
+3. Digite a coluna, a linha e a largura em metros. Aperte **Enter** depois de cada uma.
+4. Exporte com **Blocos Unity** em **2 × 2**.
+5. Clique na seta para a direita para ir uma coluna a leste.
+6. Exporte de novo, sem mudar nenhum outro ajuste.
+7. Na Unity, importe o `unity/terrain.json` de cada célula. Elas começam uma em cima da outra.
+8. Na Hierarchy, selecione as raízes. Clique por último na que deve ficar parada.
+9. Escolha **Tools → YmirLand → Join Selected World Cells**.
+10. Salve a cena.
 
 ![Coordenadas de mundo no editor](/images/ui/world.webp)
 
-3. Instale o pacote uma vez ([como](#unity-grid)) e importe cada `unity/terrain.json`. As raízes começam sobrepostas. Na Hierarchy, selecione as raízes, deixando por último a que deve ficar parada. Use **Tools → YmirLand → Join Selected World Cells**. Salve a cena. Para acrescentar uma região, selecione também as raízes já conectadas.
-
 ![Três regiões com 12 Terrains na Unity](/images/ui/worldUnity.webp)
 
-O importador confere as bordas antes de mover os terrenos. Uma linha a sul corresponde ao eixo Z negativo da Unity. A posição é calculada pela diferença entre índices inteiros. Mantenha a região carregada perto da origem local. Não há carregamento automático de regiões distantes. Se um filtro ou erosão alterar as bordas, exporte todo o relevo de uma vez com vários blocos.
+- Para acrescentar uma célula depois, selecione também as raízes que já estão unidas.
+- O pacote confere se as bordas combinam antes de mover qualquer coisa. Se um filtro ou uma erosão mudou as bordas, exporte o terreno inteiro como uma grade só.
+- Uma linha ao sul é o Z negativo na Unity.
+- Células distantes não carregam sozinhas. Mantenha perto da origem as que você usa.
+
+Para um lugar real, use [Mapa real](../guide/first-map.md): estas colunas e linhas não são coordenadas da Terra.
 
 ## Texturas de solo vistas de perto {#ground}
 

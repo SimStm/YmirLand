@@ -94,3 +94,16 @@ ymirland-cli validate-project Garden
 When the format changes, `version` goes up and the app brings older documents forward when it opens them (the file is
 rewritten in the new version the next time you save). A document from a newer app is refused with a message asking to
 update the app, so nothing is lost by an older app saving over it.
+
+## Troubleshooting
+
+| What you see | Why | Fix |
+| --- | --- | --- |
+| The app asks to be updated to open a file | a newer version saved it | install the latest version |
+| Explorer does not show the terrain | the option of the installer was not ticked | run the installer again and tick it |
+| An item points to a missing file | the file was moved out of `assets/` | run `validate-project` to find it and put it back |
+
+## Related
+
+- [The app folder](app-folder.md)
+- [Versions of a project](../projects/history.md)

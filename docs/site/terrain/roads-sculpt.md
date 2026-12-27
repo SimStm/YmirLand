@@ -11,11 +11,22 @@ Draw a road that flattens the ground under it, or raise and dig the terrain with
 
 ## Draw a road {#draw}
 
-1. Add **Path** and draw in 2D. Drag control points to adjust the curves.
-2. Connect Ridges to A on **Road** and Path to Mask. Inspect the flattened strip in 3D. The grade follows a plane fitted to the path.
-3. For freehand edits, connect **Sculpt** to your ridges and draw in 2D. Choose a brush width. Strength above 50 raises terrain, below 50 digs. Each node stores one stroke. Chain another to keep the previous stroke.
+1. Add **Path**.
+2. Draw a line in the 2D view.
+3. Drag its points to adjust the curves.
+4. Add **Road**.
+5. Connect the terrain to **A** and the path to **Mask**.
+6. Look at the flat strip in 3D. The road follows one even slope from end to end.
 
 For streets of a real city, use [Real map](../guide/first-map.md) instead of drawing them.
+
+## Sculpt by hand {#sculpt}
+
+1. Add **Sculpt** after the terrain.
+2. Choose the width of the brush.
+3. Set the amount: above 50 raises the ground, below 50 digs.
+4. Draw in the 2D view.
+5. Add another **Sculpt** for the next stroke. Each node keeps one.
 
 ## Troubleshooting
 

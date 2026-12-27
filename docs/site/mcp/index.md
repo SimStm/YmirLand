@@ -83,3 +83,17 @@ ymirland-cli mcp --allow "D:/Downloads"
   Preferences or on the command line.
 - Every tool says whether it only reads, changes files or removes data, so the assistant can ask you before removing
   anything.
+
+## Troubleshooting
+
+| What you see | Why | Fix |
+| --- | --- | --- |
+| The assistant does not show the tools | it was open when you changed its settings | restart it |
+| A path is refused | it is outside the app folder | start the server with `--allow` and that folder |
+| The HTTP server does not start on another address | it requires a token there | add `--token` |
+
+## Related
+
+- [MCP tools](tools.md)
+- [Command line reference](../reference/cli.md)
+- [The app folder](../guide/app-folder.md)

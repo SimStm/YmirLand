@@ -9,18 +9,22 @@ Tire fotos do terreno com até 8192 × 8192 pixels, ou ande sobre ele na altura 
 3. Escolha o tamanho, espere os blocos e clique em **Salvar PNG**.
 4. Para andar, clique no botão das pegadas e use `W` `A` `S` `D`.
 
-## Inspecionar o terreno em 8K {#photo}
+## Tirar uma foto grande {#photo}
 
-1. Na vista 3D, enquadre o terreno e ajuste a luz. **Foto** salva a vista da janela. Para uma imagem quadrada, clique em **2K – 8K**. O giro da câmera para ao abrir a prévia.
-2. Escolha **8K** e acompanhe os 64 blocos. Se a memória estiver baixa, clique em **Cancelar** ou escolha **2K**. A imagem RGBA de 8192 × 8192 ocupa 256 MiB antes da compressão. O navegador usa memória adicional para a cena, a exibição e o PNG.
+1. Enquadre o terreno na vista 3D e ajuste a luz.
+2. Clique em **2K – 8K**. Para uma foto da vista como está, clique em **Foto**.
+3. Escolha **8K** e espere os 64 blocos.
+4. Clique em **1:1** e role para olhar uma encosta no tamanho real.
+5. Clique em **Ajustar** para ver a foto inteira de novo.
+6. Clique em **Salvar PNG**. A área em volta do terreno fica transparente.
 
 ![Prévia em 8K](/images/ui/photo8k.webp)
 
-3. Clique em **1:1** e use as barras de rolagem para examinar uma encosta. **Ajustar** mostra a imagem inteira. **Salvar PNG** mantém a transparência ao redor do terreno e inclui os créditos na base quando há dados geográficos atribuídos.
-
 ![Inspeção em escala real](/images/ui/photoDetail.webp)
 
-A resolução da foto controla os pixels da imagem. Para aumentar o detalhe geométrico, ajuste também a resolução do terreno e a malha de prévia antes de abrir a foto. No teste local com o preset Serra, a soma da memória residente dos processos do navegador passou de 909 MiB antes do teste para um pico observado de 2024 MiB durante a etapa de 8K. Essa soma pode contar memória compartilhada mais de uma vez e não mede a memória dedicada da GPU.
+- Uma foto 8K usa cerca de 1 GB a mais de memória no navegador. Escolha **2K** quando faltar memória.
+- O tamanho da foto muda só os pixels dela. Para mais detalhe no chão, suba antes a **Resolução** e a **Qualidade na tela**.
+- Um terreno de mapa real leva os créditos na parte de baixo da foto.
 
 ## Ande no terreno {#walk}
 

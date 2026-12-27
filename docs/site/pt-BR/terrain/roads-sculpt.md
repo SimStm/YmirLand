@@ -11,11 +11,22 @@ Desenhe uma estrada que nivela o chão embaixo dela, ou levante e escave o terre
 
 ## Desenhar uma estrada {#draw}
 
-1. Adicione **Traçado** e desenhe em 2D. Arraste os pontos para ajustar as curvas.
-2. Ligue Cristas em A de **Estrada** e Traçado em Máscara. Examine em 3D a faixa nivelada. A inclinação segue um plano ajustado ao caminho.
-3. Para esculpir à mão, conecte **Pintar relevo** às cristas e desenhe em 2D. Ajuste a largura do pincel. Intensidade acima de 50 eleva, abaixo de 50 escava. Cada node guarda um traço. Encadeie outro para preservar o anterior.
+1. Adicione **Traçado**.
+2. Desenhe uma linha na vista 2D.
+3. Arraste os pontos para ajustar as curvas.
+4. Adicione **Estrada**.
+5. Conecte o terreno em **A** e o traçado em **Máscara**.
+6. Veja a faixa plana em 3D. A estrada segue uma inclinação só, de ponta a ponta.
 
 Para ruas de uma cidade real, use [Mapa real](../guide/first-map.md) em vez de desenhar.
+
+## Esculpir à mão {#sculpt}
+
+1. Adicione **Pintar relevo** depois do terreno.
+2. Escolha a largura do pincel.
+3. Ajuste a intensidade: acima de 50 levanta o chão, abaixo de 50 escava.
+4. Desenhe na vista 2D.
+5. Adicione outro **Pintar relevo** para o próximo traço. Cada node guarda um.
 
 ## Resolução de problemas
 

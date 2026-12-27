@@ -58,6 +58,13 @@ The same recipe without the mountain in the base, taller, with **Snow line** at 
 
 Strong river erosion on low ground, then **Rock layers** at 45. The peak elevation is only 320.
 
+## Troubleshooting
+
+| What you see | Why | Fix |
+| --- | --- | --- |
+| Mountains look like a folded curtain | the terrain is too tall for its width | lower **Peak elevation** to about a quarter of the width |
+| Everything is covered with small bumps | the base has too much detail | lower **Noise** to between 5 and 15 |
+
 ## Related
 
 - [Mountain terrain](../tutorials/mountains.md)

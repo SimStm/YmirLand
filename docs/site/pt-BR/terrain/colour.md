@@ -12,24 +12,54 @@ Dê cores naturais ao terreno, ponha chãos diferentes nas encostas e nos cumes,
 
 ## Colorir um terreno com paletas de satélite {#surface}
 
+1. Adicione **Cor de satélite** e conecte uma altura nela.
+2. Escolha uma das 40 paletas, agrupadas por paisagem.
+3. Em **Cores seguem**, escolha altitude, inclinação, fluxo da água ou vãos. Uma máscara conectada toma o lugar deles.
+4. Suba **Grão** e **Variação natural** para quebrar as faixas.
+5. Conecte em **B** da **Superfície**.
+
 ![Cor de satélite com as paletas](/images/ui/colour-ramps.webp)
 
-1. Ligue uma altura em **Cor de satélite** e escolha uma das 40 paletas, agrupadas por paisagem. As cores seguem
-   altitude, inclinação, fluxo da água ou vãos; conecte uma máscara para que sigam ela. **Grão** e **Variação natural**
-   quebram as faixas. As paletas foram medidas em imagens abertas do Sentinel-2 (EOX, CC BY 4.0).
-2. **Camada de textura** põe a cor B sobre a cor A. Ligue o relevo em C para escolher onde, por altitude e inclinação. Os
-   modos de mistura funcionam como num editor de imagens.
-3. **Desgaste da cor** acrescenta sujeira nos vãos, bordas gastas e escorridos. **Cor levada pela água** arrasta as cores
-   morro abaixo pelos riachos.
-4. **Altitude e inclinação** faz o mesmo tipo de escolha como máscara, com a direção da encosta.
+As paletas foram medidas em imagens abertas do Sentinel-2 (EOX, CC BY 4.0).
 
-## Transferir uma crista e pintar altitudes {#colors}
+## Pôr outro chão nas encostas {#layer}
+
+1. Adicione **Camada de textura**.
+2. Conecte a cor de base em **A** e a segunda cor em **B**.
+3. Conecte a altura em **C**.
+4. Mova **Inclinação mínima** até a segunda cor ficar só no terreno íngreme.
+5. Mova a altitude mínima e a máxima para limitar a uma parte da montanha.
+
+Para usar a mesma escolha como máscara, adicione [Altitude e inclinação](../nodes/altitude-and-slope.md).
+
+## Deixar as cores gastas {#worn}
+
+1. Adicione **Desgaste da cor** depois das cores. Ele põe sujeira nos vãos, bordas gastas e escorridos.
+2. Adicione **Cor levada pela água** depois dele. Ela arrasta as cores morro abaixo pelos riachos.
+3. Conecte o último em **B** da **Superfície**.
+
+## Colorir por altitude com a sua paleta {#colors}
+
+1. Adicione **Paleta linear** e conecte uma altura.
+2. Escolha um dos quatro modelos.
+3. Clique em uma cor para mudar.
+4. Inverta a ordem para trocar as cores dos vales e dos cumes.
+5. Conecte em **B** da **Superfície**, com a altura em **A**.
 
 ![Paleta com amostras editáveis](/images/ui/swatchYL.webp)
 
-1. Em **Transpor relevo**, conecte o terreno de destino em A e a montanha de origem em B. Origem X e Y selecionam o centro da área em B. Destino X e Y posicionam o recorte em A. As posições e o raio são percentuais da grade.
-2. A transferência subtrai um plano calculado na borda da origem. Aumente a suavização para integrar a crista à encosta. A máscara controla a influência no destino.
-3. Adicione **Paleta linear**. Escolha uma das quatro paletas, clique nas cores para alterá-las e use Inverter ordem para trocar vales e cumes. Com intensidade 50, as cores são espaçadas igualmente por altitude e interpoladas em luz linear. Conecte a saída em B de Superfície e a altura em A.
+Com a intensidade em 50, as cores ficam espaçadas por igual do ponto mais baixo ao mais alto.
+
+## Copiar uma crista para outro lugar {#transplant}
+
+1. Adicione **Transpor relevo**.
+2. Conecte em **A** o terreno que recebe a crista, e em **B** a montanha que a fornece.
+3. Mova **Origem X** e **Origem Y** até a crista que você quer.
+4. Mova **Destino X** e **Destino Y** até onde ela vai ficar.
+5. Ajuste o **Raio**.
+6. Suba **Suavização da borda** até o contorno sumir na encosta.
+
+As posições e o raio são porcentagens do terreno.
 
 ## Resolução de problemas
 

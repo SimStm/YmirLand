@@ -28,32 +28,66 @@ Complete roads are the work of another product, [Arcade Road Builder](../about/a
 
 ## Get the area {#city}
 
-1. Open **Real map**, select a small region and turn on **Include roads and buildings** before importing. Each side must be at most 0.1 degrees. Use **Overlay vectors** to check the image. Blue shows buildings and water, gold shows roads, and green marks land use and trees.
-2. Save **city.json** or extract it from the geographic ZIP alongside **osm.json**. If Overpass is unavailable, the raster download still works.
-3. Use the area as nodes. Keep the original Surface selected. Export a Unity grid at full extent. Both files carry the same map identifier.
-4. Install the package and import the grid. Select its root, choose **Tools → YmirLand → Import City Buildings** and open **city.json**. Save and reopen the scene. Older projects without a map identifier require a fresh extraction.
+1. In YmirLand, open **Real map** and select a small region, up to 0.1 degrees on each side.
+2. Turn on **Include roads and buildings**.
+3. To fill the woods with trees, choose **Forest spacing**. 12 m is a good start.
+4. Click **Import area**.
+5. Turn on **Overlay vectors** and compare the lines with the photo.
+6. Save **city.json**.
+7. Click **New project** and export the terrain for Unity, without a crop.
 
 ![An imported area with streets and buildings over the photo](/images/ui/map-area.webp)
 
-Roofs are flat, and courtyards stay open. The importer samples the lowest contour vertex and respects the minimum height of raised parts. Parts replace enclosing outlines. Incomplete parts can leave gaps. Water and land use are available in the data file only.
+| Colour on the map | What it is |
+| --- | --- |
+| Blue | buildings and water |
+| Gold | streets |
+| Green | land use and trees |
+| Mint dots | trees added inside woods |
 
-![The buildings of Russian Hill in Unity](/images/ui/cityUnity.webp)
+The terrain and `city.json` carry the same map number, so the package can tell when they do not match. A project made before that number existed needs a new import.
 
-This command requests real data. Keep the provider credits and OpenStreetMap attribution in city.json.
+From the command line:
 
 ```sh
 python -m ymirland extract-area --south -23.56 --west -46.64 --north -23.54 --east -46.62 --vectors
 ```
 
+::: warning Credits
+Keep the credits that come in `city.json`, including OpenStreetMap, when you publish the scene.
+:::
+
 ## Streets {#streets}
 
-Select the grid root again and choose **Tools → YmirLand → Import Road Splines**. Pick the same city.json. The package uses Unity Splines 2.9.2. Each segment has an editable spline and a separate static pavement mesh. Between OSM nodes the road follows a centripetal Catmull-Rom curve through every node, so a bend drawn with few nodes comes out round and junctions stay joined. Turns sharper than 50° stay corners. Editing knots does not rebuild the pavement. Bridges and tunnels are skipped. Road import caps terrain pixel error at 1 and adds 20–29 cm clearance. Intersections overlap and have no traffic rules.
+1. Select the root of the grid in the Hierarchy.
+2. Choose **Tools → YmirLand → Import Road Splines**.
+3. Open `city.json`. Each stretch gets a mesh and a spline.
 
 ![The streets of Russian Hill in Unity, over the photo](/images/ui/roadsUnity.webp)
 
+- The streets are 20 to 29 cm above the ground, so the terrain does not show through.
+- Bends come out round. Turns sharper than 50° stay corners.
+- Meshes overlap at crossings, and there are no traffic rules.
+- Bridges and tunnels are left out.
+- Moving the points of a spline does not rebuild its mesh.
+
+The package installs Unity Splines 2.9.2.
+
 ### Road materials {#road-materials}
 
-Place a textures directory beside city.json before importing roads. Use road_asphalt_new for asphalt and unspecified surfaces, road_gravel for gravel, road_rural_dirt for earth and road_cobblestone for stone setts. Each folder accepts albedo.png, normal.png, ao.png and metallic_smoothness.png. The last map stores metallic in red and smoothness in alpha. The color repeats every four metres. Without albedo the importer uses a solid fallback.
+1. Put a `textures` folder beside `city.json` before you import the streets.
+2. Inside it, make one folder for each surface of the table.
+3. Put the pictures in each folder: `albedo.png`, `normal.png`, `ao.png` and `metallic_smoothness.png`.
+4. Import the streets.
+
+| Folder | Where it is used |
+| --- | --- |
+| `road_asphalt_new` | asphalt, and streets without a known surface |
+| `road_gravel` | gravel |
+| `road_rural_dirt` | earth |
+| `road_cobblestone` | stone setts |
+
+The texture repeats every 4 m. In `metallic_smoothness.png`, red is metallic and alpha is smoothness. Without `albedo.png`, the street gets a plain colour.
 
 ## Modular buildings {#facades}
 
@@ -118,23 +152,58 @@ city.Everywhere = true;                          // every building of one city
 
 ### Building materials {#building-materials}
 
-Keep textures next to city.json when extracting the sample. Each finish uses its matching folder, for example facade_brick_red, window_glass or roof_tiles_clay. The importer reads albedo.png as color, normal.png as a normal map and ao.png and metallic_smoothness.png as linear data. A missing albedo keeps the solid finish. Flat roofs repeat gravel every four metres. Window glass is transparent and glossy (Built-in Standard and URP Lit). Each glazed opening is cut through the wall. A dark window_interior backing sits 5 cm behind the glass, just outside the building shell, so neither the glass nor the lit windows ever show the wall. Doors stay opaque. building:material and roof:material pick the facade and roof finish (brick, concrete, glass, metal or render; tiles, metal or slate), and building:colour and roof:colour tint render, concrete, metal and roofs. Buildings with the same finish and a similar colour share one material. Tools > YmirLand > Lit Windows (Night) lights about a third of the window interiors with a warm glow (shop fronts twice as often). The choice per window is stable, so the same city.json lights the same windows on every import. Scripts set CityImporter.LitWindows to a share between 0 and 1. The glow is emission, so it also bakes into lightmaps.
+1. Put a `textures` folder beside `city.json` before you import the buildings.
+2. Inside it, make one folder for each finish, such as `facade_brick_red`, `window_glass` or `roof_tiles_clay`.
+3. Put `albedo.png`, `normal.png`, `ao.png` and `metallic_smoothness.png` in each folder.
+4. Import the buildings.
 
 ![Unity · PBR](/images/ui/pbrHouse.webp)
 
+| Tag in the map | What it changes |
+| --- | --- |
+| `building:material` | the walls: brick, concrete, glass, metal or render |
+| `roof:material` | the roof: tiles, metal or slate |
+| `building:colour`, `roof:colour` | the tint of render, concrete, metal and roofs |
+
+Without `albedo.png`, the finish is a plain colour. Buildings with the same finish and a similar colour share one material. Window glass is transparent in the Built-in pipeline and in URP.
+
+### Lit windows at night {#night}
+
+1. Turn on **Tools → YmirLand → Lit Windows (Night)**.
+2. Import the buildings. About a third of the windows glow, and shop fronts twice as often.
+
+The same `city.json` always lights the same windows. The light is emission, so it goes into lightmaps too. From a script, set `CityImporter.LitWindows` to a value between 0 and 1.
+
 ## Trees {#trees}
 
-1. Export a tree as FBX from AskrGarden and drag the FBX into Assets in Unity. The example package includes Vegetation/english_oak.fbx and Vegetation/scots_pine.fbx.
-2. Select the imported grid root. Open **Tools → YmirLand → Import Vegetation** and assign the FBX or a prefab in **Fallback model**. Optionally assign one per class in **Broadleaved**, **Needleleaved** and **Palm**.
-3. Choose **Choose city.json and plant** and select the matching file. Save the scene. The model stays linked to its source asset.
-
-Each tree takes the model of its leaf class. The class comes from the OSM genus or species, for example Pinus, Picea or Syagrus, and otherwise from leaf_type. Trees without a known class, or of a class with an empty slot, use the fallback model. Without a fallback they are skipped and the Console reports how many. Rows of trees (natural=tree_row) become one tree every 8 m. Generated forest trees follow the wood's leaf_type: a mixed wood alternates both classes and conifers grow 10 to 18 m. Height defaults to 7 m when missing. A second import creates another group. Undo the first import before replacing it. To fill wooded areas, turn on **Include roads and buildings** and choose **Forest spacing** before importing. Try 12 m first. A smaller spacing increases density. Leave it disabled to keep only mapped points.
-
-Mint dots mark generated trees in forest and wood polygons. The grid includes random offsets and repeats for the same crop and settings. Heights from 6 to 12 m are estimates. Buildings, roads, water, polygon holes and nearby mapped trees exclude planting positions. The limit is 500 additional trees per extraction. Select a smaller region if the limit appears.
+1. Export a tree as FBX from [AskrGarden](https://forge.sims.dev.br/askrgarden/) and drag it into `Assets`. Any tree prefab works too.
+2. Select the root of the grid.
+3. Choose **Tools → YmirLand → Import Vegetation**.
+4. Put the tree in **Fallback model**.
+5. If you have more trees, fill **Broadleaved**, **Needleleaved** and **Palm**.
+6. Click **Choose city.json and plant** and open the file.
+7. Save the scene.
 
 ![A street with trees from AskrGarden in Unity](/images/ui/forestUnity.webp)
 
 ![AskrGarden · Unity](/images/ui/oakUnity.webp)
+
+### Which model each tree gets {#tree-models}
+
+- The genus or the species in the map chooses the class. Without them, the leaf type does.
+- A tree of an unknown class, or of a class without a model, gets the **Fallback model**. Without a fallback it is left out, and the Console says how many were.
+- A row of trees becomes one tree every 8 m.
+- A tree without a height gets 7 m.
+- Importing again makes a second group. Undo the first one before you replace it.
+
+### Trees inside woods {#woods}
+
+**Forest spacing**, in **Real map**, adds trees inside the woods of the map. A smaller spacing makes a denser wood. When it is off, you get only the trees somebody mapped.
+
+- They stay away from buildings, streets, water and mapped trees.
+- Their heights are estimates: 6 to 12 m, and 10 to 18 m for conifers.
+- The same area and settings always give the same trees.
+- An import adds up to 500 of them. If you reach the limit, choose a smaller area.
 
 ## Troubleshooting
 

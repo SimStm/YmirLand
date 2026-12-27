@@ -57,6 +57,14 @@ Todas são sem chave e vão até o zoom de imagem 19 (**Detalhe da imagem** ×8 
 
 Na fronteira os serviços pintam o lado de fora de branco ou preto puro. Onde um bloco tem esses pixels, o YmirLand pede ao serviço uma pequena máscara de transparência, para que neve e telhados brancos fiquem, e completa o lado de fora com o Sentinel-2 (EOX), que também entra nos créditos. O preenchimento é mais grosso (10 m), mas a região não fica com mancha em branco.
 
+## Resolução de problemas
+
+| O que você vê | Por quê | Como resolver |
+| --- | --- | --- |
+| "… covers … only" | o retângulo está fora da região daquela fonte | escolha o par do país certo |
+| Parte da foto é menos nítida | depois da fronteira a imagem vem do Sentinel-2 | afaste o retângulo da fronteira |
+| A Baviera pede uma área menor | ela baixa no máximo 25 blocos de 1 km | escolha um **Lado (m)** menor |
+
 ## Veja também
 
 - [Fontes de mapa](sources.md)

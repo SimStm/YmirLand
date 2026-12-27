@@ -8,11 +8,28 @@ Go back to an earlier save, compare it with the current one, and keep both.
 2. Open **History → Versions** and click a date.
 3. Click **Restore in editor**, look at the result and press `Ctrl+S` to keep it.
 
-## Compare and restore revisions {#history}
+## Go back to an earlier save {#history}
 
-1. Save your project, change a node and save again. Open **History → Versions**. Each changed save keeps the previous document under .ymirland-history in the project folder.
-2. Select a date to compare the seed and nodes by position. **Restore in editor** brings back the graph, terrain and notes. Ctrl+Z undoes the restore. Press Ctrl+S to write your choice to disk.
-3. Move the entire folder with the project. Snapshots contain embedded images but external files remain references. History consumes disk space and has no automatic cleanup.
+1. Open **History → Versions**.
+2. Click a date. YmirLand compares its seed and its nodes with the current project.
+3. Click **Restore in editor**. The graph, the terrain and the notes come back.
+4. Press `Ctrl+Z` if you prefer what you had.
+5. Press `Ctrl+S` to keep the restored version. Until then, nothing changes on disk.
+
+## Where the versions are {#files}
+
+Each save with a change keeps the previous one in the `.ymirland-history` folder, inside the project folder.
+
+- Move the whole project folder, and the versions go with it.
+- Pictures stored in the project are part of each version. External files stay as references.
+- The versions take disk space, and nothing deletes them for you.
+
+## Troubleshooting
+
+| What you see | Why | Fix |
+| --- | --- | --- |
+| No version in the list | the project was saved only once, or without changes | change something and save again |
+| The project folder grows | every version stays there | delete old files in `.ymirland-history` |
 
 ## Related
 

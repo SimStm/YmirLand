@@ -21,6 +21,13 @@ O Terrarium continua sendo o padrão. Na mesma região de São Paulo os dois con
 
 A licença pede este aviso, que o YmirLand acrescenta aos metadados e mostra sobre a vista: "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved". As organizações responsáveis pelo programa Copernicus não assumem responsabilidade pelo seu uso.
 
+## Resolução de problemas
+
+| O que você vê | Por quê | Como resolver |
+| --- | --- | --- |
+| Morros onde só há prédios | o Copernicus mede telhados e copas | deixe **Tirar prédios do relevo** ligado |
+| O relevo tem pouco detalhe | os dados têm um ponto a cada 30 m | use uma fonte nacional em [Fontes de mapa](sources.md) |
+
 ## Veja também
 
 - [Fontes de mapa](sources.md)

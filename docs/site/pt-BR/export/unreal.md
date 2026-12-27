@@ -9,14 +9,47 @@ Prepare as alturas e as camadas de material para um Landscape da Unreal. Este ca
 3. Na pasta `unreal`, rode `python landscape.py ../LandscapeImport`.
 4. No modo Landscape, importe `LandscapeImport/height.r16` com os valores de `unreal/README.md`.
 
-## Exportar para Landscape {#landscape}
+## Exportar do YmirLand {#landscape}
+
+1. Selecione a superfície final.
+2. Em **Propriedades → Saída**, escolha **Unreal Landscape** ou **Unreal + Houdini** em **Destino 3D**.
+3. Ponha a largura total do terreno em metros. Faça isso antes de recortar.
+4. Escolha uma faixa de altitude que cubra todos os picos e vales. Mantenha a mesma faixa nas próximas exportações.
+5. Aperte `Ctrl+E`.
+6. Extraia o ZIP inteiro.
 
 ![Seleção dos dois formatos em Propriedades](/images/ui/engines.webp)
 
-1. Comece com **Serra**. Selecione a superfície final. Na aba **Saída** de Propriedades, escolha **Unreal Landscape** ou **Unreal + Houdini** em **Destino 3D**. Defina a largura total em metros antes de recortar.
-2. Escolha uma faixa de altitude que cubra todos os picos e vales. Com ±2048 m, o passo é de 6,25 cm. Mantenha a faixa nas próximas exportações. Exporte e extraia o ZIP inteiro.
-3. Na pasta unreal, execute `python landscape.py ../LandscapeImport`. Na primeira vez, use um destino vazio. No modo Landscape, importe **LandscapeImport/height.r16**. O R16 da raiz usa outra codificação.
-4. Consulte **unreal/README.md** para configurar seções, posição, escala e as três camadas de material. Quando mudar o terreno, rode o script de novo para o mesmo destino e reimporte no editor. Faça uma cópia da pintura manual antes. Mudanças de grade ou transformação exigem uma pasta nova.
+Com uma faixa de ±2048 m, cada degrau de altura tem 6,25 cm. Uma faixa maior deixa os degraus maiores.
+
+## Importar na Unreal {#import}
+
+1. Abra um terminal na pasta `unreal` do ZIP.
+2. Rode `python landscape.py ../LandscapeImport`. O destino precisa estar vazio na primeira vez.
+3. Na Unreal, abra o modo **Landscape** e importe `LandscapeImport/height.r16`.
+4. Copie o número de seções, a posição e a escala de `unreal/README.md`.
+5. Adicione as três camadas de material listadas no mesmo arquivo.
+
+::: warning
+Não importe o R16 da pasta principal. Ele guarda as alturas de outro jeito.
+:::
+
+## Atualizar o terreno {#update}
+
+1. Guarde uma cópia das camadas que você pintou à mão na Unreal.
+2. Exporte de novo do YmirLand com a mesma largura e a mesma faixa de altitude.
+3. Rode o script no mesmo destino.
+4. Importe as alturas de novo na Unreal.
+
+Uma resolução, largura ou faixa de altitude nova precisa de uma pasta de destino nova.
+
+## Resolução de problemas
+
+| O que você vê | Por quê | Como resolver |
+| --- | --- | --- |
+| A Landscape fica alta ou plana demais | a escala é diferente da exportação | copie os valores de `unreal/README.md` |
+| Pontas em todo lugar depois da importação | foi usado o R16 da pasta principal | importe `LandscapeImport/height.r16` |
+| O script recusa a pasta | a grade ou a escala mudou desde a última vez | escolha um destino novo |
 
 ## Veja também
 

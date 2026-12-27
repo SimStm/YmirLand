@@ -23,6 +23,13 @@ Only sources that can cover the area are offered as fallbacks. If the fallback c
 
 From the command line: `ymirland-cli extract-area ... --elevation terrarium --elevation-fallbacks="copernicus" --imagery eox --imagery-fallbacks=""`. An empty list means no fallback. `metadata.json` names the sources used in `sources` and lists what failed in `elevation_failures` and `imagery_failures`.
 
+## Troubleshooting
+
+| What you see | Why | Fix |
+| --- | --- | --- |
+| The import stopped with an error | the fallbacks are on **None** | choose a source in **If it fails, use** |
+| The picture has less detail than before | a fallback answered | read the notice under **Area ready** and import again later |
+
 ## Related
 
 - [Map sources](sources.md)

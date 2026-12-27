@@ -42,7 +42,7 @@ O pacote monta um mapa para dirigir ou andar, não uma cópia da rua real: as ru
 
 | O que você vê | Por quê | Como resolver |
 | --- | --- | --- |
-| "Install YmirLandKit under Assets" | os módulos dos prédios não estão no projeto | copie a pasta **YmirLandKit** para `Assets` ([Fachadas modulares](../export/unity-city.md#facades)) |
+| "Building modules not found" | o pacote foi copiado sem a pasta `Kit` | extraia o ZIP inteiro e instale o pacote de novo |
 | "Select the terrain exported from the same geographic area" | o `city.json` e o terreno vêm de importações diferentes | exporte os dois da mesma importação, sem recorte |
 | Prédios flutuam ou afundam perto das ruas | eles vieram antes das ruas | desfaça e importe as ruas primeiro |
 

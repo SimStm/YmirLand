@@ -9,13 +9,38 @@ Carregue o terreno como campo de altura, pinte uma máscara no Houdini e traga d
 3. Cole o trecho de `houdini/README.md` em um Python SOP.
 4. Pinte uma máscara, grave em PNG e carregue no YmirLand com **Máscara de arquivo**.
 
-## Trazer uma máscara pintada no Houdini {#houdini}
+## Abrir o terreno no Houdini {#houdini}
 
-1. Exporte para **Houdini** ou para os dois destinos. Extraia todo o ZIP. Mantenha **height.npy** ao lado da pasta houdini.
-2. Defina YML_BUNDLE com o caminho da extração e cole o exemplo de **houdini/README.md** em um Python SOP vazio. Use **create** para criar quatro volumes. Para atualizar um heightfield alinhado, use **update** com a mesma resolução e espaçamento. Recalcule o SOP quando substituir os arquivos.
-3. Pinte uma máscara sobre um pico reconhecível. Execute o exemplo **write_mask** no console Python do Houdini. No YmirLand, adicione o node de máscara de arquivo, carregue o novo PNG e conecte a uma entrada de máscara. Confira a posição do pico antes de misturar. A transferência usa 8 bits.
+1. Em **Propriedades → Saída**, escolha **Houdini** ou **Unreal + Houdini** em **Destino 3D**.
+2. Aperte `Ctrl+E` e extraia o ZIP inteiro. Mantenha `height.npy` ao lado da pasta `houdini`.
+3. Aponte `YML_BUNDLE` para a pasta em que você extraiu.
+4. Crie um Python SOP vazio.
+5. Cole o trecho de `houdini/README.md`. Ele cria quatro volumes.
 
-Os dois fluxos são experimentais. Os adaptadores têm testes locais. A validação nos editores nativos está pendente.
+| Função no trecho | Use para |
+| --- | --- |
+| **create** | criar volumes novos |
+| **update** | mudar um campo de altura que já tem a mesma resolução e o mesmo espaçamento |
+
+Quando exportar de novo por cima dos mesmos arquivos, recalcule o SOP.
+
+## Trazer de volta uma máscara pintada {#mask}
+
+1. No Houdini, pinte uma máscara sobre um pico fácil de reconhecer.
+2. Rode o exemplo **write_mask** no console Python. Ele grava um PNG.
+3. No YmirLand, adicione **Máscara de arquivo** e carregue o PNG.
+4. Confira na vista 2D se a máscara está no mesmo pico.
+5. Conecte na entrada **Máscara** de um node.
+
+A máscara viaja com 8 bits: 256 níveis do preto ao branco.
+
+## Resolução de problemas
+
+| O que você vê | Por quê | Como resolver |
+| --- | --- | --- |
+| O script não acha os arquivos | `YML_BUNDLE` aponta para outra pasta | use a pasta em que o ZIP inteiro foi extraído |
+| **update** recusa o campo de altura | a resolução ou o espaçamento é diferente | use **create** para fazer um novo |
+| A máscara cai no pico errado | a imagem foi virada ou recortada | grave com o exemplo **write_mask** |
 
 ## Veja também
 

@@ -74,6 +74,14 @@ ymirland-cli app-info
 It prints the version and the [app folder](app-folder.md) as JSON. The first run creates that folder in your
 Documents and copies the examples into it.
 
+## Troubleshooting
+
+| What you see | Why | Fix |
+| --- | --- | --- |
+| Windows or macOS blocks the app | the program is not signed yet | follow [The first start](#first-start) |
+| `ymirland-cli` is not found | the terminal was open before the install, or it is not on `PATH` | open a new terminal, or run the *add to PATH* script of the zip |
+| A Mac with an Intel chip does not open it | the build is for Apple Silicon | run it from the [source folder](#source) |
+
 ## Related
 
 - [Your first terrain](first-project.md)

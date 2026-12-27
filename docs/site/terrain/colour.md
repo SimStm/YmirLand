@@ -12,24 +12,54 @@ Give the terrain natural colours, put different grounds on slopes and summits, a
 
 ## Colour a terrain from satellite palettes {#surface}
 
+1. Add **Satellite colour** and connect a height to it.
+2. Choose one of the 40 ramps, grouped by landscape.
+3. In **Colours follow**, choose altitude, slope, water flow or hollows. A connected mask takes their place.
+4. Raise **Grain** and **Natural variation** to break up the bands.
+5. Connect it to **B** of **Surface**.
+
 ![Satellite colour with its ramps](/images/ui/colour-ramps.webp)
 
-1. Connect a height to **Satellite colour** and choose one of the 40 ramps, grouped by landscape. The colours follow
-   altitude, slope, water flow or hollows; connect a mask to make them follow it instead. **Grain** and **Natural
-   variation** break up the bands. The ramps were measured on open Sentinel-2 images (EOX, CC BY 4.0).
-2. **Texture layer** puts colour B over colour A. Connect the relief to C to choose where by altitude and slope. Blend
-   modes work as in an image editor.
-3. **Colour weathering** adds dirt in the hollows, worn edges and streaks. **Colour carried by water** drags the colours
-   downhill along the streams.
-4. **Altitude and slope** makes the same kind of selection as a mask, with the direction the slope faces.
+The ramps were measured on open Sentinel-2 images (EOX, CC BY 4.0).
 
-## Transfer a ridge and colour elevations {#colors}
+## Put another ground on the slopes {#layer}
+
+1. Add **Texture layer**.
+2. Connect the base colour to **A** and the second colour to **B**.
+3. Connect the height to **C**.
+4. Move **Gentlest slope** until the second colour stays on steep ground.
+5. Move the lowest and highest altitude to limit it to a part of the mountain.
+
+To use the same choice as a mask, add [Altitude and slope](../nodes/altitude-and-slope.md).
+
+## Make the colours look worn {#worn}
+
+1. Add **Colour weathering** after the colours. It puts dirt in the hollows, worn edges and streaks.
+2. Add **Colour carried by water** after it. It drags the colours downhill along the streams.
+3. Connect the last one to **B** of **Surface**.
+
+## Colour by altitude with your own palette {#colors}
+
+1. Add **Linear palette** and connect a height.
+2. Pick one of the four presets.
+3. Click a colour to change it.
+4. Reverse the order to swap the colours of valleys and summits.
+5. Connect it to **B** of **Surface**, with the height on **A**.
 
 ![Palette with editable swatches](/images/ui/swatchYL.webp)
 
-1. In **Transplant relief**, connect the destination terrain to A and a source mountain to B. Source X and Y select the centre of the donor region in B. Destination X and Y place it on A. Positions and radius are percentages of the grid.
-2. Transfer subtracts a plane fitted to the source rim. Increase feathering to blend the ridge into the slope. The mask controls influence at the destination.
-3. Add **Linear palette**. Pick one of four presets, click colours to edit them and reverse the order to swap valleys and summits. At strength 50, colours are evenly spaced by elevation and interpolated in linear light. Connect the output to B on Surface and height to A.
+At an amount of 50, the colours are evenly spaced from the lowest to the highest point.
+
+## Copy a ridge to another place {#transplant}
+
+1. Add **Transplant relief**.
+2. Connect the terrain that receives the ridge to **A**, and the mountain that gives it to **B**.
+3. Move **Source X** and **Source Y** to the ridge you want.
+4. Move **Destination X** and **Destination Y** to where it goes.
+5. Set the **Radius**.
+6. Raise **Edge feather** until the border disappears into the slope.
+
+Positions and radius are percentages of the terrain.
 
 ## Troubleshooting
 

@@ -11,39 +11,55 @@ Fill in buildings that are missing from OpenStreetMap, and keep importing when i
 
 ## Fill missing buildings with Overture Maps {#overture}
 
-In many cities OpenStreetMap still lacks buildings. Overture Maps publishes the OSM buildings plus footprints traced from imagery (Google Open Buildings, Microsoft ML Buildings and others), with no key.
+In many cities OpenStreetMap still lacks buildings. Overture Maps adds buildings traced from photos (Google Open Buildings, Microsoft ML Buildings and others), with no key.
 
-1. In **Real map**, turn on **Include roads and buildings** and set **Buildings** to **OpenStreetMap + Overture**.
-2. Get the area. YmirLand reads only the Overture tiles the area needs, from the latest release.
-3. OSM buildings stay as they are. When Overture has a height, floor count or roof shape for one of them and OSM does not, the tag is filled in. Buildings missing from OSM are added with the id `overture:<GERS id>` and a `source` tag naming the dataset. A footprint more than 30% under an OSM building is skipped, so no building appears twice.
+1. In **Real map**, turn on **Include roads and buildings**.
+2. Set **Buildings** to **OpenStreetMap + Overture**.
+3. Click **Import area**.
+4. Turn on **Overlay vectors**. The new buildings are there beside the old ones.
 
-`metadata.json` reports the counts under `overture` (`added`, `enriched`, `skipped`, `release`) and adds the Overture credit. The buildings theme is ODbL 1.0, like OpenStreetMap. If Overture cannot be reached, the extract keeps the OSM buildings and records `overture.unavailable`. Areas are limited to 16 tiles at zoom 14 (any area up to about 7 km across at the equator; tiles shrink toward the poles).
+- The buildings of OpenStreetMap stay as they are. If one has no height, number of floors or roof shape and Overture has it, YmirLand fills it in.
+- A traced building that is more than 30% under an existing one is left out, so nothing appears twice.
+- If Overture does not answer, you keep the buildings of OpenStreetMap.
+- An area can have up to 16 tiles at zoom 14, about 7 km across at the equator.
 
-Example: a 450 m block in Goiânia (Brazil) has no buildings in OSM. With Overture it gets 242, and the Unity importer builds them as modular buildings.
+Example: a block of 450 m in Goiânia, Brazil, has no buildings in OpenStreetMap. With Overture it gets 242. The counts of each import are in `metadata.json`, under `overture`.
 
-## Buildings and roads without Overpass {#overture-source}
+## Buildings and roads when a server is busy {#overture-source}
 
-The public Overpass servers are often busy (502, 504, or a web page instead of data). Overture Maps publishes the OpenStreetMap features, plus building footprints traced from imagery, as files that YmirLand reads with DuckDB, with no key.
+The public servers of OpenStreetMap are often busy. YmirLand then reads the same streets and buildings from Overture Maps, with no key.
+
+1. In **Real map**, turn on **Include roads and buildings**.
+2. Choose the main source in **Roads and buildings**. The default is **OpenStreetMap · Overpass**.
+3. Choose the second one in **If it fails, use**. The default is **Overture Maps**, and **None** turns it off.
+4. Click **Import area**.
+5. Read the notice under **Area ready**. If the second source was used, it says which one failed.
 
 ![Real map after Overpass failed: the notice names the source that was used](/images/ui/vectorSources.webp)
 
-1. In **Real map**, turn on **Include roads and buildings**. **Roads and buildings** is the main source and **If it fails, use** is its fallback. The default is **OpenStreetMap · Overpass** with **Overture Maps** in reserve.
-2. To change it:
-   - set **If it fails, use** to **None** to use only the main source; if it fails, the area comes without roads and buildings;
-   - set **Roads and buildings** to **Overture Maps** to ask Overture first; the two sources trade places.
-3. **Import area**. If a fallback was used, a notice under **Area ready** says which source failed and which one answered. The choice is remembered on this computer.
+YmirLand remembers the choice on this computer. One import never mixes the two sources, so nothing appears twice.
 
-OpenStreetMap itself tries more than one server: Overpass, then, with **private.coffee** on, the second Overpass server and, for small areas, the OSM API. With a fallback chosen, a busy server is retried once instead of three times, so the fallback starts sooner, and Overpass gets at most 60 seconds of silence per server and about 90 seconds in all for a large area. Without a fallback each server may take up to 105 seconds.
+| | OpenStreetMap | Overture Maps |
+| --- | --- | --- |
+| Streets | with the number of lanes | without it, so wide avenues can come out narrower |
+| Buildings | what people mapped | the same, plus buildings traced from photos |
+| First use | nothing to download | downloads about 28 MB, once |
+| Licence | ODbL 1.0 | ODbL 1.0 |
 
-The first Overture import downloads DuckDB's `httpfs` extension (about 28 MB, once) into the app folder.
+### Waiting times {#timeouts}
 
-From the command line: `ymirland-cli extract-area --south -23.550 --west -46.680 --north -23.532 --east -46.660 --zoom 14 --vectors --vector-sources="osm overture"`. The list is the order; one id alone means no fallback.
+- With a second source, a busy server is tried again once. A large area waits up to about 90 seconds before the change.
+- Without one, each server is tried three times and can take up to 105 seconds.
+- With **private.coffee** on, YmirLand also tries a second Overpass server and, for small areas, the OpenStreetMap API.
+- An imported area stays in the download cache for 30 days, so importing it again needs no network.
 
-`city.json` has the same shape with both sources: buildings and `building:part`, roads with names, bridges, tunnels, layers and surfaces, water, land use, forests and mapped trees. Overture ids are `overture:<GERS id>`. `metadata.json` says which source was used (`sources.vectors`, and the server in `vector_source`), the Overture release and counts (`overture`), and every attempt that failed (`vector_failures`). One result never mixes the two, so no road or building appears twice.
+### From the command line {#sources-cli}
 
-**What Overture does not have:** road lane counts. A road without its own width gets the width of its class, so wide avenues can come out narrower than with OpenStreetMap. In a 2 km area of São Paulo this changed the width of 10% of the road length; buildings, heights, parts, names, bridges and trees matched, and Overture had 6% more buildings.
+```sh
+ymirland-cli extract-area --south -23.550 --west -46.680 --north -23.532 --east -46.660 --zoom 14 --vectors --vector-sources="osm overture"
+```
 
-The release is found automatically. Each area is kept in the download cache for 30 days, and importing it again needs no network. The data is ODbL 1.0, like OpenStreetMap.
+The list is the order. One name alone means no second source. In the ZIP, `metadata.json` says which source and server were used (`sources.vectors`, `vector_source`), the Overture release (`overture`) and every attempt that failed (`vector_failures`).
 
 ## False hills under tall buildings {#bare-ground}
 
@@ -58,6 +74,14 @@ It changes only bumps narrower than about 240 m, near buildings of 18 m or more.
 The result is an estimate. In three central areas of São Paulo, compared with the city's official spot heights, the worst false hill went from 34–66 m to 13–23 m. A narrow real hill covered with towers is lowered too: turn the option off there, or use a national source from [Map sources](sources.md).
 
 From the command line: `--bare-ground false` turns it off. `metadata.json` reports the change under `bare_ground`.
+
+## Troubleshooting
+
+| What you see | Why | Fix |
+| --- | --- | --- |
+| The area came without streets | every server was busy, and no fallback was chosen | set **If it fails, use** to **Overture Maps** and import again |
+| Few buildings | OpenStreetMap does not have them there | set **Buildings** to **OpenStreetMap + Overture** |
+| A real hill got lower | it is narrow and covered with towers | turn off **Take buildings out of the relief** |
 
 ## Related
 

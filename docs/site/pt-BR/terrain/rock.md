@@ -9,29 +9,56 @@ Mostre do que o chão é feito: camadas cortadas em degraus, lajes, fendas, pedr
 3. Adicione **Queda de rochas** por último, para os pedaços se soltarem das paredes e se acumularem embaixo.
 4. Em **Mapas desta simulação**, clique em **Pedras** ou **Cascalho** para colorir só os detritos.
 
-## Quebrar a rocha e deixar cair {#rockfall}
+## Mostrar as camadas da rocha {#layers}
 
-1. Adicione **Camadas de rocha** depois de um relevo. **Lâminas inclinadas** desenha camadas longas pelo terreno todo, inclusive no plano, com algumas falhas; **Degraus** segue a altitude, como antes. **Força do relevo** passa do tamanho natural: em 100 as camadas remodelam o terreno.
-2. Em **Fraturas**, **Blocos deslocados** faz cada pedaço entre as fendas afundar e inclinar por conta própria.
-3. Adicione **Queda de rochas** por último. Pedaços se soltam das paredes mais íngremes que o **ângulo de repouso**, rolam e param. Os pequenos se acumulam como cascalho; os grandes ficam como pedras soltas.
-   - **Número de pedras** chega a 120.000 pedaços, cada um acompanhado separadamente. **Tamanho das pedras** é o da maior.
-   - **Quique** leva as pedras mais longe e espalha para os lados.
-4. Em **Mapas desta simulação**, adicione **Pedras**, **Cascalho**, **Caminhos** ou **Cicatrizes** como máscaras, por exemplo para colorir só o entulho.
+1. Adicione **Camadas de rocha** depois de uma forma de relevo.
+2. Escolha o **Tipo**: **Lâminas inclinadas** para camadas longas em todo lugar, até no plano, ou **Degraus** para patamares que seguem a altitude.
+3. Suba a intensidade até as camadas aparecerem.
+4. Suba **Força do relevo** para as camadas remodelarem o terreno.
 
-Pedras e encostas são medidas em metros: elas usam a largura do terreno. Uma pedra menor que uma amostra só conta como cascalho, então aumente a resolução para ver as pequenas. Pelo mesmo motivo, a Erosão por rios em **Vales abertos** suaviza as margens de um terreno alto para a sua largura.
+## Rachar o chão em blocos {#cracks}
+
+1. Adicione **Fraturas** depois das camadas.
+2. Mova **Células por lado** para ter blocos maiores ou menores.
+3. Suba **Blocos deslocados**. Cada bloco afunda e inclina por conta própria.
+
+Para blocos que rompem as encostas, use [Afloramentos](../nodes/rock-slabs.md) e suba **Cobrir o terreno**.
+
+## Deixar as pedras caírem {#rockfall}
+
+1. Adicione **Queda de rochas** como último node de altura.
+2. Baixe o **Ângulo de repouso** para mais paredes se quebrarem.
+3. Ajuste **Número de pedras** e **Tamanho das pedras**. O tamanho é o da maior pedra.
+4. Suba **Quique** para mandar as pedras mais longe.
+5. Em **Mapas desta simulação**, clique em **Pedras**, **Cascalho**, **Caminhos** ou **Cicatrizes** para usar como máscaras.
+
+Os pedaços pequenos se acumulam como cascalho, e os grandes ficam como pedras soltas, até 120.000 delas.
+
+As pedras são medidas em metros, pela **Largura** do terreno. Uma pedra menor que uma amostra só conta como cascalho, então suba a **Resolução** para ver as pequenas.
 
 ## Modelar um penhasco com saliência {#cliff}
 
-1. Salve o projeto antes de escolher **Penhasco** na biblioteca. O preset substitui o grafo. A altura de **Chapada** entra em A de **Superfície** e a textura entra em B.
-2. Selecione **Superfície**. Em **Avanço**, experimente 16%. Para um terreno de 2.000 m, o topo avança até 320 m. A direção parte do norte em 0° e passa pelo leste em 90°. Uma máscara opcional limita tanto o deslocamento quanto a mistura de cores.
+1. Salve o projeto, porque um modelo pronto substitui o grafo.
+2. Clique no modelo **Penhasco** da **Biblioteca**.
+3. Selecione **Superfície**.
+4. Ponha **Avanço** em 16. Em um terreno de 2.000 m, o topo avança até 320 m.
+5. Ajuste a **Direção**: 0° é norte e 90° é leste.
+6. Clique em **Perfil** na vista 3D.
+7. Suba a **Altura da borda** para mover só o topo.
+8. Baixe a **Transição** para uma dobra mais marcada.
+9. Confira se o penhasco não atravessa a si mesmo. Avanço 0 desliga o efeito.
 
 ![Penhasco e conexões](/images/ui/cliff.webp)
 
-3. Clique em **Perfil** na vista 3D. Aumente a altura da borda para deslocar só o topo. Reduza a transição para concentrar a dobra. Verifique se há cruzamentos na malha. Para desativar o efeito, zere o avanço.
-
 ![Silhueta da saliência](/images/ui/cliffSide.webp)
 
-Exporte com **Superfície** selecionada. O ZIP inclui a grade completa em `terrain-full.ply` com UVs, a malha simplificada em OBJ e USD e os pontos em XYZ. Confira `mesh.target_met` em `manifest.json` antes de usar a malha adaptativa. O deslocamento é aplicado na saída 3D. Os mapas de altura, as normais de relevo e os Terrains nativos da Unity mantêm o relevo sem avanço. Para representar a saliência na Unity, importe o OBJ como malha.
+## Exportar o penhasco {#cliff-export}
+
+1. Selecione **Superfície** e use como saída final.
+2. Aperte `Ctrl+E`.
+3. No seu motor, importe o OBJ ou o USD do ZIP como malha.
+
+Só as malhas têm a saliência. Mapas de altura e Terrains da Unity guardam uma altura para cada ponto, então ficam com o terreno sem ela. A grade completa está em `terrain-full.ply`. Se `mesh.target_met` for falso em `manifest.json`, a malha leve não chegou ao erro que você pediu.
 
 ## Resolução de problemas
 

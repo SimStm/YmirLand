@@ -8,15 +8,46 @@ Transforme um grupo de nodes em um painel pequeno com os próprios controles, e 
 2. Abra **Biblioteca → Extensões → Criar da seleção**, digite um nome e clique em **Criar e instalar**.
 3. Ajuste os controles do painel novo e clique em **Inserir nodes**.
 
-## Reutilizar um ramo como extensão {#extensions}
+## Testar o exemplo {#extensions}
 
-1. Salve o projeto antes de testar o preset Serra. Selecione a montanha e abra **Biblioteca → Extensões → Exemplo**. Em Fjord Strata, escolha a montanha como entrada de altura, ajuste Terraços e clique em **Inserir nodes**. Aparecem quatro nodes conectados em um grupo próprio.
-2. Selecione a nova superfície e abra **Criar da seleção**. Dê o nome Nordlys e clique em **Criar e instalar**. A montanha externa vira uma entrada. Escolha outra altura para aplicar a mesma receita a um ramo diferente.
-3. Use o ícone de download para guardar uma cópia em JSON. Em outra máquina, carregue com **Abrir JSON**. O editor verifica a compatibilidade com a API v1 e os tipos das portas. É possível guardar até 16 painéis localmente neste navegador.
+1. Salve o projeto e clique no modelo **Serra** da **Biblioteca**.
+2. Selecione a montanha.
+3. Abra **Biblioteca → Extensões → Exemplo**.
+4. Em **Fjord Strata**, escolha a montanha como entrada de altura.
+5. Mova **Terraços**.
+6. Clique em **Inserir nodes**. Aparecem quatro nodes conectados, em um grupo próprio.
+
+## Criar a sua {#create}
+
+1. Selecione o último node do ramo que você quer reutilizar.
+2. Abra **Criar da seleção**.
+3. Digite um nome, como `Nordlys`.
+4. Clique em **Criar e instalar**. O painel aparece na lista.
+5. Escolha uma altura para a entrada dele. Toda altura de fora do ramo vira uma entrada, então a mesma receita serve para outro terreno.
+6. Clique em **Inserir nodes**.
 
 ![Controles gerados para a extensão](/images/ui/extensionAuthor.webp)
 
-Desmarque **Painel ativo** para ocultar os controles. A lixeira remove a receita instalada. Os nodes inseridos continuam editáveis e o projeto pode ser reaberto sem a extensão. Alterações nos sliders valem para a próxima inserção.
+## Levar para outro computador {#share}
+
+1. Clique no ícone de download do painel para salvar em JSON.
+2. No outro computador, abra **Biblioteca → Extensões**.
+3. Clique em **Abrir JSON** e escolha o arquivo. O YmirLand confere a versão e as entradas antes de instalar.
+
+| Controle | O que faz |
+| --- | --- |
+| **Painel ativo** | esconde ou mostra os controles do painel |
+| Lixeira | remove o painel; os nodes que ele já inseriu ficam, e o projeto continua abrindo sem ele |
+| Controles deslizantes | valem para a próxima inserção |
+
+Este navegador guarda até 16 painéis.
+
+## Resolução de problemas
+
+| O que você vê | Por quê | Como resolver |
+| --- | --- | --- |
+| Não dá para **Criar e instalar** | já há 16 painéis guardados | remova um pela lixeira |
+| Um controle do painel não muda nada | ele vale para a próxima inserção, não para os nodes que já estão no grafo | mude esses nodes em **Propriedades** |
 
 ## Veja também
 

@@ -23,48 +23,89 @@ A terrain is a chain of small steps called nodes: one makes mountains, the next 
 
 ## Insert and connect nodes faster {#quick}
 
-1. With the pointer over the graph, press **Tab** or click **+**. Type a name or its initials and, if you like, the
-   amount: `re 70` inserts **River erosion** at 70. **Enter** inserts it at the pointer, connected to the selected node.
+1. Put the pointer over the graph and press `Tab`, or click **+**.
+2. Type a name or its initials. Add the amount if you like: `re 70` inserts **River erosion** at 70.
+3. Press **Enter**. The node appears at the pointer, connected to the selected one.
+4. If an input is marked on the node, it still needs a source. Click **Connect for me** to link the free inputs to the nearest node of the right type.
 
 ![Insert node by name](/images/ui/quick-insert.webp)
 
-2. An input that still needs a source is marked on the node. **Connect for me** links the free inputs to the nearest
-   node of the right type.
-3. The **final output** is the node with the flag; it is what the export writes. The selected node only drives the
-   views. Right-click a node and choose **Use as final output** to move the flag.
-4. **Export too** adds the maps of other nodes to the ZIP, in the `layers` folder.
+Every node has its own page, with a picture and all its settings: see [All nodes](../nodes/index.md).
+
+## Choose what the export writes {#output}
+
+The **final output** is the node with the flag. The selected node only changes what the views show.
+
+1. Right-click the node you want to export.
+2. Choose **Use as final output**. The flag moves to it.
+3. To send the maps of other nodes in the same ZIP, turn on **Export too** in each of them. They go to the `layers` folder.
 
 ## Compare erosion on one ridge {#first}
 
-1. Open a new project. Set seed to 42, peak to 1600, roughness to 60 and resolution to 513.
-2. Click **Ridges** and orbit to inspect the outline. Select **Thermal** and raise erosion from 4 to 20. Steep peaks shed material onto nearby slopes.
-3. Switch between nodes to compare. The first output retains the original. Return to Thermal and restore 4.
+1. Open a new project.
+2. In the **Terrain** tab, set the seed to 42, the peak to 1600, the roughness to 60 and the resolution to 513.
+3. Click **Ridges** and turn the 3D view to see the outline.
+4. Select **Thermal**.
+5. Raise the erosion from 4 to 20. The steep peaks shed material onto the slopes.
+6. Click **Ridges** again. It did not change: every node keeps its own result.
 
 ## Mix terraces and ridges {#mix}
 
-1. With **Thermal** selected, find **Terraces** in the library and click to insert. Use 8 to divide the height range into ten intervals.
-2. Add **Mix**. Drag the Terraces output to **A** and Ridges to **B**. You can also pick sources in Properties.
-3. Try B weights of 0, 50 and 100. Look for steps, average heights and the original ridges. One output can feed several inputs. The editor rejects cycles and incompatible types.
-4. Drag nodes to organize them. Right-click to duplicate or disconnect. Double-click a height link to insert a thermal filter. Ctrl+Z undoes an edit.
+1. With **Thermal** selected, click **Terraces** in the **Library**.
+2. Set it to 8. The height is cut into steps.
+3. Add **Mix**.
+4. Connect **Terraces** to **A** and **Ridges** to **B**. One output can feed several nodes.
+5. Move the weight of B from 0 to 100. You go from the steps to the original ridges.
+
+| To do this | Do this |
+| --- | --- |
+| move a node | drag it |
+| duplicate or disconnect a node | right-click it |
+| put a **Thermal** in the middle of a height link | double-click the link |
+| undo | press `Ctrl+Z` |
 
 ## Texture only the summits {#branches}
 
-1. Select Ridges, add **Altitude mask** and set its threshold to 65. Inspect the white areas in 2D.
-2. Add **Texture** and load a PNG or JPEG in Properties. Use **Mask file** to bring your own mask.
-3. Add **Surface**. Connect Ridges to A, Texture to B and Altitude mask to Mask. At full strength the image appears in white areas. **Invert mask** swaps summits for valleys.
-4. For real terrain, import a map region and send it to the graph. This replaces the graph with elevation, imagery and a surface. Save first to keep both versions. Retain the geographic ZIP with credits and vectors.
+1. Select **Ridges** and add **Altitude mask**.
+2. Set its threshold to 65. In the 2D view, the summits are white.
+3. Add **Texture** and load a PNG or JPEG in **Properties**.
+4. Add **Surface**.
+5. Connect **Ridges** to **A**, **Texture** to **B** and **Altitude mask** to **Mask**. The picture appears only on the white areas.
+6. Add **Invert mask** after the mask to swap summits for valleys.
 
-## Choose quality and export {#help}
+To bring a mask painted in another program, use [Mask file](../nodes/mask-file.md).
 
-- **Resolution** controls terrain computation. **On-screen quality**, in **Display** on the view, controls the displayed mesh from 65 to 4097 samples per side, capped by resolution. Start at 129 and switch to 513 to inspect roads. Try lighting, shadows and wireframe.
-- Graphs hold 64 nodes and up to 8193 samples per side ([large terrains](large-terrains.md#large-terrains)). The initial draft can change when computation finishes.
-- Ctrl+S saves your project. Check that the flag is on the output you want and use Ctrl+E to export a ZIP. Height outputs include terrain and materials. Masks and textures export the corresponding raster. Draft builds use 257. Height region crops retain the original density.
+## Choose the quality {#help}
 
-## Reuse an expression {#variables}
+1. Work with a **Resolution** of 513 or 1025. This is the terrain that is computed and exported.
+2. Open **Display** on the view and set **On-screen quality**. This is only what you see.
+3. Raise the on-screen quality to 513 or more to look at roads and small details.
+4. Raise the **Resolution** when the terrain is ready.
 
-Under **Variables and resolution**, enter base = roughness / 2. Set **Amount formula** to base + 5. At roughness 60 this gives 35. Clear the expression to restore the slider. Use one definition per line, decimal points and the operators +, -, * and /. The names seed, relief and roughness are reserved.
+| Limit | Value |
+| --- | --- |
+| Nodes in a graph | 64 |
+| Resolution | up to 8193 samples per side ([large terrains](large-terrains.md#large-terrains)) |
+| On-screen quality | 65 to 4097 samples per side, never more than the resolution |
+| Draft export | 257 samples per side |
 
-Choose 129 × 129 on the erosion node and 513 × 513 on the terrain. The filter receives a smaller grid and bilinear interpolation returns the output to the project grid. Recheck at final resolution because detail and transport scale change.
+The first picture is a quick draft and can change a little when the computation ends.
+
+## Drive an amount with a formula {#variables}
+
+1. Open **Variables and resolution** in **Properties**.
+2. Type `base = roughness / 2`. Use one line for each variable.
+3. In **Amount formula**, type `base + 5`. With a roughness of 60, the amount becomes 35.
+4. Clear the formula to use the slider again.
+
+Formulas take a decimal point and the signs `+`, `-`, `*` and `/`. The names `seed`, `relief` and `roughness` are the values of the terrain.
+
+## Compute one node on a smaller grid {#node-resolution}
+
+1. Select a slow node, such as an erosion.
+2. Under **Variables and resolution**, choose a smaller resolution for it, such as 129 × 129.
+3. Look at the result. The node works on the small grid and its result is enlarged to the size of the project.
+4. Go back to the full resolution before you export, because small details and the reach of the water change with the grid.
 
 ## Troubleshooting
 

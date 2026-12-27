@@ -14,16 +14,31 @@ Os dados livres mais nítidos do YmirLand: relevo de lidar e fotos aéreas do pa
 O relevo padrão (Terrarium) tem cerca de 30 m de detalhe real na maior parte do mundo, então zooms acima de 14 quase só acrescentam amostras suaves. Nos Estados Unidos, o USGS 3D Elevation Program publica relevo de lidar (1 m na maior parte do país, 10 m no resto), sem chave e em domínio público.
 
 1. Em **Mapa real**, escolha **USGS 3DEP** em **Relevo**.
-2. Suba o **Zoom** para 16 ou 17 (o Terrarium para no 15). No zoom 16 um pixel tem cerca de 1,9 m em San Francisco; no 17, cerca de 0,9 m. O limite de 16 blocos continua valendo, então o zoom 17 cobre cerca de 600 m.
-3. Busque a região. O YmirLand pede ao serviço do USGS um GeoTIFF de ponto flutuante sobre o quadro de blocos e o reamostra para Web Mercator.
+2. Suba o **Zoom** para 16, ou para 17 em uma área de até uns 600 m.
+3. Escolha **NAIP** em **Imagem**, as fotos aéreas do USDA. A foto do mundo todo, de 10 m, parece borrada sobre um relevo nítido.
+4. Ponha **Detalhe da imagem** em ×4.
+5. Clique em **Importar área**.
 
-A extração credita o USGS no `metadata.json`. Falhas nos dados (mar ao lado de terra coberta) recebem a altura do terreno em volta. Fora dos Estados Unidos o serviço não tem dados, e a extração para com "USGS 3DEP covers the United States only".
+| Ajuste | Um pixel em San Francisco |
+| --- | --- |
+| Terrarium, zoom 15 (o limite dele) | 3,8 m |
+| USGS 3DEP, zoom 16 | 1,9 m |
+| USGS 3DEP, zoom 17 | 0,9 m |
+| NAIP, zoom 16 com **Detalhe da imagem** ×4 | 0,5 m |
 
-Exemplo: em Twin Peaks (San Francisco, 880 m), o Terrarium no zoom 15 dá pixels de 3,8 m; o USGS 3DEP no zoom 16 dá pixels de 1,9 m, com cortes de rua, bordas de terraço e cristas que o Terrarium borra.
+- As duas fontes são de domínio público, e o YmirLand escreve os créditos em `metadata.json`.
+- Falhas no relevo, como o mar ao lado da terra, recebem a altura do chão em volta.
+- Quando a área vai direto para o terreno, a exportação mantém a foto no tamanho dela, mesmo sobre um terreno menor. Uma área de 1,4 km com NAIP ×4 dá uma foto de 2984 pixels.
 
-Relevo nítido sob imagem Sentinel-2 de 10 m parece borrado. Nas mesmas regiões, escolha **NAIP** em **Imagem**: fotos aéreas dos Estados Unidos (0,3 a 1 m, USDA National Agriculture Imagery Program pelo USGS, domínio público, sem chave). Com **Detalhe da imagem** ×4 no zoom 16, um pixel da textura tem cerca de 0,5 m. O NAIP vai até o zoom de imagem 19. Fora dos Estados Unidos o serviço devolve imagens pretas, e a extração para com "NAIP covers the United States only".
+Em Twin Peaks, em San Francisco, o 3DEP mostra os cortes das ruas, as bordas dos terraços e as cristas que a fonte do mundo todo borra.
 
-As fotos da região são salvas em JPEG (`texture.jpg` no ZIP), então os detalhes ×4 e ×8 ficam abaixo do limite de 6 MB de imagem de um grafo. Quando a região vai direto para o terreno (foto sobre o relevo a 100%, sem máscara), a exportação mantém a foto na resolução própria em `base-color.png` e nas texturas dos blocos da Unity, mesmo com um terreno menor. Exemplo: 1,4 km com NAIP ×4 e terreno 1025 dá uma foto de 2984 px (cerca de 0,5 m por pixel) sobre uma grade de alturas de 1,4 m.
+## Resolução de problemas
+
+| O que você vê | Por quê | Como resolver |
+| --- | --- | --- |
+| "USGS 3DEP covers the United States only" | o retângulo está fora do país | escolha outra fonte em [Fontes de mapa](sources.md) |
+| A foto fica borrada sobre um relevo nítido | a imagem ainda é a do Sentinel-2 | ponha **Imagem** em **NAIP** e aumente **Detalhe da imagem** |
+| A área é recusada no zoom 17 | uma importação cobre no máximo 16 blocos | escolha um lado de uns 600 m, ou zoom 16 |
 
 ## Veja também
 

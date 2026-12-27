@@ -45,7 +45,8 @@ web/                 the page (see knowledge/product/architecture.md)
   tests/             node tests
 docs/site/           user documentation, English at the root, Portuguese in pt-BR/
 tests/               pytest
-scripts/             rename_app.py, docs_reference.py (CLI and MCP reference pages), docs_pictures.mjs,
+scripts/             rename_app.py, docs_reference.py (CLI and MCP reference pages), docs_nodes.py (a page for
+                     each node) and docs_node_pictures.py (their pictures), docs_pictures.mjs,
                      docs_screenshots.mjs (visual checks), tutorials/ (videos), release.py
                      (versions and release notes), make_icons.py (packaging icons from the app icon)
 packaging/           PyInstaller spec, Windows installer script, entry points, add-to-PATH scripts, user README, icons
@@ -94,6 +95,7 @@ cd web; npm install; npm run build; cd ..
 .venv\Scripts\python -m pytest -q          # server tests
 cd web; npm test; cd ..                     # page tests
 .venv\Scripts\python scripts\docs_reference.py   # regenerate the CLI / MCP reference pages (--check in CI)
+.venv\Scripts\python scripts\docs_nodes.py       # regenerate the node pages from docs/site/nodes.toml (--check in CI)
 node scripts\docs_pictures.mjs              # retake the documentation pictures (needs web/dist)
 cd docs\site; npm ci; npm run build:forge; cd ..\..   # build the documentation
 .venv\Scripts\python -m pip install -r requirements-build.txt   # then the desktop programs (knowledge/product/desktop-release.md)
@@ -109,7 +111,8 @@ macOS / Linux: the same with `python3.13 -m venv .venv`, `.venv/bin/python`, `./
 
 ## Definition of done
 
-- [ ] `pytest -q`, `npm test`, `npm run build`, `docs_reference.py --check` and the docs build pass.
+- [ ] `pytest -q`, `npm test`, `npm run build`, `docs_reference.py --check`, `docs_nodes.py --check` and the docs
+      build pass.
 - [ ] A new capability is a feature (CLI + MCP + page), documented in English and Portuguese, with screenshots when
       it has UI.
 - [ ] New UI text in both languages in `i18n.ts`; new actions are `Command`s with a menu, palette or key entry.

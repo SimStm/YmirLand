@@ -47,3 +47,8 @@ aparecem na lista ([Outros apps do Forge](apps/index.md)).
 ## Programas sem assinatura {#release}
 
 Os downloads não são assinados: o Windows e o macOS perguntam antes da primeira abertura ([Instalação](guide/install.md#installer)). No macOS só há versão para Apple Silicon, e no Linux só um zip. O app não se atualiza sozinho.
+
+## Veja também
+
+- [Resolução de problemas](help/troubleshooting.md)
+- [Ruas, prédios e árvores na Unity](export/unity-city.md)

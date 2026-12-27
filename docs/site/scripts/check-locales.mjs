@@ -1,6 +1,7 @@
 // Fails when the English pages (site root) and the Brazilian Portuguese pages (pt-BR/) differ:
 // the same files must exist in both, with the same number of headings per level, code blocks, steps and images. Also
-// fails on a page missing from scripts/pages.mjs, a hand-written page without a TL;DR, and a broken link or anchor.
+// fails on a page missing from scripts/pages.mjs, a hand-written page without a TL;DR or related pages, sections out of
+// order (TL;DR first, troubleshooting and related pages last), and a broken link or anchor.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -61,6 +62,14 @@ for (const [dir, files] of [[root, en], [ptDir, pt]]) {
     for (const [f, body] of text) {
         const where = path.relative(root, path.join(dir, f)).replaceAll('\\', '/');
         if (!generated.includes(f.slice(0, -3)) && !/^## TL;DR\r?$/m.test(body)) problems.push(`${where} has no "## TL;DR"`);
+        const heads = [...body.matchAll(/^## (.+?)\r?$/gm)].map((m) => m[1].replace(/\s*\{#.*\}$/, ''));
+        const last = heads.length - 1;
+        const related = heads.findIndex((h) => h === 'Related' || h === 'Veja também');
+        const trouble = heads.findIndex((h) => h === 'Troubleshooting' || h === 'Resolução de problemas');
+        if (heads.includes('TL;DR') && heads[0] !== 'TL;DR') problems.push(`${where}: "TL;DR" must be the first section`);
+        if (related >= 0 && related !== last) problems.push(`${where}: "${heads[related]}" must be the last section`);
+        if (trouble >= 0 && trouble !== (related >= 0 ? last - 1 : last)) problems.push(`${where}: "${heads[trouble]}" must come right before the related pages`);
+        if (related < 0 && f !== 'index.md' && !generated.includes(f.slice(0, -3))) problems.push(`${where} has no related pages at the end`);
         for (const m of body.matchAll(/\]\(([^)\s]+)\)/g)) {
             if (/^([a-z]+:|\/\/)/i.test(m[1])) continue;
             if (m[1].startsWith('/')) {

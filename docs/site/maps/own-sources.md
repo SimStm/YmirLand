@@ -32,6 +32,14 @@ The key is sealed like the other API keys, only travels over HTTPS and is never 
 
 From the command line: `ymirland-cli add-source "My city" --kind imagery --service wms --url https://example.org/wms --layer ortho --credit "City of Example, CC BY 4.0" --rights --lat -23.5 --lon -46.6`, then `--imagery custom:my-city`. `list-sources`, `test-source` and `remove-source` manage them. MCP clients can use a source but not add one: a person has to confirm the terms.
 
+## Troubleshooting
+
+| What you see | Why | Fix |
+| --- | --- | --- |
+| Nothing is saved | the service did not answer in the centre of the rectangle | move the rectangle to a place it covers |
+| Elevation comes out as noise | the colours of the tiles use the other encoding | change between **Terrarium** and **Terrain-RGB** |
+| A local address is refused | for safety, only public HTTPS addresses are used | publish the service on a public address |
+
 ## Related
 
 - [Map sources](sources.md)

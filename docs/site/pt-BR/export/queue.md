@@ -9,21 +9,47 @@ Enfileire várias exportações, rode uma depois da outra e veja quanta memória
 3. Clique em **Executar fila** e deixe o app aberto.
 4. Compare a memória estimada e a medida em cada relatório.
 
-## Enfileirar exportações {#queue}
+## Pôr exportações na fila {#queue}
 
-1. Em **Histórico → Exportações**, clique em **Salvar e adicionar à fila**. Mude o node selecionado ou o perfil e adicione outra tarefa. Cada entrada guarda uma cópia do documento e as opções daquele momento.
-2. Remova uma entrada pendente com ×. Clique em **Executar fila** e mantenha o editor aberto. As tarefas são executadas em ordem e a fila para no primeiro erro. A entrada com falha fica disponível para repetir ou cancelar. Para alterar seus parâmetros, cancele e adicione uma nova cópia.
-3. Abra o JSON de uma exportação para consultar o tempo, as opções e o diagnóstico. Em caso de falha, verifique a etapa e a mensagem. A memória indicada nos relatórios bem-sucedidos corresponde às matrizes retidas pelo grafo.
+1. Abra **Histórico → Exportações**.
+2. Clique em **Salvar e adicionar à fila**. O item guarda uma cópia do projeto e dos ajustes como estão agora.
+3. Mude o node selecionado ou os ajustes.
+4. Clique em **Salvar e adicionar à fila** de novo.
+5. Clique em **×** em um item que você não quer.
+6. Clique em **Executar fila** e deixe o app aberto. As exportações rodam em ordem.
 
-## Comparar a memória das exportações {#build-memory}
+A fila para no primeiro erro, e o item fica ali para você rodar de novo ou cancelar. Para mudar os ajustes dele, cancele e adicione outro.
 
-1. Abra a aba **Saída** em Propriedades. O **Pico estimado** inclui o grafo ativo, o processo de exportação e a montagem do pacote. Experimente o rascunho, uma área menor ou outro destino 3D. O recorte ainda avalia a grade de origem inteira.
-2. Adicione uma tarefa à fila. A previsão acompanha os ajustes salvos. Execute a tarefa e abra **Histórico → Exportações** para comparar a estimativa em azul com a medição em verde. As duas barras usam a mesma escala dentro de cada relatório.
-3. Baixe o JSON para consultar os valores em bytes. Quando error_percent é negativo, o consumo superou a previsão. **Grafo retido** indica as matrizes mantidas após a avaliação. O pico do processo inclui também matrizes temporárias e a geração da malha.
+## Ler um relatório {#report}
+
+1. Em **Histórico → Exportações**, abra o JSON de uma exportação.
+2. Veja os tempos e as opções usadas.
+3. Se ela falhou, leia a etapa e a mensagem.
+
+## Comparar a memória {#build-memory}
+
+1. Abra **Propriedades → Saída** e veja o **Pico estimado**. Ele conta o grafo, a exportação e o pacote.
+2. Teste uma resolução menor ou outro **Destino 3D** e veja o número mudar. Um recorte economiza pouco, porque o terreno inteiro ainda é calculado.
+3. Ponha a exportação na fila e rode.
+4. Em **Histórico → Exportações**, compare a barra azul (estimada) com a verde (medida).
 
 ![Picos de memória em três relatórios de exportação](/images/ui/finished.webp)
 
-A previsão é aproximada. Reserve memória para o navegador, o servidor, a GPU e os demais programas. A medição cobre um processo novo por exportação. Relatórios antigos e algumas plataformas podem ficar sem medição.
+| No JSON | O que é |
+| --- | --- |
+| **Grafo retido** | as alturas, máscaras e cores guardadas depois do cálculo do grafo |
+| Pico do processo | o máximo de memória que a exportação usou, com dados temporários e a malha |
+| `error_percent` abaixo de zero | a exportação usou mais que o estimado |
+
+A estimativa não é exata. Deixe espaço para o navegador, o app e os outros programas.
+
+## Resolução de problemas
+
+| O que você vê | Por quê | Como resolver |
+| --- | --- | --- |
+| A fila parou | uma exportação falhou, e as próximas esperam | abra o relatório, corrija a causa e rode a fila de novo |
+| Uma exportação da fila tem ajustes antigos | cada item guarda uma cópia do momento em que entrou | remova o item e adicione de novo |
+| Um relatório não tem a memória medida | o relatório é antigo, ou o sistema não informa o número | rode a exportação de novo no Windows para comparar |
 
 ## Veja também
 

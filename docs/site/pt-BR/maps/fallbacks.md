@@ -23,6 +23,13 @@ Só aparecem como reserva as fontes que podem cobrir a região. Se a reserva nã
 
 Pela linha de comando: `ymirland-cli extract-area ... --elevation terrarium --elevation-fallbacks="copernicus" --imagery eox --imagery-fallbacks=""`. Uma lista vazia significa sem reserva. O `metadata.json` traz as fontes usadas em `sources` e o que falhou em `elevation_failures` e `imagery_failures`.
 
+## Resolução de problemas
+
+| O que você vê | Por quê | Como resolver |
+| --- | --- | --- |
+| A importação parou com um erro | as reservas estão em **Nenhuma** | escolha uma fonte em **Se falhar, usar** |
+| A imagem tem menos detalhe do que antes | uma reserva respondeu | leia o aviso em **Área pronta** e importe de novo mais tarde |
+
 ## Veja também
 
 - [Fontes de mapa](sources.md)

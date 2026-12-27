@@ -91,3 +91,15 @@ developer with the source folders.
 
 Nothing to do: every feature declared in the app is in its `manifest` and can be run with `call`, and the app writes
 its place in the Forge registry each time it runs. Use `ymirland-cli manifest` to see what others will see.
+
+## Troubleshooting
+
+| What you see | Why | Fix |
+| --- | --- | --- |
+| An app is not in the list | it is in another folder and never ran | click **Link a folder…** |
+| The features of an app are not listed | it does not answer `manifest` yet | update it, or call it with `--argv` |
+
+## Related
+
+- [Set up the MCP server](../mcp/index.md)
+- [Command line reference](../reference/cli.md)

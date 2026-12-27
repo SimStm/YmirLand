@@ -29,12 +29,30 @@ branco vale a altura definida na aba **Terreno**. Uma grade que não é quadrada
 Estes são os formatos abertos que a maioria das ferramentas de terreno exporta. Arquivos de projeto de outras
 ferramentas (os nodes e ajustes delas) não são lidos.
 
-## Importar e exportar malhas {#meshes}
+## Trazer um modelo 3D {#meshes}
 
-1. Arraste um OBJ ao grafo ou escolha **Modelo OBJ** e abra o arquivo em Propriedades. Escolha o eixo vertical Y ou Z e a unidade. Use triângulos ou polígonos convexos. O limite de entrada pela interface é 5 MB, 100 mil vértices e 120 mil triângulos.
-2. A projeção usa a face mais alta em cada ponto. Cavernas, paredes verticais e materiais do OBJ não são preservados. A maior dimensão horizontal ocupa o quadrado do terreno. Para manter a escala, informe essa largura em metros no painel de exportação.
-3. Selecione uma saída de altura. Em **Erro alvo da malha**, escolha 5 m e use Ctrl+E. A grade uniforme usa até 129 amostras por eixo. O modo adaptativo adiciona linhas e colunas até a meta ou o limite de 200 por eixo.
-4. Extraia terrain.obj ou terrain.usda do ZIP. Ambos usam Y para cima, metros e coordenadas UV. O campo mesh.max_error_m em manifest.json mede o maior desvio vertical nas amostras do terreno. Se target_met for falso, confira o aviso e use height.npy para preservar a grade exportada.
+1. Solte um OBJ no grafo, ou adicione **Modelo OBJ** e abra o arquivo em **Propriedades**.
+2. Escolha qual eixo aponta para cima, **Y** ou **Z**.
+3. Escolha a unidade do arquivo.
+4. Na aba **Terreno**, ponha em **Largura** o lado maior do modelo, em metros.
+
+| Limite | Valor |
+| --- | --- |
+| Tamanho do arquivo | 5 MB |
+| Vértices | 100.000 |
+| Triângulos | 120.000 |
+
+O terreno usa a face mais alta em cada ponto. Cavernas, paredes verticais e os materiais do OBJ se perdem. As faces precisam ser triângulos ou polígonos convexos.
+
+## Exportar uma malha leve {#mesh-export}
+
+1. Selecione uma altura.
+2. Em **Propriedades → Saída**, ponha **Erro alvo da malha** em 5 m.
+3. Aperte `Ctrl+E`.
+4. Pegue `terrain.obj` ou `terrain.usda` no ZIP. Os dois têm Y para cima, metros e UVs.
+5. Abra `manifest.json` e veja `mesh.max_error_m`, a maior diferença de altura.
+
+Se `target_met` for falso, a malha chegou ao limite de 200 linhas por lado antes do erro que você pediu. Use `height.npy` quando precisar de todas as alturas.
 
 ## Resolução de problemas
 

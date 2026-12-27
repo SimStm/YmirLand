@@ -32,6 +32,14 @@ A chave fica protegida como as outras chaves de API, só viaja por HTTPS e nunca
 
 Pela linha de comando: `ymirland-cli add-source "Minha cidade" --kind imagery --service wms --url https://example.org/wms --layer ortho --credit "Prefeitura de Exemplo, CC BY 4.0" --rights --lat -23.5 --lon -46.6` e depois `--imagery custom:minha-cidade`. `list-sources`, `test-source` e `remove-source` cuidam delas. Clientes MCP podem usar uma fonte, mas não adicionar: uma pessoa precisa confirmar os termos.
 
+## Resolução de problemas
+
+| O que você vê | Por quê | Como resolver |
+| --- | --- | --- |
+| Nada é salvo | o serviço não respondeu no centro do retângulo | leve o retângulo a um lugar que ele cobre |
+| A elevação sai como ruído | as cores dos blocos usam a outra codificação | troque entre **Terrarium** e **Terrain-RGB** |
+| Um endereço local é recusado | por segurança, só são usados endereços HTTPS públicos | publique o serviço em um endereço público |
+
 ## Veja também
 
 - [Fontes de mapa](sources.md)

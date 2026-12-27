@@ -9,18 +9,22 @@ Take pictures of the terrain in up to 8192 × 8192 pixels, or walk on it at eye 
 3. Choose the size, wait for the tiles and click **Save PNG**.
 4. To walk, click the footprints button and use `W` `A` `S` `D`.
 
-## Inspect the terrain in 8K {#photo}
+## Take a large picture {#photo}
 
-1. Frame the terrain in 3D and adjust lighting. **Snapshot** saves the viewport. For a square image, click **2K – 8K**. Opening the preview stops the turntable.
-2. Choose **8K** and watch the 64 tiles fill in. If memory is tight, click **Cancel** or choose **2K**. An 8192 × 8192 RGBA image takes 256 MiB before compression. The browser needs extra memory for the scene, display and PNG encoding.
+1. Frame the terrain in the 3D view and set the light.
+2. Click **2K – 8K**. For a picture of the view as it is, click **Snapshot** instead.
+3. Choose **8K** and wait for the 64 tiles.
+4. Click **1:1** and scroll to look at a slope in its real size.
+5. Click **Fit** to see the whole picture again.
+6. Click **Save PNG**. The area around the terrain is transparent.
 
 ![8K preview](/images/ui/photo8k.webp)
 
-3. Click **1:1** and scroll to inspect a slope. **Fit** restores the complete picture. **Save PNG** preserves transparency around the terrain and includes a credit strip for attributed geographic data.
-
 ![Actual size inspection](/images/ui/photoDetail.webp)
 
-Photo resolution controls image pixels. To add geometric detail, also increase terrain resolution and preview mesh density before opening the photo. In a local mountains test, summed browser working sets rose from 909 MiB before the test to a sampled peak of 2024 MiB during the 8K stage. This sum can count shared pages more than once and excludes dedicated GPU memory.
+- An 8K picture takes about 1 GB more memory in the browser. Choose **2K** when memory is short.
+- The size of the photo changes only its pixels. For more detail in the ground, raise **Resolution** and **On-screen quality** first.
+- A terrain from a real map has its credits at the bottom of the picture.
 
 ## Walk on the terrain {#walk}
 

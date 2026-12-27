@@ -70,3 +70,15 @@ ymirland-cli --home "D:/scratch/YmirLand" list-projects
 ```
 
 Enquanto uma execução usa `--home`, o **Alterar…** fica desligado nas Preferências e a aba explica o motivo.
+
+## Resolução de problemas
+
+| O que você vê | Por quê | Como resolver |
+| --- | --- | --- |
+| Os projetos sumiram depois da troca de pasta | eles não foram copiados para a nova | volte para a pasta antiga: nada foi apagado dela |
+| **Alterar…** está desligado | esta execução usa `--home` | abra o app sem ele |
+
+## Veja também
+
+- [Arquivos de projeto](file-format.md)
+- [Versões de um projeto](../projects/history.md)

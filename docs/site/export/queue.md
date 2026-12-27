@@ -9,21 +9,47 @@ Line up several exports, run them one after the other, and see how much memory e
 3. Click **Run queue** and leave the app open.
 4. Compare the estimated and the measured memory in each report.
 
-## Queue builds {#queue}
+## Queue exports {#queue}
 
-1. Under **History → Builds**, click **Save and queue**. Change the selected node or profile and add another job. Each entry holds a copy of the document and settings at that moment.
-2. Remove a pending job with ×. Click **Run queue** and keep the editor open. Jobs run in order and the queue stops on the first error. Failed entries remain available for retry or cancellation. To change parameters, cancel the job and add a new copy.
-3. Open a build JSON report to inspect timings, options and diagnostics. On failure, check the stage and message. Memory in successful reports measures retained graph arrays.
+1. Open **History → Builds**.
+2. Click **Save and queue**. The entry keeps a copy of the project and of the settings as they are now.
+3. Change the selected node or the settings.
+4. Click **Save and queue** again.
+5. Click **×** on an entry you do not want.
+6. Click **Run queue** and leave the app open. The exports run in order.
 
-## Compare export memory {#build-memory}
+The queue stops at the first error, and the entry stays there for you to run again or cancel. To change its settings, cancel it and add a new one.
 
-1. Open the **Output** tab in Properties. **Estimated peak** includes the active graph, the export process and the package. Try a draft, a smaller area or a different 3D target. A crop still evaluates the full source grid.
-2. Save a job to the queue. Its estimate stays with the saved settings. Run it and open **History → Builds** to compare the blue estimate and green measurement. Both bars use the same scale within each report.
-3. Download the JSON for the byte counts. A negative error_percent means the estimate was too low. **Retained graph** describes arrays held after evaluation. The worker peak also includes temporary arrays and mesh generation.
+## Read a report {#report}
+
+1. In **History → Builds**, open the JSON of an export.
+2. Look at the times and the options it used.
+3. If it failed, read the stage and the message.
+
+## Compare the memory {#build-memory}
+
+1. Open **Properties → Output** and look at **Estimated peak**. It counts the graph, the export and the package.
+2. Try a smaller resolution or another **3D target** and watch the number change. A crop saves little, because the whole terrain is still computed.
+3. Queue the export and run it.
+4. In **History → Builds**, compare the blue bar (estimated) with the green one (measured).
 
 ![Peak memory in three build reports](/images/ui/finished.webp)
 
-The estimate is approximate. Leave headroom for the browser, server, GPU and other programs. The measurement covers one fresh export process. Older reports and some platforms may lack a measurement.
+| In the JSON | What it is |
+| --- | --- |
+| **Retained graph** | the heights, masks and colours kept after the graph is computed |
+| Worker peak | the most memory the export used, with temporary data and the mesh |
+| `error_percent` below zero | the export used more than the estimate |
+
+The estimate is not exact. Leave room for the browser, the app and the other programs.
+
+## Troubleshooting
+
+| What you see | Why | Fix |
+| --- | --- | --- |
+| The queue stopped | an export failed, and the next ones wait | open its report, fix the cause and run the queue again |
+| A queued export has old settings | each entry keeps a copy from the moment it was added | remove it and add it again |
+| A report has no measured memory | it is an older report, or the system does not give the number | run the export again on Windows to compare |
 
 ## Related
 

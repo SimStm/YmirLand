@@ -11,38 +11,53 @@ Change how the terrain looks on screen: style, sun, sky, fog and detail. Nothing
 
 ![The Display card](/images/ui/display.webp)
 
-## Light the full grid and paint erosion {#lighting}
+## Show small relief with light {#lighting}
 
-Choose **Alluvial material** in the library. Select the surface and, in **Display**, lower the on-screen quality to 129. Toggle full-grid lighting to compare the same geometry. Adjust sky occlusion to bring out gullies. Lighting changes shading only. Overhanging surfaces use mesh lighting.
+1. Open **Display** on the 3D view.
+2. Lower **On-screen quality** to 129.
+3. Turn on **Full-grid normals and AO**. The gullies show again, on the same light mesh.
+4. Raise **Sky occlusion** to darken the hollows.
 
 ![Full-grid normals and sky occlusion](/images/ui/lightGrid.webp)
 
-1. Follow the mountain into hydraulic erosion. The two erosion maps take the same **original** height input. Match their rain, evaporation, strength and iterations to the erosion node.
-2. Select an erosion map. Flow sums outgoing water, wear sums material picked up and deposits sum material put down. Suspended sediment is the amount still in the water at the end. Each mask is normalized separately. Flow uses logarithmic compression.
-3. Connect eroded height to A of Alluvial material, flow to B and deposits to the optional mask. Steeper slopes expose rock. Strength controls the dark wet tint and sandy deposits. Try disconnecting the deposit mask.
-4. Feed the same eroded height and material to Surface. Export a 4 × 4 Unity grid. Base color is baked into each tile. The importer does not apply the separate normal and occlusion maps automatically. Scene lighting affects the result.
+Light changes only the look, never the heights. Overhanging cliffs use the light of the mesh.
+
+## Paint what the water did {#alluvial}
+
+1. Save your project and click the **Alluvial material** preset in the **Library**.
+2. Select **Alluvial material**. The eroded height is on **A**, the flow on **B** and the deposits on the mask.
+3. Raise the amount for darker wet ground and more sand. Steep slopes show rock.
+4. Select **Surface** to see it on the terrain.
 
 ![Alluvial graph](/images/ui/alluvial.webp)
 
 ![Unity grid after reload](/images/ui/alluvialUnity.webp)
 
-### Carve broad valleys
+The two maps of the erosion take the **original** height, not the eroded one, and need the same settings as the erosion. See [Erosion maps](../nodes/erosion-maps.md) and [Alluvial material](../nodes/alluvial-material.md).
 
-Select hydraulic erosion. Raise **Broad-scale erosion** to 85. A quarter-resolution pass adds only the elevation change before the full-resolution pass. Zero preserves the original single pass. Choose **Sync erosion and maps** to copy the simulation settings, resolution and strength expression to matching branches sharing the same height and rain mask. Saved phases are excluded. Select Surface again to see the material.
+## Carve broad valleys and keep the maps in step {#broad}
+
+1. Select **Hydraulic erosion**.
+2. Raise **Broad-scale erosion** to 85. A wide erosion runs before the fine one.
+3. Click **Sync erosion and maps**. The maps that take the same height get the same settings.
+4. Select **Surface** again.
 
 ![Broad-scale control and matching branches](/images/ui/hydroSync.webp)
 
-## Adapt the preview to camera distance {#distance}
+Nodes with saved passes are not changed by the button.
 
-1. Choose **Highlands**, set the mesh to 513 × 513 and enable **Distance-based detail**, both in **Display** on the view.
-2. Zoom toward the peak. The triangle counter shows the current count and percentage of the full mesh. The editor keeps more triangles near rough slopes than on flat ground.
-3. Lower the pixel tolerance to protect small features. Raise it to simplify more aggressively. This is an estimate based on camera distance and elevation error. All patches keep their shared edges.
+## Draw fewer triangles far away {#distance}
+
+1. Open **Display** and set **On-screen quality** to 513.
+2. Turn on **Distance-based detail**.
+3. Zoom in on a peak. The counter shows how many triangles are drawn.
+4. Lower **Visual tolerance** to keep small shapes, or raise it to draw less.
 
 ![Distant mesh](/images/ui/lodFar.webp)
 
 ![Closer mesh](/images/ui/lodNear.webp)
 
-The toggle starts off. It changes the preview only. Overhangs keep a fixed mesh. Quick photos capture the current viewport, while 2K–8K photos use the full selected mesh. Exports use the terrain build settings.
+This changes only the view. Large photos (2K to 8K) use the whole mesh, and the export uses the **Resolution** of the terrain.
 
 ## Troubleshooting
 

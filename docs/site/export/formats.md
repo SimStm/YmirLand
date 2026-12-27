@@ -37,6 +37,14 @@ In **Properties → Output**, mark the files to add to the ZIP under **More file
 
 From the command line: `ymirland-cli build-terrain Fjord --formats '["exr","tiff","glb"]'`.
 
+## Troubleshooting
+
+| What you see | Why | Fix |
+| --- | --- | --- |
+| The ZIP has no colour | the final output is a height | use **Surface** as the final output |
+| The mesh looks simpler than the view | the GLB has 513 vertices per side and keeps finer relief in its normal map | lower **Mesh error target**, or use a height file |
+| Heights are wrong in another program | the 16-bit image holds only 0 to 1 | use `height.exr` or `height.tif`, which are in metres |
+
 ## Related
 
 - [Bring heights and models from other programs](../terrain/import.md)

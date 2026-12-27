@@ -46,3 +46,8 @@ contract) is still found and can be called with raw arguments (`argv`), but its 
 ## Programs without a signature {#release}
 
 The downloads are not signed: Windows and macOS ask before the first start ([Install](guide/install.md#installer)). On macOS there is a build for Apple Silicon only, and on Linux only a zip. The app does not update itself.
+
+## Related
+
+- [Troubleshooting](help/troubleshooting.md)
+- [Streets, buildings and trees in Unity](export/unity-city.md)

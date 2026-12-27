@@ -23,48 +23,89 @@ A **Superfície** junta uma altura e uma cor. Normalmente é o último node.
 
 ## Inserir e conectar nodes mais rápido {#quick}
 
-1. Com o ponteiro sobre o grafo, aperte **Tab** ou clique em **+**. Digite o nome ou as iniciais e, se quiser, a
-   intensidade: `er 70` insere **Erosão por rios** em 70. **Enter** insere no ponteiro, já ligado ao node selecionado.
+1. Ponha o ponteiro sobre o grafo e aperte `Tab`, ou clique em **+**.
+2. Digite o nome ou as iniciais. Ponha a intensidade se quiser: `er 70` insere **Erosão por rios** em 70.
+3. Aperte **Enter**. O node aparece no ponteiro, já conectado ao selecionado.
+4. Se uma entrada está marcada no node, ela ainda precisa de uma fonte. Clique em **Conectar para mim** para ligar as entradas livres ao node mais próximo do tipo certo.
 
 ![Inserir node pelo nome](/images/ui/quick-insert.webp)
 
-2. Uma entrada que ainda precisa de fonte aparece marcada no node. **Conectar para mim** liga as entradas livres ao node
-   mais próximo do tipo certo.
-3. A **saída final** é o node com a bandeira; é ela que a exportação grava. O node selecionado só comanda as vistas.
-   Clique com o botão direito num node e escolha **Usar como saída final** para mudar a bandeira.
-4. **Exportar também** põe os mapas de outros nodes no ZIP, na pasta `layers`.
+Cada node tem a própria página, com uma imagem e todos os ajustes: veja [Todos os nodes](../nodes/index.md).
+
+## Escolher o que a exportação grava {#output}
+
+A **saída final** é o node com a bandeira. O node selecionado só muda o que as vistas mostram.
+
+1. Clique com o botão direito no node que você quer exportar.
+2. Escolha **Usar como saída final**. A bandeira passa para ele.
+3. Para mandar os mapas de outros nodes no mesmo ZIP, ligue **Exportar também** em cada um. Eles vão para a pasta `layers`.
 
 ## Comparar erosão na mesma serra {#first}
 
-1. Abra um projeto novo. Use a semente 42, altitude máxima 1600, rugosidade 60 e resolução 513.
-2. Clique em **Cristas** e gire a câmera para ver o perfil. Selecione **Térmica** e aumente a erosão de 4 para 20. Os cumes íngremes cedem material para as encostas.
-3. Alterne entre os dois nodes. A primeira saída preserva o original. Volte a Térmica e restaure 4.
+1. Abra um projeto novo.
+2. Na aba **Terreno**, ponha a semente em 42, a altitude máxima em 1600, a rugosidade em 60 e a resolução em 513.
+3. Clique em **Cristas** e gire a vista 3D para ver o perfil.
+4. Selecione **Térmica**.
+5. Suba a erosão de 4 para 20. Os picos íngremes soltam material nas encostas.
+6. Clique em **Cristas** de novo. Ela não mudou: cada node guarda o próprio resultado.
 
 ## Misturar terraços e cristas {#mix}
 
-1. Com **Térmica** selecionado, procure **Terraços** na Biblioteca e clique para inserir. Use 8 para dividir a altitude em dez intervalos.
-2. Adicione **Misturar**. Arraste da saída de Terraços até **A** e de Cristas até **B**. Também dá para escolher as fontes nas listas de Propriedades.
-3. Experimente o peso de B em 0, 50 e 100. Você verá os degraus, a média e as cristas originais. Uma saída pode alimentar várias entradas. O editor recusa ciclos e tipos incompatíveis.
-4. Arraste os blocos para organizar. Clique com o botão direito para duplicar ou desconectar. Dois cliques em uma ligação de altura inserem um filtro térmico. Ctrl+Z desfaz a edição.
+1. Com **Térmica** selecionado, clique em **Terraços** na **Biblioteca**.
+2. Ponha em 8. A altura é cortada em degraus.
+3. Adicione **Misturar**.
+4. Conecte **Terraços** em **A** e **Cristas** em **B**. Uma saída pode alimentar vários nodes.
+5. Mova o peso de B de 0 a 100. Você vai dos degraus às cristas originais.
+
+| Para fazer isto | Faça assim |
+| --- | --- |
+| mover um node | arraste |
+| duplicar ou desconectar um node | clique com o botão direito nele |
+| pôr uma **Térmica** no meio de uma ligação de altura | clique duas vezes na ligação |
+| desfazer | aperte `Ctrl+Z` |
 
 ## Aplicar uma textura só nos cumes {#branches}
 
-1. Selecione Cristas, adicione **Por altitude** e ajuste o limiar em 65. Veja em 2D onde a máscara fica branca.
-2. Insira **Textura** e importe um PNG ou JPEG em Propriedades. Para trazer sua própria máscara use **Máscara de arquivo**.
-3. Adicione **Superfície**. Ligue Cristas em A, Textura em B e Por altitude em Máscara. Com intensidade máxima, a imagem aparece nas áreas brancas. **Negar máscara** troca cumes por vales.
-4. Para trabalhar com dados reais, importe uma região no mapa e envie ao grafo. Isso substitui o grafo atual por relevo, imagem e superfície. Salve antes para manter as duas versões. Guarde o ZIP geográfico com os créditos e vetores.
+1. Selecione **Cristas** e adicione **Por altitude**.
+2. Ponha o limiar em 65. Na vista 2D, os cumes ficam brancos.
+3. Adicione **Textura** e carregue um PNG ou JPEG em **Propriedades**.
+4. Adicione **Superfície**.
+5. Conecte **Cristas** em **A**, **Textura** em **B** e **Por altitude** em **Máscara**. A imagem aparece só nas áreas brancas.
+6. Adicione **Negar máscara** depois da máscara para trocar cumes por vales.
 
-## Escolher qualidade e exportar {#help}
+Para trazer uma máscara pintada em outro programa, use [Máscara de arquivo](../nodes/mask-file.md).
 
-- **Resolução** define o terreno calculado. **Qualidade na tela**, em **Exibição** na vista, controla a malha exibida, de 65 a 4097 amostras por lado, limitada pela resolução. Comece com 129 e aumente para 513 ao inspecionar uma estrada. Experimente luz, sombras e malha de arame.
-- O limite é de 64 nodes e 8193 amostras por lado ([terrenos grandes](large-terrains.md#large-terrains)). A prévia inicial simplificada pode mudar ao terminar o cálculo.
-- Ctrl+S salva o projeto. Confira se a bandeira está na saída que você quer e use Ctrl+E para exportar um ZIP. Uma saída de altura inclui relevo e materiais. Uma máscara ou textura exporta o raster correspondente. O perfil de rascunho calcula em 257. O recorte regional de altura mantém a densidade original.
+## Escolher a qualidade {#help}
 
-## Reutilizar uma fórmula {#variables}
+1. Trabalhe com a **Resolução** em 513 ou 1025. Este é o terreno calculado e exportado.
+2. Abra **Exibição** na vista e ajuste a **Qualidade na tela**. Esta é só o que você vê.
+3. Suba a qualidade na tela para 513 ou mais para olhar estradas e detalhes pequenos.
+4. Suba a **Resolução** quando o terreno estiver pronto.
 
-Em **Variáveis e resolução**, digite base = roughness / 2. Em **Fórmula da intensidade**, use base + 5. Com rugosidade 60, o resultado é 35. Apague a fórmula para recuperar o slider. Use uma definição por linha, ponto decimal e operadores +, -, * e /. Os nomes seed, relief e roughness são reservados.
+| Limite | Valor |
+| --- | --- |
+| Nodes em um grafo | 64 |
+| Resolução | até 8193 amostras por lado ([terrenos grandes](large-terrains.md#large-terrains)) |
+| Qualidade na tela | de 65 a 4097 amostras por lado, nunca mais que a resolução |
+| Exportação de rascunho | 257 amostras por lado |
 
-Escolha 129 × 129 no node de erosão e 513 × 513 no terreno. O filtro recebe uma grade reduzida e a saída volta à grade do projeto por interpolação bilinear. Reavalie na resolução final porque a escala dos detalhes e do transporte muda.
+A primeira imagem é um rascunho rápido e pode mudar um pouco quando o cálculo termina.
+
+## Controlar a intensidade com uma fórmula {#variables}
+
+1. Abra **Variáveis e resolução** em **Propriedades**.
+2. Digite `base = roughness / 2`. Use uma linha para cada variável.
+3. Em **Fórmula da intensidade**, digite `base + 5`. Com a rugosidade em 60, a intensidade vira 35.
+4. Apague a fórmula para voltar a usar o controle.
+
+As fórmulas usam ponto decimal e os sinais `+`, `-`, `*` e `/`. Os nomes `seed`, `relief` e `roughness` são os valores do terreno.
+
+## Calcular um node em uma grade menor {#node-resolution}
+
+1. Selecione um node lento, como uma erosão.
+2. Em **Variáveis e resolução**, escolha uma resolução menor para ele, como 129 × 129.
+3. Veja o resultado. O node trabalha na grade pequena, e o resultado é ampliado para o tamanho do projeto.
+4. Volte à resolução cheia antes de exportar, porque os detalhes pequenos e o alcance da água mudam com a grade.
 
 ## Resolução de problemas
 

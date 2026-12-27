@@ -24,6 +24,13 @@ ymirland-cli export-project Garden --format csv
 
 Each command saves the file before it answers. A value that does not fit (a `--size` of 150, an unknown `--kind`) is refused and nothing is written.
 
+## Troubleshooting
+
+| What you see | Why | Fix |
+| --- | --- | --- |
+| A command does not find the item | it uses the id, not the name | run `read-project` to see the ids |
+| A value is refused | it is outside the limits | see the limits in [Project files](../guide/file-format.md#items) |
+
 ## Related
 
 - [Project files](../guide/file-format.md)

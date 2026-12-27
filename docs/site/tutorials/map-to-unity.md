@@ -42,7 +42,7 @@ The package builds a map to drive or walk through, not a copy of the real street
 
 | What you see | Why | Fix |
 | --- | --- | --- |
-| "Install YmirLandKit under Assets" | the building modules are not in the project | copy the **YmirLandKit** folder into `Assets` ([Modular facades](../export/unity-city.md#facades)) |
+| "Building modules not found" | the package was copied without its `Kit` folder | extract the whole ZIP and install the package again |
 | "Select the terrain exported from the same geographic area" | `city.json` and the terrain come from different imports | export both from the same import, without a crop |
 | Buildings float or sink near streets | they came before the roads | undo, then import roads first |
 

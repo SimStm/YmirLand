@@ -70,3 +70,15 @@ ymirland-cli --home "D:/scratch/YmirLand" list-projects
 ```
 
 While a run uses `--home`, **Change…** is turned off in Preferences and the tab says why.
+
+## Troubleshooting
+
+| What you see | Why | Fix |
+| --- | --- | --- |
+| The projects are gone after a change of folder | they were not copied to the new one | change back to the old folder: nothing was deleted from it |
+| **Change…** is turned off | this run uses `--home` | open the app without it |
+
+## Related
+
+- [Project files](file-format.md)
+- [Versions of a project](../projects/history.md)
