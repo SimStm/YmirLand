@@ -130,8 +130,10 @@ jobs:
           shown="$("$cli" --version | tr -d '\r')"
           echo "$shown"
           test "$shown" = "YmirLand $VERSION"
-          "$cli" manifest | grep -q '"slug": "ymirland"'
+          # through a file: grep -q closes a pipe at the first match, and the program may still be writing
           mkdir -p smoke
+          "$cli" manifest > smoke/manifest.json
+          grep -q '"slug": "ymirland"' smoke/manifest.json
           "$cli" --home smoke/home new-project Smoke > /dev/null
           # one terrain package: it is built by a second process, the frozen command line itself
           "$cli" --home smoke/home build-terrain Smoke --profile draft --tiles 2 --tile-resolution 65 > smoke/build.json
@@ -140,7 +142,7 @@ jobs:
           test -f "$zip"
           # Python reads the zip: the Windows runner has no unzip command
           python -c "import sys, zipfile; sys.exit(not any('unity/Package/' in n for n in zipfile.ZipFile(sys.argv[1]).namelist()))" "$zip"
-          ls -R smoke | head -40
+          ls -R smoke
       - name: Windows installer
         if: runner.os == 'Windows'
         shell: pwsh
@@ -217,7 +219,8 @@ jobs:
           shown="$("$cli" --version)"
           echo "from the dmg: $shown"
           test "$shown" = "YmirLand $VERSION"
-          "$cli" manifest | grep -q '"slug": "ymirland"'
+          "$cli" manifest > smoke/manifest.json
+          grep -q '"slug": "ymirland"' smoke/manifest.json
           "$cli" --home smoke/dmghome new-project App > /dev/null
           "$cli" --home smoke/dmghome build-terrain App --profile draft --tiles 2 --tile-resolution 65 > /dev/null
           ls smoke/dmghome/projects/App/exports/terrain-*.zip
