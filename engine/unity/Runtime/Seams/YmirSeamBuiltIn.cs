@@ -38,12 +38,12 @@ namespace YmirLand
             if (!YmirSeamDraw.Ready(c)) { if (e != null) Off(c, e); return; }
             if (e == null) eyes[c] = e = new Eye { cmd = new CommandBuffer { name = "Ymir Seam" } };
             if (!e.on) { e.on = true; e.intoTexture = c.forceIntoRenderTexture; e.depth = c.depthTextureMode; c.forceIntoRenderTexture = true; c.depthTextureMode |= DepthTextureMode.Depth; c.AddCommandBuffer(When, e.cmd); }
-            bool forward = c.actualRenderingPath == RenderingPath.Forward; var to = c.targetTexture; int samples = !forward || !c.allowMSAA ? 1 : to ? to.antiAliasing : Mathf.Max(1, QualitySettings.antiAliasing);
+            bool forward = c.actualRenderingPath == RenderingPath.Forward; var to = c.targetTexture; bool many = forward && c.allowMSAA && (to ? to.antiAliasing : QualitySettings.antiAliasing) > 1; // With MSAA the depth of the camera has another number of samples than its colour, but the depth texture always has one.
             e.cmd.Clear();
             YmirSeamDraw.Record(e.cmd, new YmirSeamDraw.View
             {
-                camera = c, color = BuiltinRenderTextureType.CameraTarget, depth = BuiltinRenderTextureType.CameraTarget, width = c.pixelWidth, height = c.pixelHeight, bufferWidth = c.pixelWidth, bufferHeight = c.pixelHeight,
-                depthSamples = samples, colorSamples = 1, format = to && !c.allowHDR ? to.graphicsFormat : SystemInfo.GetGraphicsFormat(c.allowHDR ? DefaultFormat.HDR : DefaultFormat.LDR), projection = GL.GetGPUProjectionMatrix(c.projectionMatrix, true)
+                camera = c, color = BuiltinRenderTextureType.CameraTarget, depth = many ? null : (RenderTargetIdentifier?)BuiltinRenderTextureType.CameraTarget, width = c.pixelWidth, height = c.pixelHeight, bufferWidth = c.pixelWidth, bufferHeight = c.pixelHeight,
+                depthSamples = 1, colorSamples = 1, format = to && !c.allowHDR ? to.graphicsFormat : SystemInfo.GetGraphicsFormat(c.allowHDR ? DefaultFormat.HDR : DefaultFormat.LDR), projection = GL.GetGPUProjectionMatrix(c.projectionMatrix, true)
             });
         }
     }

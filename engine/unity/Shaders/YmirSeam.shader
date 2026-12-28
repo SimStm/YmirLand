@@ -81,16 +81,17 @@ Shader "Hidden/YmirLand/Seam"
             float2 p = min((c + corner) * TILE, _SeamSize.xy) / _SeamSize.xy * 2 - 1;
             o.at = o.reach > 0 ? float4(Turn(p), .5, 1) : float4(0, 0, 0, 1); return o;
         }
+        // The pipeline rounds its positions in another way. Without this step towards the camera, one part in twenty thousand, single pixels lose the depth test and look like a seam.
+        float _SeamId, _SeamWidth;
+        float4 Mesh(float4 p : POSITION) : SV_POSITION { return mul(_SeamVP, float4((mul(unity_ObjectToWorld, float4(p.xyz, 1)).xyz - _SeamEye) * .99995, 1)); }
         ENDHLSL
         Pass
         {
             Name "Ids"
             ZTest LEqual Cull Back Offset 0, -20
             HLSLPROGRAM
-            #pragma vertex V
+            #pragma vertex Mesh
             #pragma fragment F
-            float _SeamId, _SeamWidth;
-            float4 V(float4 p : POSITION) : SV_POSITION { return mul(_SeamVP, float4(mul(unity_ObjectToWorld, float4(p.xyz, 1)).xyz - _SeamEye, 1)); }
             float2 F() : SV_Target { return float2(_SeamId, _SeamWidth); }
             ENDHLSL
         }
@@ -246,7 +247,7 @@ Shader "Hidden/YmirLand/Seam"
             {
                 float2 p = i.at.xy; uint me = Number(Id(p)); float3 here = World(p, Inverse(p));
                 // The nearest seam that the four half size pixels around know.
-                int2 h = int2(p) / 2, side = (int2(p) & 1) * 2 - 1; uint4 best = 0, next = 0; float least = 1e9, second = 1e9; uint k;
+                int2 h = int2(p) >> 1, side = (int2(p) & 1) * 2 - 1; uint4 best = 0, next = 0; float least = 1e9, second = 1e9; uint k;
                 [unroll] for (k = 0; k < 4; k++) { uint4 o = _SeamNear.Load(int3(h + side * int2(k & 1, k >> 1), 0)); if (Has(o, me)) { float3 v = Place(o) - here; float d = dot(v, v); if (d < least) { least = d; best = o; } } }
                 if (best.w == 0) discard; Seam s = Read(best); float width = Width(Id(s.at), Id(s.at + s.way)), scale = Scale(Eye(s.inverse)); if (least > MOST * MOST * width * width) discard; least = sqrt(least);
                 float4 color = _SeamCopy.Load(int3(p, 0)), one = Across(best, p, here, me); float3 soft = Soft(color.rgb), mixed = lerp(soft, one.rgb, one.a);
@@ -257,6 +258,17 @@ Shader "Hidden/YmirLand/Seam"
                 [branch] if (both > .01) { float4 two = Across(next, p, here, me); mixed = lerp(mixed, lerp(soft, two.rgb, two.a), both); one.a = lerp(one.a, two.a, both); }
                 return float4(Hard(mixed), color.a);
             }
+            ENDHLSL
+        }
+        // The same as Ids without a depth buffer: what lies behind the depth texture is hidden. The sign of _SeamZ.x tells which way depth grows. A pass and not a keyword: DrawRenderer does not see a keyword that the CommandBuffer sets.
+        Pass
+        {
+            Name "Ids by texture"
+            Cull Back
+            HLSLPROGRAM
+            #pragma vertex Mesh
+            #pragma fragment F
+            float2 F(float4 at : SV_POSITION) : SV_Target { if ((at.z - Deep(int2(at.xy))) * _SeamZ.x < 0) discard; return float2(_SeamId, _SeamWidth); }
             ENDHLSL
         }
     }

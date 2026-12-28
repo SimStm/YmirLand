@@ -11,7 +11,8 @@ namespace YmirLand
         public struct View
         {
             public Camera camera;
-            public RenderTargetIdentifier color, depth;    // What is drawn on, and the depth that hides the meshes.
+            public RenderTargetIdentifier color;           // What is drawn on.
+            public RenderTargetIdentifier? depth;          // The depth that hides the meshes. Null: it is compared with _CameraDepthTexture instead.
             public RenderTargetIdentifier? depthTexture;   // Null: the pipeline has already set _CameraDepthTexture.
             public int width, height;                      // The part in use.
             public int bufferWidth, bufferHeight;          // The whole buffer (larger in HDRP).
@@ -59,7 +60,9 @@ namespace YmirLand
 
             // The number and the width of the mesh in each pixel.
             cmd.GetTemporaryRT(IdsRT, new RenderTextureDescriptor(v.bufferWidth, v.bufferHeight, GraphicsFormat.R8G8_UNorm, 0) { msaaSamples = v.depthSamples, bindMS = v.depthSamples > 1 }, FilterMode.Point);
-            cmd.SetRenderTarget(IdsRT, v.depth, 0, CubemapFace.Unknown, 0); cmd.SetViewport(new Rect(0, 0, w, h)); cmd.ClearRenderTarget(false, true, Color.clear);
+            if (v.depthTexture.HasValue) cmd.SetGlobalTexture(Depth, v.depthTexture.Value);
+            if (v.depth.HasValue) cmd.SetRenderTarget(IdsRT, v.depth.Value, 0, CubemapFace.Unknown, 0); else cmd.SetRenderTarget(IdsRT);
+            cmd.SetViewport(new Rect(0, 0, w, h)); cmd.ClearRenderTarget(false, true, Color.clear);
             GeometryUtility.CalculateFrustumPlanes(c, planes); int n = 0;
             foreach (var s in YmirSeam.All)
             {
@@ -68,10 +71,10 @@ namespace YmirLand
                 {
                     var r = p.renderer; if (!r || !r.enabled || !r.gameObject.activeInHierarchy || (c.cullingMask >> r.gameObject.layer & 1) == 0 || !GeometryUtility.TestPlanesAABB(planes, r.bounds)) continue;
                     if (!said) { cmd.SetGlobalFloat(Id, n / 255f); cmd.SetGlobalFloat(Width, Mathf.Min(s.width, .4f * s.size)); said = true; }
-                    foreach (int k in p.solid) cmd.DrawRenderer(r, mat, k, 0);
+                    foreach (int k in p.solid) cmd.DrawRenderer(r, mat, k, v.depth.HasValue ? 0 : 7);
                 }
             }
-            cmd.SetGlobalTexture(Ids, IdsRT); if (v.depthTexture.HasValue) cmd.SetGlobalTexture(Depth, v.depthTexture.Value);
+            cmd.SetGlobalTexture(Ids, IdsRT);
 
             // Half size: where two meshes touch.
             int hw = (w + 1) / 2, hh = (h + 1) / 2; var half = new RenderTextureDescriptor(hw, hh, GraphicsFormat.R16G16B16A16_UInt, 0); cmd.GetTemporaryRT(NearA, half, FilterMode.Point); cmd.GetTemporaryRT(NearB, half, FilterMode.Point);
