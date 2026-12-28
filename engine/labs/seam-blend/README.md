@@ -1,5 +1,7 @@
 # Seam blend prototype
 
+The version for the package is in `engine/unity/Runtime/Seams/` and `engine/unity/Shaders/YmirSeam.shader`: one shader and one drawing code for Built-in, URP and HDRP. This folder stays as the reference to compare with.
+
 First version of an effect that hides the line where two meshes touch, or where a mesh touches the ground. It is kept here as the starting point of the work in this branch. It is not part of the Unity package in `engine/unity/`, and Unity never imports this folder.
 
 Delete this folder before the branch goes to `main`: the desktop programs carry the whole `engine/` folder.
@@ -15,6 +17,7 @@ Everything is decided in the world, not on the screen, so the blend stays still 
 | `Seams.unity` | The test scene |
 | `Editor/Valley.cs` | Builds the scene and takes the pictures |
 | `Editor/SeamMotion.cs`, `Editor/motion.py` | Move the camera in small steps and measure how much the colour of each point changes |
+| `Editor/SeamFlick.cs` | Draws the same camera path with the effect and the shadows on and off, to find what makes a corner blink |
 | `Editor/SeamPrice.cs` | Measures the cost |
 
 Extra cost on an RTX 3060 Ti at 2560x1440: 0.26 ms in the normal scene, 0.93 ms with a rock against the camera, 1.31 ms with the seam filling the view, 0.09 ms from far away.
