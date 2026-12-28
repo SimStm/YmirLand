@@ -17,7 +17,7 @@ Everything is decided in the world, not on the screen, so the blend stays still 
 | `Seams.unity` | The test scene |
 | `Editor/Valley.cs` | Builds the scene and takes the pictures |
 | `Editor/SeamMotion.cs`, `Editor/motion.py` | Move the camera in small steps and measure how much the colour of each point changes |
-| `Editor/SeamFlick.cs` | Draws the same camera path with the effect and the shadows on and off, to find what makes a corner blink |
+| `Editor/SeamFlick.cs`, `Editor/flick.py` | Draws the same camera path with the effect and the shadows on and off, to find what makes a corner blink |
 | `Editor/SeamPrice.cs` | Measures the cost |
 
 Extra cost on an RTX 3060 Ti at 2560x1440: 0.26 ms in the normal scene, 0.93 ms with a rock against the camera, 1.31 ms with the seam filling the view, 0.09 ms from far away.
