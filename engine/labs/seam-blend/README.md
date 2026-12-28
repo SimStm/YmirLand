@@ -6,14 +6,18 @@ Delete this folder before the branch goes to `main`: the desktop programs carry 
 
 Works only in URP 17 (Unity 6000.6). Each marked mesh writes a number of its own to a small screen texture; where the number changes and the depths touch, the picture is mirrored across the seam and mixed with noise, before the transparent objects.
 
+Everything is decided in the world, not on the screen, so the blend stays still while the camera moves, with any kind of anti-aliasing or none.
+
 | File | What it is |
 | --- | --- |
 | `SeamBlend.cs` | The component that marks an object, and the render pass (Render Graph) |
-| `SeamBlend.shader` | The five shader passes: numbers, tiles, grown tiles, copy and blend |
+| `SeamBlend.shader` | The shader passes: numbers, find the seams, tiles, grown tiles, spread (each pixel learns the nearest seam in the world), copy and blend |
 | `Seams.unity` | The test scene |
-| `Editor/Valley.cs` | Builds the scene, takes the pictures and measures the cost |
+| `Editor/Valley.cs` | Builds the scene and takes the pictures |
+| `Editor/SeamMotion.cs`, `Editor/motion.py` | Move the camera in small steps and measure how much the colour of each point changes |
+| `Editor/SeamPrice.cs` | Measures the cost |
 
-Extra cost on an RTX 3060 Ti at 2560x1440: 0.67 ms in the normal scene, 1.52 ms with a rock against the camera, 0.36 ms from far away.
+Extra cost on an RTX 3060 Ti at 2560x1440: 0.26 ms in the normal scene, 0.93 ms with a rock against the camera, 1.31 ms with the seam filling the view, 0.09 ms from far away.
 
 ## What is missing on purpose
 
