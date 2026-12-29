@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+Nothing yet.
+
+## 1.1.0 — 2026-12-29
+
 - Extracted roads keep the numbers of their routes (I 1, BR-116) from Overture too, beside the street name.
 - **Terrain Builder** in Unity: one window to import a terrain or a heightmap of any program, change heights without seams, paint textures by rules and check the result. ([terrain-builder](knowledge/changes/2026-12-29/terrain-builder/README.md))
 - Terrain that loads by distance in Unity: one scene for each tile, with its roads and buildings, and a light horizon. ([unity-streaming](knowledge/changes/2026-12-29/unity-streaming/README.md))
