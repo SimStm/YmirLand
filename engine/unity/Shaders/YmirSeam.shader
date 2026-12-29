@@ -49,15 +49,15 @@ Shader "Hidden/YmirLand/Seam"
         float3 Seen(float2 p) { p = floor(clamp(p, 0, _SeamSize.xy - 1)) + .5; return World(p, Inverse(p)); }
         float2 Screen(float3 w) { float4 c = mul(_SeamVP, float4(w, 1)); return (Turn(c.xy / c.w) * .5 + .5) * _SeamSize.xy; }
 
-        // A seam: the pixel before it, the way to the pixel after it (right or up the rows), the depth (1 / metres), how much the surfaces touch (four levels), and the numbers of both meshes. Zero is no seam.
+        // A seam: the pixel before it, the way to the pixel after it (right or up the rows), the depth (1 / metres), how much the surfaces touch (64 levels: with few of them the blend jumps while the camera moves), and the numbers of both meshes. Zero is no seam.
         struct Seam { float2 at, way; float inverse, touch; uint before, after; };
-        uint4 Pack(Seam s) { uint t = min(3, (uint)(s.touch * 4)); return uint4((uint)s.at.x | (s.way.y > .5 ? 0x8000u : 0u), (uint)s.at.y | (t & 1) << 15, f32tof16(s.inverse) | (t >> 1) << 15, s.before | s.after << 8); }
-        Seam Read(uint4 v) { Seam s; s.at = float2(v.xy & 0x7fffu) + .5; s.way = v.x & 0x8000u ? float2(0, 1) : float2(1, 0); s.inverse = f16tof32(v.z & 0x7fffu); s.touch = ((v.y >> 15 | (v.z >> 15) << 1) + .5) / 3.5; s.before = v.w & 255; s.after = v.w >> 8; return s; }
+        uint4 Pack(Seam s) { uint t = min(63, (uint)(s.touch * 64)); return uint4((uint)s.at.x | (t & 3) << 13 | (s.way.y > .5 ? 0x8000u : 0u), (uint)s.at.y | (t >> 2 & 7) << 13, f32tof16(s.inverse) | (t >> 5) << 15, s.before | s.after << 8); }
+        Seam Read(uint4 v) { Seam s; s.at = float2(v.xy & 0x1fffu) + .5; s.way = v.x & 0x8000u ? float2(0, 1) : float2(1, 0); s.inverse = f16tof32(v.z & 0x7fffu); s.touch = ((v.x >> 13 & 3) | (v.y >> 13) << 2 | (v.z >> 15) << 5) / 63.; s.before = v.w & 255; s.after = v.w >> 8; return s; }
         bool Has(uint4 v, uint id) { return v.w != 0 && ((v.w & 255) == id || (v.w >> 8) == id); }
         float3 Place(uint4 v) { Seam s = Read(v); return World(s.at + .5 * s.way, s.inverse); }
         // The narrower of the two; ground that is not marked follows the mesh.
         float Width(float2 a, float2 b) { return a.x > 0 && b.x > 0 ? min(a.y, b.y) : max(a.y, b.y); }
-        // One when the two surfaces meet there, zero when one only passes in front of the other. Each side is carried on to the seam in a straight line.
+        // One when the two surfaces meet there, zero when one only passes in front of the other. Each side is carried on to the seam in a straight line; what it bends counts as a gap, or the outline of a round rock would seem to touch the ground far behind it.
         // With MSAA the depth of an edge pixel is the nearest of its samples, which may be of the other mesh: there each side is read one pixel further from the seam, and only where all the samples are of one mesh.
         #ifdef SEAM_MS
         #define BACK 1
@@ -70,7 +70,8 @@ Shader "Hidden/YmirLand/Seam"
         {
             float2 p0 = at - BACK * way, p1 = at + (1 + BACK) * way; if (BACK && !(Whole(p0, a.x) && Whole(p1, b.x))) return 0;
             float z0 = Inverse(p0), z1 = Inverse(p1), y0 = Whole(p0 - way, a.x) ? Inverse(p0 - way) : z0, y1 = Whole(p1 + way, b.x) ? Inverse(p1 + way) : z1, eye = Eye(z0);
-            float gap = min(abs(Eye(z0) - Eye(z1)), abs(Eye(z0 + (.5 + BACK) * (z0 - y0)) - Eye(z1 + (.5 + BACK) * (z1 - y1)))); return saturate(2 - gap / (.06 * width + 2 / Scale(eye)));
+            float x0 = Whole(p0 - 2 * way, a.x) ? Inverse(p0 - 2 * way) : 2 * y0 - z0, x1 = Whole(p1 + 2 * way, b.x) ? Inverse(p1 + 2 * way) : 2 * y1 - z1, bend = 2 * (abs(z0 - 2 * y0 + x0) + abs(z1 - 2 * y1 + x1)) * eye * eye;
+            float gap = min(abs(Eye(z0) - Eye(z1)), abs(Eye(z0 + (.5 + BACK) * (z0 - y0)) - Eye(z1 + (.5 + BACK) * (z1 - y1))) + bend); return saturate(2 - gap / (.06 * width + 2 / Scale(eye)));
         }
         struct Square { float4 at : SV_POSITION; nointerpolation float reach : TEXCOORD0; };
         float4 Full(uint i : SV_VertexID) : SV_POSITION { return float4(i == 1 ? 3 : -1, i == 2 ? 3 : -1, .5, 1); }
@@ -217,11 +218,16 @@ Shader "Hidden/YmirLand/Seam"
             float4 Across(uint4 v, float2 p, float3 here, uint me)
             {
                 Seam s = Read(v); float width = Width(Id(s.at), Id(s.at + s.way)), pixel = 1 / Scale(Eye(s.inverse));
-                // The seam as a straight line: the seams that two pixels further along know give its way, and take out the steps of the pixels.
+                // The seam as a straight line: the seams that two pixels further along know give its way, and take out the steps of the pixels. Too near to each other they would turn the line with every step of the camera; a small mesh has only a short line. A true curve is followed, a step of one pixel is not.
                 float3 seam = Place(v), foot = seam; float2 to = s.at + .5 * s.way - p; float least = distance(seam, here), away = length(to); if (least > MOST * width) return 0; to = away > 3 ? to / away : (s.before == me ? s.way : -s.way);
-                float2 along = float2(-to.y, to.x) * max(6, .5 * away); uint4 l = _SeamNear.Load(int3((p + along) * .5, 0)), r = _SeamNear.Load(int3((p - along) * .5, 0));
-                bool okL = Has(l, s.before) && Has(l, s.after), okR = Has(r, s.before) && Has(r, s.after); float3 sl = okL ? Place(l) : seam, sr = okR ? Place(r) : seam, line3 = sl - sr; float size = length(line3);
-                if (size > pixel) { line3 /= size; float3 middle = (sl + sr + seam) / 3, on = middle + line3 * dot(here - middle, line3); foot = lerp(on, seam, smoothstep(.5, 1, distance(on, seam) / (least + 3 * pixel))); }
+                float apart = max(clamp(width / pixel, 6, _SeamSize.y / 30), .5 * away); float3 sl = seam, sr = seam, line3 = 0; float size = 0, touch = s.touch * 2;
+                // Right beside the seam the way to it is only known as across or up, so the line may lie the other way: then that one is asked too.
+                [loop] for (int turn = 0; turn < 2 && size < .5 * apart * pixel; turn++)
+                {
+                    float2 along = (turn ? to : float2(-to.y, to.x)) * apart; uint4 l = _SeamNear.Load(int3((p + along) * .5, 0)), r = _SeamNear.Load(int3((p - along) * .5, 0)); if (!(Has(l, s.before) && Has(l, s.after))) l = v; if (!(Has(r, s.before) && Has(r, s.after))) r = v;
+                    float3 pl = Place(l), pr = Place(r); float wide = distance(pl, pr); if (wide > size) { size = wide; sl = pl; sr = pr; line3 = pl - pr; touch = Read(l).touch + Read(r).touch; }
+                }
+                if (size > pixel) { line3 /= size; float3 middle = sl + line3 * dot(seam - sl, line3), bow = seam - middle; middle += bow * lerp(.33, 1, smoothstep(1, 3, length(bow) / pixel)); float3 on = middle + line3 * dot(here - middle, line3); foot = lerp(on, seam, smoothstep(.5, 1, distance(on, seam) / (least + 3 * pixel))); }
                 else line3 = normalize(cross(here - seam + 1e-5, -seam));
                 float d = distance(here, foot), reach = min(width, _SeamSet.z * pixel / MOST) * lerp(1, .25 + .66 * Noise((here + _SeamEye) * 2.2 / width) + .44 * Noise((here + _SeamEye) * 7.7 / width), _SeamSet.x); if (d >= reach) return 0;
                 // The mirror: as far from the seam as this pixel, at a right angle to it, on the surface of the other mesh. What hides that place, or lies far behind it, is not the mirror: then the search comes back to the seam.
@@ -231,7 +237,9 @@ Shader "Hidden/YmirLand/Seam"
                 u = Seen(q) - foot; if (Number(Id(q)) != other || dot(u, u) >= most * most) { q = f + n * 1.5; u = Seen(q) - foot; if (Number(Id(q)) != other || dot(u, u) >= most * most) return 0; }
                 // Two surfaces that go on into each other take the whole width, a corner of ninety degrees takes two thirds: there the eye expects an edge.
                 float3 own = here - foot; own -= line3 * dot(own, line3); u -= line3 * dot(u, line3); reach *= lerp(1, .67, saturate(1 + dot(normalize(own + 1e-6), normalize(u + 1e-6)))); float w = saturate(1 - d / max(reach, 1e-4)); if (w <= 0) return 0;
-                w *= (s.touch + (okL ? Read(l).touch : s.touch) + (okR ? Read(r).touch : s.touch)) / 3;
+                w *= (s.touch + touch) / 3;
+                // A contact counts by how much of its line is there: a lone pixel at the outline of a mesh comes and goes. And it counts less towards the edge of the screen, so nothing is left to lose when it, or its mirror, goes out.
+                float2 rim = min(min(f, _SeamSize.xy - f), min(q, _SeamSize.xy - q)); w *= smoothstep(0, 1, size / (apart * pixel)) * smoothstep(0, 1, min(rim.x, rim.y) / (.07 * _SeamSize.y));
                 // Further from the seam the mirror gets softer: the mean of five places. One place alone would shimmer when it moves by part of a pixel.
                 // A smooth read mixes four pixels: beside something nearer to the camera only the pixel itself is read.
                 float2 g = floor(q - .5) + .5; float4 z = float4(Inverse(g), Inverse(g + float2(1, 0)), Inverse(g + float2(0, 1)), Inverse(g + 1)); float close = Eye(max(max(z.x, z.y), max(z.z, z.w))), far = Eye(min(min(z.x, z.y), min(z.z, z.w))), deep = .5 * width + 4 * pixel, spread = .12 * d / pixel;
