@@ -31,7 +31,7 @@ O pacote monta um mapa para dirigir ou andar, não uma cópia da rua real: as ru
 
 ## Na Unity {#unity}
 
-1. Abra **Window → Package Manager**, clique em **+** e escolha **Install package from disk**. Selecione `unity/Package/package.json`.
+1. Abra **Window → Package Manager**, clique em **+** e escolha **Install package from disk**. Selecione `unity/Package/package.json`. Ele também instala [pelo GitHub](../export/unity-terrain.md#install).
 2. Escolha **Tools → YmirLand → Import Terrain Grid** e abra `unity/terrain.json`. O chão aparece com a foto aérea.
 3. Selecione o objeto novo da grade. Escolha **Import Road Splines** e abra o `city.json`.
 4. Com a grade selecionada, escolha **Import Modular Buildings** e abra o mesmo arquivo.

@@ -31,7 +31,7 @@ The package builds a map to drive or walk through, not a copy of the real street
 
 ## In Unity {#unity}
 
-1. Open **Window → Package Manager**, click **+** and choose **Install package from disk**. Select `unity/Package/package.json`.
+1. Open **Window → Package Manager**, click **+** and choose **Install package from disk**. Select `unity/Package/package.json`. It also installs [from GitHub](../export/unity-terrain.md#install).
 2. Choose **Tools → YmirLand → Import Terrain Grid** and open `unity/terrain.json`. The ground appears with the aerial photo.
 3. Select the new grid object. Choose **Import Road Splines** and open `city.json`.
 4. With the grid selected, choose **Import Modular Buildings** and open the same file.

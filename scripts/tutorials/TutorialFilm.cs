@@ -20,8 +20,8 @@ public static class TutorialFilm
     {
         ShaderUtil.allowAsyncCompilation=false;
         PlayerSettings.colorSpace=ColorSpace.Linear;
-        foreach(var old in AssetDatabase.GetSubFolders("Assets"))
-            if(System.Text.RegularExpressions.Regex.IsMatch(old,@"\AAssets/YmirLand (City|Terrain)( \d+)?\z")) AssetDatabase.DeleteAsset(old);
+        foreach(var old in AssetDatabase.GetSubFolders(YmirLand.Editor.Places.Output))
+            if(System.Text.RegularExpressions.Regex.IsMatch(old,@"\AAssets/SIMSDEV/YmirLand/(City|Roads|Terrain)( \d+)?\z")) AssetDatabase.DeleteAsset(old);
         string work=Path.GetFullPath(Path.Combine(Application.dataPath,"../..")), folder=Path.Combine(work,"Fixture"), city=Path.Combine(folder,"city.json");
         root=Path.Combine(work,"Frames");
         if(Directory.Exists(root)) Directory.Delete(root,true);

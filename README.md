@@ -15,7 +15,7 @@ Get the [latest release](https://github.com/SimStm/YmirLand/releases/latest), or
 | Windows x64 | `ymirland-<version>-windows-x64-setup.exe` (no administrator needed) or the `.zip` |
 | macOS, Apple Silicon | `ymirland-<version>-macos-arm64.dmg` or the `.zip` |
 | Linux x64 | `ymirland-<version>-linux-x64.zip` |
-| Unity | `YmirLand-Unity-<version>.zip`, the MIT package on its own; terrain exports already include it |
+| Unity | in the Package Manager, **Install package from git URL**: `https://github.com/SimStm/YmirLand.git?path=/engine/unity`. Or `YmirLand-Unity-<version>.zip`; terrain exports already include it |
 
 The programs are not signed yet: Windows SmartScreen asks once (**More info > Run anyway**), and macOS asks for **System Settings > Privacy & Security > Open Anyway**. `SHA256SUMS.txt` lists the checksums. Documentation: [forge.sims.dev.br/ymirland/docs](https://forge.sims.dev.br/ymirland/docs/).
 

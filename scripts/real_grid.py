@@ -80,9 +80,9 @@ keys=["road_asphalt_new","road_gravel","road_rural_dirt","road_cobblestone",
 with zipfile.ZipFile(archive,"a") as bundle:
     bundle.write(root/"engine/unity/README.md","README.md")
     bundle.write(fixture/"city.json","city.json")
-    bundle.write(root/"out/city-kit/kit.json","YmirLandKit/kit.json")
+    bundle.write(root/"out/city-kit/kit.json","SIMSDEV/YmirLand/Kit/kit.json")
     for kit in (root/"out/city-kit").glob("*/kit.fbx"):
-        name=f"YmirLandKit/{kit.parent.name}/kit.fbx"
+        name=f"SIMSDEV/YmirLand/Kit/{kit.parent.name}/kit.fbx"
         (project/"Assets"/name).parent.mkdir(parents=True,exist_ok=True)
         shutil.copyfile(kit,project/"Assets"/name)
         bundle.write(kit,name)
@@ -98,7 +98,7 @@ with zipfile.ZipFile(archive,"a") as bundle:
 with zipfile.ZipFile(archive) as bundle:
     bundle.extractall(fixture)
 (project/"ProjectSettings/ProjectVersion.txt").write_text("m_EditorVersion: 6000.6.10f1\n",encoding="utf8")
-manifest={"dependencies":{"com.simsdev.ymirland":"file:../../Fixture/unity/Package"}}
+manifest={"dependencies":{"br.dev.sims.ymirland.importer":"file:../../Fixture/unity/Package"}}
 (project/"Packages/manifest.json").write_text(json.dumps(manifest),encoding="utf8")
 summary=dict(source=result["metadata"].get("vector_source"),width_m=city["frame"]["width_m"],
              buildings=len(city["buildings"]),roads=len(city["roads"]),trees=len(city["vegetation"]["instances"]),

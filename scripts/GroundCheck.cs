@@ -21,7 +21,7 @@ public static class GroundCheck
         CityImporter.ArcadeLook=CityImporter.StreetLook.Japan; Check(CityImporter.LookOf(-23.55,-46.63)==CityImporter.StreetLook.Japan,"chosen look wins"); CityImporter.ArcadeLook=CityImporter.StreetLook.Automatic;
 
         EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects);
-        foreach(var old in AssetDatabase.GetSubFolders("Assets")) if(old.StartsWith("Assets/YmirLand Terrain")) AssetDatabase.DeleteAsset(old);
+        foreach(var old in AssetDatabase.GetSubFolders(YmirLand.Editor.Places.Output)) if(old.StartsWith(YmirLand.Editor.Places.Output+"/Terrain")) AssetDatabase.DeleteAsset(old);
         string fixture=Environment.GetEnvironmentVariable("YMIR_FIXTURE")??Path.GetFullPath(Path.Combine(Application.dataPath,"../../Fixture"));
         var grid=TerrainImporter.Import(Path.Combine(fixture,"unity/terrain.json"));
         string pipe=GraphicsSettings.currentRenderPipeline ? GraphicsSettings.currentRenderPipeline.GetType().Name.Substring(0,4) : "BuiltIn", shots=Path.GetFullPath(Path.Combine(Application.dataPath,"../../shots"));

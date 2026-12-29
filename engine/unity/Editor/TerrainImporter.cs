@@ -255,11 +255,8 @@ namespace YmirLand.Editor
             string folder = Path.Combine(Path.GetDirectoryName(path), "tiles");
             Check(spec, folder);
             Snap(spec);
-            string output = AssetDatabase.GenerateUniqueAssetPath("Assets/YmirLand Terrain");
-            string guid = AssetDatabase.CreateFolder("Assets", Path.GetFileName(output));
-            if (string.IsNullOrEmpty(guid)) throw new IOException("Could not create terrain asset folder");
-            output = AssetDatabase.GUIDToAssetPath(guid);
-            var root = new GameObject(Path.GetFileName(output));
+            string output = Places.NewFolder("Terrain");
+            var root = new GameObject("YmirLand " + Path.GetFileName(output));
             using var job = new ImportJob("terrain", Stages(spec));
             try
             {

@@ -96,7 +96,7 @@ The texture repeats every 4 m. In `metallic_smoothness.png`, red is metallic and
 2. Wait: a dense neighbourhood of 1 km takes a few minutes.
 3. Look at the children of a building. Each mesh groups the modules with one finish. Importing again makes a separate group.
 
-The modules come inside the package, in seven styles. To use your own, put a `YmirLandKit` folder with the same style folders and names in `Assets`: it wins over the package.
+The modules come inside the package, in seven styles. To use your own, put a `Kit` folder with the same style folders and names in `Assets/SIMSDEV/YmirLand`: it wins over the package. An `Assets/YmirLandKit` made before still works.
 
 **Import City Buildings** makes plain boxes with flat roofs instead. It is faster, and enough for a view from far away.
 

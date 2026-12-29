@@ -73,8 +73,14 @@ You can click **Cancel** or close the app. Import again with the same settings, 
 
 1. Open your project in Unity.
 2. Choose **Window → Package Manager**.
-3. Click **+** and choose **Install package from disk**.
-4. In the folder you extracted, choose `unity/Package/package.json`.
+3. Click **+** and choose **Install package from git URL**.
+4. Paste the address below and click **Install**.
+
+```text
+https://github.com/SimStm/YmirLand.git?path=/engine/unity
+```
+
+It needs [Git](https://git-scm.com/downloads). Without it, choose **Install package from disk** and pick `unity/Package/package.json` in the folder you extracted.
 
 ![The YmirLand package in the Package Manager](/images/ui/giant-package.webp)
 

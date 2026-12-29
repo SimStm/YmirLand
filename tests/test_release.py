@@ -67,7 +67,7 @@ def test_apply_writes_the_version_everywhere(tmp_path, monkeypatch):
     init = tmp_path / "__init__.py"
     init.write_text('"""x"""\n\n__version__ = "0.1.0"\nAPP_NAME = "YmirLand"\n', encoding="utf-8")
     unity = tmp_path / "package.json"
-    unity.write_text('{\n  "name": "com.simsdev.ymirland",\n  "version": "0.1.0"\n}\n', encoding="utf-8")
+    unity.write_text('{\n  "name": "br.dev.sims.ymirland.importer",\n  "version": "0.1.0"\n}\n', encoding="utf-8")
     log = tmp_path / "CHANGELOG.md"
     log.write_text(LOG, encoding="utf-8")
     monkeypatch.setattr(release, "INIT", str(init))

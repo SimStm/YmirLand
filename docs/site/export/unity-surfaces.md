@@ -6,7 +6,7 @@ A texture that repeats shows a pattern on walls, squares and wide ground. The **
 
 ## TL;DR
 
-1. Install the package: **Window → Package Manager → + → Install package from disk**. Pick `unity/Package/package.json` of an export, or `package.json` of the `YmirLand-Unity` ZIP on the [releases page](https://github.com/SimStm/YmirLand/releases).
+1. [Install the package](unity-terrain.md#install): `https://github.com/SimStm/YmirLand.git?path=/engine/unity`.
 2. Create a material and choose the shader **Ymir/Surface**.
 3. Bricks and slabs: **Pieces**. Grass, dirt, gravel and asphalt: **Cells**. Large stones seen from close: **Blend**.
 4. With a height map, turn on **Show Relief**.
@@ -110,5 +110,6 @@ Relief fades out by itself where it is smaller than a pixel. **Smallest Relief i
 ## Related
 
 - [Unity terrain](unity-terrain.md)
+- [Hide where meshes meet in Unity](unity-blending.md)
 - [Streets, buildings and trees in Unity](unity-city.md)
 - [Limitations](../limitations.md)

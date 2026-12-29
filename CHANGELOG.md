@@ -11,7 +11,12 @@
 - Unity: grids of up to 65,537 samples, and roads that stay precise hundreds of kilometres from the corner of the terrain. From 50,000 roads on they are joined by tile and pavement, without splines, so a whole country fits in memory.
 - Documentation: [Giant maps](docs/site/maps/giant-maps.md), a whole country step by step, from the map to Unity, with all of Japan as the example.
 - The Unity export of a whole country no longer spends half an hour on the land classes: they are read in one pass, in about two minutes for Japan.
+- **The Unity package is now called `br.dev.sims.ymirland.importer`** and installs straight from GitHub, in Window → Package Manager → Install package from git URL. Coming from `com.simsdev.ymirland`: remove it first. Scenes made with it keep working. ([unity-package-name](knowledge/changes/2026-12-29/unity-package-name/README.md))
+- Unity: everything the importer makes goes to `Assets/SIMSDEV/YmirLand`, instead of new folders at the top of the project. Folders made before stay where they are.
 - Roads and buildings of a dense city are asked for again when the main source is slow, instead of stopping with "Response too large".
+- Meshes that meet without a hard line in Unity: **Ymir Seam** blends any rocks that touch, and **Blend with the Ground** in Ymir/Surface lets the look of a terrain climb a mesh that stands on it, in URP, HDRP and Built-in. ([unity-blending](knowledge/changes/2026-12-29/unity-blending/README.md))
+- Built-in: meshes with **Ymir/Surface** no longer turn black on some faces when Unity joins them in one draw.
+- Terrain in Unity: a layer set to repeat as it is, without turning, is no longer shifted from where Unity places it.
 
 ## 1.1.0 — 2026-12-29
 

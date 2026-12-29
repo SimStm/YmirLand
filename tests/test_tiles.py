@@ -26,7 +26,7 @@ def test_grid(count,extent):
     with zipfile.ZipFile(io.BytesIO(files(SOURCE,**options))) as archive:
         spec=json.loads(archive.read("unity/terrain.json"))
         assert spec==json.loads(archive.read("manifest.json"))["unity"]
-        assert json.loads(archive.read("unity/Package/package.json"))["name"]=="com.simsdev.ymirland"
+        assert json.loads(archive.read("unity/Package/package.json"))["name"]=="br.dev.sims.ymirland.importer"
         for file in ("Runtime/TerrainGrid.cs","Editor/TerrainImporter.cs","LICENSE.md","Kit/house/kit.fbx","Kit/house/kit.fbx.meta",
                      "Shaders/YmirTerrain.shader","Shaders/YmirTerrainCore.hlsl","Shaders/YmirTerrainBuiltIn.cginc",
                      "Shaders/Graphs/Ymir Break Tiling.shadersubgraph","Ground/rock_color.jpg","Ground/rock_mask.png"):

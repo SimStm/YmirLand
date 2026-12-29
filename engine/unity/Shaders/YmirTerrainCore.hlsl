@@ -120,7 +120,7 @@ float YmirHeight(uint n, YmirLayer l, YmirPoint p, float turn, float side)
     [loop] for (int a = 0; a < 3; a++) [branch] if (axes[a] > 0)
     {
         float2 uv, dx, dy; YmirPlane(p, a, l.st, uv, dx, dy); float2 c0, c1, c2; float3 part; YmirTileWeights(uv, dx, dy, _Cells, _Seam, _Ragged, c0, c1, c2, part); YmirWhole(turn, c0, part);
-        [loop] for (int k = 0; k < 3; k++) [branch] if (part[k] > 0) { YmirTileRead r = YmirTileCell(k == 0 ? c0 : k == 1 ? c1 : c2, uv, dx, dy, YmirAmount(a, turn), 1); float h = YmirMask(n, r).b; sum = lerp(sum, h, YmirWins(axes[a] * part[k], h, best)); }
+        [loop] for (int k = 0; k < 3; k++) [branch] if (part[k] > 0) { YmirTileRead r = YmirTileCell(k == 0 ? c0 : k == 1 ? c1 : c2, uv, dx, dy, YmirAmount(a, turn), 1); if (turn < 0) r.uv = uv; float h = YmirMask(n, r).b; sum = lerp(sum, h, YmirWins(axes[a] * part[k], h, best)); }
     }
     return (sum - YmirMean(n)) * l.remap.b;
 }
@@ -133,7 +133,7 @@ void YmirAdd(inout YmirLook look, float share, uint n, YmirLayer l, YmirPoint p,
         float2 uv, dx, dy; YmirPlane(p, a, l.st, uv, dx, dy); float2 c0, c1, c2; float3 part; YmirTileWeights(uv, dx, dy, _Cells, _Seam, _Ragged, c0, c1, c2, part); YmirWhole(turn, c0, part);
         [loop] for (int k = 0; k < 3; k++) [branch] if (part[k] > 0)
         {
-            YmirTileRead r = YmirTileCell(k == 0 ? c0 : k == 1 ? c1 : c2, uv, dx, dy, YmirAmount(a, turn), 1);
+            YmirTileRead r = YmirTileCell(k == 0 ? c0 : k == 1 ? c1 : c2, uv, dx, dy, YmirAmount(a, turn), 1); if (turn < 0) r.uv = uv; // As it is: not shifted either.
         #ifdef _RELIEF
             [branch] if (l.hasMask > .5 && depth > 0) r.uv = YmirSink(n, p, a, l.st, r, depth);
         #endif

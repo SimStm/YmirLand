@@ -568,10 +568,7 @@ namespace YmirLand.Editor
                     throw;
                 }
             }
-            var output=AssetDatabase.GenerateUniqueAssetPath("Assets/YmirLand City");
-            string guid=AssetDatabase.CreateFolder("Assets",Path.GetFileName(output));
-            if (string.IsNullOrEmpty(guid)) throw new IOException("Cannot create city assets.");
-            output=AssetDatabase.GUIDToAssetPath(guid);
+            var output=Places.NewFolder(roads?"Roads":"City");
             var root=new GameObject(roads?"YmirLand Roads":"YmirLand City");
             root.transform.SetParent(grid.transform,false);
             // An active spline container listens to the changes of every spline, so thousands of roads would each be told

@@ -408,7 +408,7 @@ namespace YmirLand.Editor
             ruleList.Add(box);
         }
 
-        static Texture Thumb(GroundSet.Rule rule) => rule.layer?rule.layer.diffuseTexture:AssetDatabase.LoadAssetAtPath<Texture2D>("Packages/com.simsdev.ymirland/Ground/"+rule.builtIn+"_color.jpg");
+        static Texture Thumb(GroundSet.Rule rule) => rule.layer?rule.layer.diffuseTexture:AssetDatabase.LoadAssetAtPath<Texture2D>(Places.Package+"Ground/"+rule.builtIn+"_color.jpg");
 
         void Stream(VisualElement body)
         {

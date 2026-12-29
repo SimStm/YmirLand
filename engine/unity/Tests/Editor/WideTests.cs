@@ -14,10 +14,11 @@ namespace YmirLand.Tests
     {
         const double Side=1600000;
         const int N=33, Tiles=16;   // tiles of 100 km, as a country has
-        string folder; TerrainGrid grid; bool arcade;
+        string folder; TerrainGrid grid; bool arcade; string[] before;
 
         [SetUp] public void Make()
         {
+            before=Folders();
             // The package's own roads are measured here, also in a project that has Arcade Road Builder.
             arcade=CityImporter.ArcadeRoads; CityImporter.ArcadeRoads=false;
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
@@ -28,13 +29,15 @@ namespace YmirLand.Tests
             File.WriteAllText(folder+"/terrain.json",$"{{\"version\":1,\"columns\":{Tiles},\"rows\":{Tiles},\"resolution\":{N},\"colorResolution\":32,\"tileSize\":{Side/Tiles},\"originX\":0,\"originZ\":0,\"baseY\":0,\"height\":1000,\"rowOrder\":\"north-to-south\",\"encoding\":\"uint16-le\",\"frameId\":\"wide\"}}");
         }
 
+        static string[] Folders() => AssetDatabase.IsValidFolder(Places.Output)?AssetDatabase.GetSubFolders(Places.Output):new string[0];
+
         [TearDown] public void Clean()
         {
             CityImporter.ArcadeRoads=arcade;
             string made=grid?Path.GetDirectoryName(AssetDatabase.GetAssetPath(grid.tiles[0].terrainData)).Replace('\\','/'):null;
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
             if(made!=null) AssetDatabase.DeleteAsset(made);
-            foreach(var f in AssetDatabase.GetSubFolders("Assets")) if(f.StartsWith("Assets/YmirLand City")) AssetDatabase.DeleteAsset(f);
+            foreach(var f in Folders()) if(!before.Contains(f)) AssetDatabase.DeleteAsset(f);
             Directory.Delete(folder,true);
         }
 

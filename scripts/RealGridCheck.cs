@@ -27,8 +27,8 @@ public static class RealGridCheck
         times=""; clock.Restart();
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
         // Every run imports into new folders (over 1 GB for a dense area): drop the ones of earlier runs.
-        foreach(var old in AssetDatabase.GetSubFolders("Assets"))
-            if(System.Text.RegularExpressions.Regex.IsMatch(old,@"\AAssets/YmirLand (City|Terrain)( \d+)?\z")) AssetDatabase.DeleteAsset(old);
+        foreach(var old in AssetDatabase.GetSubFolders(YmirLand.Editor.Places.Output))
+            if(System.Text.RegularExpressions.Regex.IsMatch(old,@"\AAssets/SIMSDEV/YmirLand/(City|Roads|Terrain)( \d+)?\z")) AssetDatabase.DeleteAsset(old);
         string work=Path.GetFullPath(Path.Combine(Application.dataPath,"../.."));
         string folder=Path.Combine(work,"Fixture");
         string city=Path.Combine(folder,"city.json");
@@ -38,7 +38,7 @@ public static class RealGridCheck
         Lap("terrain");
         // Heights before the importer levels the ground under streets, to compare the pavement with the raw relief.
         var measured=Array.ConvertAll(grid.tiles,t=>t.terrainData.GetHeights(0,0,t.terrainData.heightmapResolution,t.terrainData.heightmapResolution));
-        bool kits=Directory.Exists(Path.Combine(Application.dataPath,"YmirLandKit"));
+        bool kits=Directory.Exists(Path.Combine(Application.dataPath,"SIMSDEV/YmirLand/Kit"));
         if(Environment.GetEnvironmentVariable("YMIR_STREETS")=="1")
         {   // Quick pass while tuning streets: no buildings, trees or saved scene.
             CityImporter.Import(city,grid,true);

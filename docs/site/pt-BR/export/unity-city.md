@@ -96,7 +96,7 @@ A textura se repete a cada 4 m. Em `metallic_smoothness.png`, o vermelho é o me
 2. Espere: um bairro denso de 1 km leva alguns minutos.
 3. Veja os filhos de um prédio. Cada malha agrupa os módulos de um acabamento. Importar de novo cria um grupo separado.
 
-Os módulos vêm dentro do pacote, em sete estilos. Para usar os seus, ponha uma pasta `YmirLandKit` com as mesmas pastas de estilo e os mesmos nomes em `Assets`: ela tem prioridade sobre o pacote.
+Os módulos vêm dentro do pacote, em sete estilos. Para usar os seus, ponha uma pasta `Kit` com as mesmas pastas de estilo e os mesmos nomes em `Assets/SIMSDEV/YmirLand`: ela tem prioridade sobre o pacote. Uma `Assets/YmirLandKit` feita antes continua valendo.
 
 **Import City Buildings** faz caixas simples com telhado plano. É mais rápido e basta para uma vista de longe.
 

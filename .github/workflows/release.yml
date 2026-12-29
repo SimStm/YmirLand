@@ -306,7 +306,7 @@ jobs:
           merge-multiple: true
       - name: Package the Unity package from the release tag
         run: |
-          git archive --format=zip --prefix=com.simsdev.ymirland/ -o "release/YmirLand-Unity-${VERSION}.zip" "v${VERSION}:engine/unity"
+          git archive --format=zip --prefix=br.dev.sims.ymirland.importer/ -o "release/YmirLand-Unity-${VERSION}.zip" "v${VERSION}:engine/unity"
       - name: Publish the release
         run: |
           cd release

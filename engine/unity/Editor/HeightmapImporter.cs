@@ -41,7 +41,7 @@ namespace YmirLand.Editor
             }
             if(Array.IndexOf(new[]{".png",".tif",".tiff",".exr"},kind)<0) throw new InvalidDataException("Choose a RAW, R16, PNG, TIFF or EXR file.");
             // The importer of Unity reads the others, at full depth. The copy lives in the project only while it is read.
-            string copy=AssetDatabase.GenerateUniqueAssetPath("Assets/YmirLand heightmap"+kind);
+            string copy=Places.Free("heightmap"+kind);
             try
             {
                 File.Copy(path,copy);

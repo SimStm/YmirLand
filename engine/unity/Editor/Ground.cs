@@ -21,7 +21,8 @@ namespace YmirLand.Editor
         // relief: depth in meters, for whoever turns Show Relief on in the material.
         static readonly Soil Grass=new Soil("grass",5,.28f,.33f,.21f), Dry=new Soil("grass_dry",6,.6f,.54f,.4f), Earth=new Soil("soil",4,.42f,.33f,.25f){relief=.03f},
             Scree=new Soil("scree",8,.48f,.49f,.5f){relief=.08f}, Snow=new Soil("snow",10,.92f,.94f,.96f){relief=.03f}, Rock=new Soil("rock",16,0,0,0){turn=0,relief=.12f}, Concrete=new Soil("concrete",4,0,0,0){tint=new Color(.55f,.58f,.62f),relief=.01f};
-        const string Menus="Tools/YmirLand/Ground Textures/", Textures="Packages/com.simsdev.ymirland/Ground/";
+        const string Menus="Tools/YmirLand/Ground Textures/";
+        static string Textures => Places.Package+"Ground/";
 
         [MenuItem(Menus+"Landscape",false,60)] static void Landscape() => Selected(g=>Dress(g,Kind.Landscape));
         [MenuItem(Menus+"Town",false,61)] static void Town() => Selected(g=>Dress(g,Kind.Town));

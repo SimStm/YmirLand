@@ -6,7 +6,7 @@ Uma textura que se repete mostra um padrão em paredes, praças e chão aberto. 
 
 ## TL;DR
 
-1. Instale o pacote: **Window → Package Manager → + → Install package from disk**. Escolha `unity/Package/package.json` de uma exportação, ou o `package.json` do ZIP `YmirLand-Unity` na [página de releases](https://github.com/SimStm/YmirLand/releases).
+1. [Instale o pacote](unity-terrain.md#install): `https://github.com/SimStm/YmirLand.git?path=/engine/unity`.
 2. Crie um material e escolha o shader **Ymir/Surface**.
 3. Tijolos e lajes: **Pieces**. Grama, terra, cascalho e asfalto: **Cells**. Pedras grandes vistas de perto: **Blend**.
 4. Com um mapa de altura, ligue **Show Relief**.
@@ -110,5 +110,6 @@ O relevo some sozinho onde é menor que um pixel. **Smallest Relief in Pixels** 
 ## Relacionados
 
 - [Terreno na Unity](unity-terrain.md)
+- [Esconder o encontro entre malhas na Unity](unity-blending.md)
 - [Ruas, prédios e árvores na Unity](unity-city.md)
 - [Limitações](../limitations.md)

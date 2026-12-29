@@ -1,11 +1,11 @@
 # YmirLand Terrain Importer
 
-1. Extract the entire export. Keep the unity directory intact. Use a stable location for Package, outside Assets.
-2. In the Unity Package Manager choose Install package from disk and select unity/Package/package.json. Install once per project.
+1. Install once per project. In Window → Package Manager → + choose Install package from git URL and paste https://github.com/SimStm/YmirLand.git?path=/engine/unity (add #v1.2.0 to stay on a version; it needs Git). Without internet, choose Install package from disk and select unity/Package/package.json of an export, kept in a stable place outside Assets. Coming from com.simsdev.ymirland, the name up to 1.1.0, remove it first.
+2. Extract the entire export. Keep the unity directory intact.
 3. Open the destination scene. Choose Tools → YmirLand → Import Terrain Grid and select unity/terrain.json. Save the scene.
 4. Select the grid root to move all tiles together. Keep unit scale and avoid rotating the root. Use Reconnect Terrains on TerrainGrid to refresh neighbors after enabling tiles.
 
-Each import creates a new uniquely named folder under Assets. Undo removes the scene root. The generated assets stay on disk. Keep the package installed so TerrainGrid can reconnect after loading. Each tile uses a single baked colour layer and a TerrainCollider. The source archive retains provider credits. Preserve these when sharing derived content.
+Each import creates a new folder under Assets/SIMSDEV/YmirLand. Undo removes the scene root. The generated assets stay on disk. Keep the package installed so TerrainGrid can reconnect after loading. Each tile uses a single baked colour layer and a TerrainCollider. The source archive retains provider credits. Preserve these when sharing derived content.
 
 Rows start in the north. The importer flips height rows for Unity's positive Z north. World X increases eastward. Origin coordinates are local metres. All tiles share the same elevation encoding. Adjacent height borders are checked before creating assets. Nonstandard crop sizes are resampled onto the nearest supported tile grid.
 
@@ -37,7 +37,13 @@ Select the grid root, with its scene saved, and choose Tools → YmirLand → St
 
 ## Surfaces without a visible repeat
 
-The shader Ymir/Surface works on any mesh in Unity 6 or newer, in URP and HDRP 17 or later and in Built-in. Method hides the repeat of a texture: Cells for grass, dirt and asphalt, Blend for large stones seen from close, Pieces for bricks and slabs. Show Relief gives depth from a height map. The same is in five Shader Graph nodes, in the YmirLand group: Ymir Break Tiling, Ymir Break Tiling Blend, Ymir Break Tiling Pieces, Ymir Fast Parallax and Ymir Turn Normal. Shader tests are in Tests: add com.simsdev.ymirland to testables in the project manifest to run them.
+The shader Ymir/Surface works on any mesh in Unity 6 or newer, in URP and HDRP 17 or later and in Built-in. Method hides the repeat of a texture: Cells for grass, dirt and asphalt, Blend for large stones seen from close, Pieces for bricks and slabs. Show Relief gives depth from a height map. The same is in five Shader Graph nodes, in the YmirLand group: Ymir Break Tiling, Ymir Break Tiling Blend, Ymir Break Tiling Pieces, Ymir Fast Parallax and Ymir Turn Normal. Shader tests are in Tests: add br.dev.sims.ymirland.importer to testables in the project manifest to run them.
+
+## Hide where meshes meet
+
+Add the component YmirLand → Ymir Seam to a rock: the line where it touches other meshes or the ground is blended in the finished picture, up to Width metres away. It works with any solid material. Without the component in the scene nothing runs. YmirSeam.Show turns it off for a quality menu, and YmirSeam.Floor leaves contacts under water alone.
+
+For many meshes on a terrain, add one Ymir Ground to the scene and turn on Blend with the Ground in the Ymir/Surface material: the mesh takes on colour, bumps and shine of the terrain where it stands on it. In Shader Graph the same is the node Ymir Ground Contact.
 
 ## Add building masses
 
@@ -78,7 +84,7 @@ One model is used for all individual tree points. Height defaults to 7 m when mi
 1. Select the grid root and choose **Tools → YmirLand → Import Modular Buildings** instead of the massing command. Open city.json.
 2. Inspect the children of a building. Each mesh groups modules sharing a finish. A new import creates a separate group.
 
-The modules come with this package, in Kit (seven styles). To use your own, put a folder YmirLandKit with the same style folders and names under Assets: it wins over the package.
+The modules come with this package, in Kit (seven styles). To use your own, put a folder Kit with the same style folders and names under Assets/SIMSDEV/YmirLand: it wins over the package. An Assets/YmirLandKit made before still works.
 
 Building use and floor count select the style. When the map only says building=yes, size decides: up to 250 m² and four floors is a house, up to 1,500 m² a block of flats, seven floors or more a tower, and larger low buildings stay generic. Those buildings get one of six wall colours (half of the flats keep brick), always the same for the same map. Apartment towers start at seven floors. When levels are absent, the importer estimates them from height. Modules fit the edges and repeat around courtyards. For rectangular buildings without courtyards, gabled, hipped and skillion roofs fit within the total height. Tools → YmirLand → Pitched Roofs on Untagged Houses (off by default) also puts gables on houses up to 250 m² and four floors whose roof the map does not describe. Extract the area again if city.json has no roof_source. Roof rise is capped at 40% of the building height. Other footprints retain flat roofs. Fresh extracts favor an exterior edge facing a surface street within 100 m. Without a suitable street the longest exterior edge is used. This estimate does not verify pedestrian access. To keep dense cities light, window frames and sills appear on the three storeys nearest the street. Higher storeys, and walls less than 3 m from a neighbour, use a simpler window, and a wall that touches a neighbour has none up to that neighbour's roof. Turn on **Tools → YmirLand → Full Facade Detail** before importing to keep the frames everywhere. Each building has two levels of detail: beyond about 150 m the facade gives way to the plain mass with windows drawn on its walls, lit ones included. Raise LOD Bias in the project's Quality settings to switch farther away.
 

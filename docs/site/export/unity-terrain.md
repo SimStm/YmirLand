@@ -6,11 +6,33 @@ Export the terrain as native Unity Terrains that fit each other, with their colo
 
 1. In **Properties → Output**, set **Unity tiles** to **2 × 2** or more and press `Ctrl+E`.
 2. Extract the whole ZIP to a folder that will not move.
-3. In Unity, open **Window → Package Manager**, click **+**, choose **Install package from disk** and pick `unity/Package/package.json`.
+3. In Unity, [install the package](#install), from GitHub or from the export.
 4. Choose **Tools → YmirLand → Import Terrain Grid** and open `unity/terrain.json`.
 5. Save the scene. You should see the terrain with its colours.
 
 Unity 6 (6000.0) or later is needed. A large grid says how long it will take before it starts, and the bar shows the stage and the time left.
+
+## Install the package {#install}
+
+Install it once per project, in one of two ways.
+
+**From GitHub**, without keeping any file:
+
+1. Install [Git](https://git-scm.com/downloads) and restart Unity.
+2. Open **Window → Package Manager**, click **+** and choose **Install package from git URL**.
+3. Paste this address and click **Install**:
+
+```text
+https://github.com/SimStm/YmirLand.git?path=/engine/unity
+```
+
+To stay on one version, add its tag at the end, such as `#v1.2.0`. To update, install from the same address again.
+
+**From the export**, without internet: choose **Install package from disk** and pick `unity/Package/package.json`. Keep that folder where it is.
+
+The package is called `br.dev.sims.ymirland.importer`. Up to 1.1.0 it was `com.simsdev.ymirland`: remove that one before you install this one. Your scenes keep working.
+
+Everything it makes goes to `Assets/SIMSDEV/YmirLand`, one folder for each import.
 
 ## Connect multiple Unity Terrains {#unity-grid}
 
@@ -111,16 +133,19 @@ From an editor script: `Ground.Dress(grid, Ground.Kind.Landscape)` and `Ground.R
 
 | What you see | Why | Fix |
 | --- | --- | --- |
-| **Tools → YmirLand** is missing | the package is not installed, or the project has a compile error | install it from disk and check the Console |
-| "Invalid YmirLand terrain.json", or "needs a newer version" | the export is newer than the installed package | install the package of that export: `unity/Package/package.json` |
+| **Tools → YmirLand** is missing | the package is not installed, or the project has a compile error | [install it](#install) and check the Console |
+| "Invalid YmirLand terrain.json", or "needs a newer version" | the export is newer than the installed package | install the package of that export, `unity/Package/package.json`, or update the one from GitHub |
 | Lines between tiles | the tiles lost their neighbours | click **Reconnect Terrains** on the grid |
 | "The roads already shaped and painted this terrain" | ground textures come before the streets | undo or delete the streets, choose the textures, import the streets again |
 | "Missing texture in the package", or no **Ymir/Terrain** shader | exports of YmirLand 1.0.0 left the shaders and the ground textures out of the package | install the package of a newer export or of the releases page |
+| "GUID conflicts", or the same class twice | the old package, `com.simsdev.ymirland`, is still installed | remove it in the Package Manager |
+| "No git executable was found" | Git is missing, or Unity was open when you installed it | install Git and restart Unity and Unity Hub |
 | The package disappeared | the extracted folder was moved or deleted | keep it in a fixed place outside `Assets` |
 
 ## Related
 
 - [Terrain Builder: heights, textures and checks](unity-builder.md)
+- [Hide where meshes meet in Unity](unity-blending.md)
 - [Streets, buildings and trees in Unity](unity-city.md)
 - [Large terrains and the graphics card](../terrain/large-terrains.md)
 - [Rock: overhanging cliffs](../terrain/rock.md#cliff)
