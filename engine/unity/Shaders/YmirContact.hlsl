@@ -52,7 +52,7 @@ void YmirContact(float3 world, float3 dx, float3 dy, float3 up, float width, flo
             #ifdef YMIR_CONTACT_LAYERS
                 float4 low = _YmirGroundLow.SampleLevel(ymir_trilinear_clamp_sampler, at, 0), high = _YmirGroundHigh.SampleLevel(ymir_trilinear_clamp_sampler, at, 0), lowWide = _YmirGroundLow.SampleLevel(ymir_trilinear_clamp_sampler, at, 2), highWide = _YmirGroundHigh.SampleLevel(ymir_trilinear_clamp_sampler, at, 2);
                 // Seen from above on what is flat and from the side on what is steep: no streaks on any shape.
-                float3 a = abs(up); a = max(0, a - max(a.x, max(a.y, a.z)) + .15); a /= a.x + a.y + a.z;
+                float3 a = abs(up); a = max(0, a - max(a.x, max(a.y, a.z)) + .1); a /= a.x + a.y + a.z;
                 float3 color = 0, bent = 0, mean = 0; float4 rest = 0; float total = 0, meanTotal = 0;
                 [loop] for (uint i = 0; i < 8; i++)
                 {
@@ -62,15 +62,15 @@ void YmirContact(float3 world, float3 dx, float3 dy, float3 up, float width, flo
                         float3 usual; float level; YmirContactMean(i, usual, level); float3 tint = _YmirGroundTint[i].rgb; mean += partWide * usual * tint; meanTotal += partWide;
                         [branch] if (part > .02)
                         {
-                            float4 tile = _YmirGroundTile[i], look = _YmirGroundLook[i], c = 0, m = 0; float3 b = 0;
+                            float4 tile = _YmirGroundTile[i], look = _YmirGroundLook[i], c = 0, m = 0; float3 b = 0; float sides = 0;
                             [loop] for (uint k = 0; k < 3; k++) [branch] if (a[k] > 0)
                             {
                                 float2 uv = k == 0 ? world.zy : k == 1 ? world.xz : world.xy, ux = k == 0 ? dx.zy : k == 1 ? dx.xz : dx.xy, uy = k == 0 ? dy.zy : k == 1 ? dy.xz : dy.xy, size = k == 0 ? tile.yy : k == 1 ? tile.xy : tile.xx;
-                                float4 tc, tb, tm; YmirContactRead(i, uv * size + (k == 1 ? tile.zw : 0), ux * size, uy * size, tc, tb, tm); c += a[k] * tc; m += a[k] * tm;
+                                float4 tc, tb, tm; YmirContactRead(i, uv * size + (k == 1 ? tile.zw : 0), ux * size, uy * size, tc, tb, tm); float side = a[k] * exp(14 * look.w * (tm.b - level)); sides += side; c += side * tc; m += side * tm;
                                 float3 q; tb.a *= tb.r; q.xy = tb.ag * 2 - 1; q.z = sqrt(saturate(1 - dot(q.xy, q.xy))); q.xy *= look.z; // Good for every way Unity packs a normal map.
-                                b += a[k] * normalize(k == 0 ? float3(q.z * u.x, q.y + u.y, q.x + u.z) : k == 1 ? float3(q.x + u.x, q.z * u.y, q.y + u.z) : float3(q.x + u.x, q.y + u.y, q.z * u.z));
+                                b += side * normalize(k == 0 ? float3(q.z * u.x, q.y + u.y, q.x + u.z) : k == 1 ? float3(q.x + u.x, q.z * u.y, q.y + u.z) : float3(q.x + u.x, q.y + u.y, q.z * u.z));
                             }
-                            float high_ = look.w * (m.b - level), v = part * exp(8 * high_); m = m * _YmirGroundRemap[i] + _YmirGroundOffset[i]; // The higher stone of two layers wins, as on the terrain.
+                            c /= sides; m /= sides; b /= sides; float high_ = look.w * (m.b - level), v = part * exp(16 * high_); m = m * _YmirGroundRemap[i] + _YmirGroundOffset[i]; // The higher stone wins, of two sides and of two layers: they do not show through each other.
                             total += v; rise += v * high_; color += v * c.rgb * tint; bent += v * b; rest += v * float4(lerp(look.x, m.r, look.w), lerp(1, m.g, look.w), 0, lerp(c.a * look.y, m.a, look.w));
                         }
                     }
@@ -85,7 +85,7 @@ void YmirContact(float3 world, float3 dx, float3 dy, float3 up, float width, flo
                 g.normal = u;
             #endif
                 // Stones of the ground break the edge: it is not one soft veil over the mesh.
-                float band = lerp(.5, .2, ragged); w = smoothstep(.5 - band, .5 + band, w + rise * ragged * 4 * w * (1 - w)) * there;
+                float band = lerp(.5, .07, ragged); w = smoothstep(.5 - band, .5 + band, w + rise * ragged * 8 * w * (1 - w)) * there;
                 o.albedo = lerp(o.albedo, g.albedo, w); o.smoothness = lerp(o.smoothness, g.smoothness, w); o.metallic = lerp(o.metallic, g.metallic, w); o.occlusion = lerp(o.occlusion, g.occlusion, w); o.normal = normalize(lerp(o.normal, g.normal, w) + up * 1e-4);
             }
         }
