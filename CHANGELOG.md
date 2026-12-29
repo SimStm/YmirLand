@@ -6,8 +6,6 @@
 - Documentation: [Map sizes](docs/site/maps/sizes.md) compares places from Manhattan to Japan, and the app links to it.
 - Typed coordinates that are not a square show the size of the square that comes, not only their width.
 
-Nothing yet.
-
 ## 1.2.0 — 2026-12-29
 
 - Whole countries: a region goes up to 65,537 samples a side, and a wide one gets a flat map of its own, so distances in all of Japan stay within 0.4% (they were off by up to 6.5%). ([whole-countries](knowledge/changes/2026-12-29/whole-countries/README.md))
