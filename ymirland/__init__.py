@@ -1,6 +1,6 @@
 """YmirLand terrain editor."""
 
-__version__ = "1.2.0"
+__version__ = "1.2.1"
 APP_NAME = "YmirLand"
 APP_SLUG = "ymirland"
 APP_SLOGAN = "Shape the land. Forge your world."
