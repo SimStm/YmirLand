@@ -27,4 +27,19 @@ tags: [change, unity, shaders]
 - `DrawRenderer` does not see a keyword set by the command buffer. Another pass does the job.
 - A copy of the finished ground, at 4 cm a pixel, looked like fog on the foot of a rock. That is why the map holds shares and not the picture.
 - Without `YmirSeam.Floor`, the foot of a rock under water is blended before the water is drawn, and shows as a blur along the shore.
+- Dynamic batching in Built-in hands over normals that are not of length one: `Ymir/Surface` turned black until the vertex stage normalized them.
+- HDRP rendered many times by a script within one frame of the editor gets slower with each picture, also without any blend. Measure it with real frames in between.
 
+## Checks
+
+- Package tests, 43 of 43, in URP, HDRP and Built-in: 6000.6 on Windows with DirectX 12, 6000.0 and 6000.7 on Linux with Vulkan.
+- Pictures of both blends in the three pipelines on all three versions. With **Ymir Seam** off no pixel differs.
+- Below `YmirSeam.Floor` no pixel changes, in the three pipelines.
+- The same stones on a terrain and on a mesh with the whole look of the ground: 0.8 to 1.3 of 255 apart in colour (Linux).
+- Costs are in the documentation. In the usual view **Ymir Seam** takes 0.59 ms at 1440p, a little above the 0.5 ms aimed at.
+
+## Limits
+
+- Not tried: Metal, WebGPU, OpenGL, DirectX 12 on 6000.0.
+- The contacts of **Ymir Seam** can still flicker a little where many meet in a dark corner while the camera moves.
+- No VR and no orthographic camera for **Ymir Seam**; meshes that serve as ground are not known to **Blend with the Ground**.

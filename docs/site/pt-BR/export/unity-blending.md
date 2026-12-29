@@ -2,7 +2,9 @@
 
 Uma pedra no chão mostra uma linha dura onde encosta. O pacote do YmirLand para a Unity esconde essa linha de dois jeitos: um mistura a imagem de quaisquer malhas que se tocam, o outro deixa o chão subir um pouco pela malha que está sobre um terreno.
 
-![Pedras em um terreno, antes e depois](/images/ui/blendUnity.webp)
+![Sem a mistura à esquerda, com ela à direita. Em cima, Ymir Seam. Embaixo, Blend with the Ground.](/images/ui/blendUnity.webp)
+
+À esquerda sem, à direita com. Em cima, **Ymir Seam**. Embaixo, **Blend with the Ground**.
 
 ## TL;DR
 
@@ -72,7 +74,24 @@ Depois de mudar por script as camadas ou o material de um terreno, chame `Refres
 
 ## Custo {#cost}
 
-COST
+Somado a um quadro em 2560 × 1440 numa GeForce RTX 3060 Ti, na Unity 6000.6 com DirectX 12:
+
+| Ymir Seam, URP com MSAA 4x | O projeto já usa textura de profundidade | O projeto não usa |
+| --- | --- | --- |
+| Pedras ao longe | 0,46 ms | 0,55 ms |
+| Vista comum | 0,59 ms | 0,85 ms |
+| Uma pedra bem na frente da câmera | 1,08 ms | 1,54 ms |
+
+| Blend with the Ground, algumas pedras à vista | Custo |
+| --- | --- |
+| URP | 0,22 ms |
+| Built-in | 0,36 ms |
+| HDRP | pequeno demais para separar do ruído neste computador |
+| Desenhar o mapa de novo, quando a câmera andou bastante | 0,6 ms, uma vez |
+
+- O **Ymir Seam** também usa de 0,2 a 0,6 ms do processador.
+- No URP, ligue **Depth Texture** no asset do pipeline se mais alguma coisa a usa: as duas dividem a mesma textura.
+- O HDRP lê o chão duas vezes no modo **Forward**. Num Steam Deck, no mesmo tamanho, isso levou 1,3 ms na Unity 6000.7 e 1,8 ms na 6000.0; o **Deferred** levou 0,6 ms na 6000.7.
 
 ## Limites {#limits}
 

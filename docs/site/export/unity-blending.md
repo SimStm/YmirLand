@@ -2,7 +2,9 @@
 
 A rock on the ground shows a hard line where it touches. The YmirLand package for Unity hides that line in two ways: one blends the picture of any meshes that touch, the other lets the ground climb a little up a mesh that stands on a terrain.
 
-![Rocks on a terrain, before and after](/images/ui/blendUnity.webp)
+![Without the blend on the left, with it on the right. Above, Ymir Seam. Below, Blend with the Ground.](/images/ui/blendUnity.webp)
+
+Left without, right with. Above, **Ymir Seam**. Below, **Blend with the Ground**.
 
 ## TL;DR
 
@@ -72,7 +74,24 @@ After changing layers or the material of a terrain from a script, call `Refresh(
 
 ## Cost {#cost}
 
-COST
+Added to one frame at 2560 × 1440 on a GeForce RTX 3060 Ti, in Unity 6000.6 with DirectX 12:
+
+| Ymir Seam, URP with MSAA 4x | Project already has a depth texture | Project has none |
+| --- | --- | --- |
+| Rocks far away | 0.46 ms | 0.55 ms |
+| Usual view | 0.59 ms | 0.85 ms |
+| A rock right in front of the camera | 1.08 ms | 1.54 ms |
+
+| Blend with the Ground, some rocks in view | Cost |
+| --- | --- |
+| URP | 0.22 ms |
+| Built-in | 0.36 ms |
+| HDRP | too small to tell from the noise on this computer |
+| Drawing the map again, when the camera has gone far | 0.6 ms, once |
+
+- **Ymir Seam** also takes 0.2 to 0.6 ms of the processor.
+- In URP, turn on **Depth Texture** in the pipeline asset if something else uses it too: the two then share it.
+- HDRP reads the ground twice in **Forward** mode. On a Steam Deck, at the same size, that took 1.3 ms in Unity 6000.7 and 1.8 ms in 6000.0; **Deferred** took 0.6 ms in 6000.7.
 
 ## Limits {#limits}
 

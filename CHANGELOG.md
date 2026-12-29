@@ -3,6 +3,8 @@
 ## Unreleased
 
 - Meshes that meet without a hard line in Unity: **Ymir Seam** blends any rocks that touch, and **Blend with the Ground** in Ymir/Surface lets the look of a terrain climb a mesh that stands on it, in URP, HDRP and Built-in. ([unity-blending](knowledge/changes/2026-12-29/unity-blending/README.md))
+- Built-in: meshes with **Ymir/Surface** no longer turn black on some faces when Unity joins them in one draw.
+- Terrain in Unity: a layer set to repeat as it is, without turning, is no longer shifted from where Unity places it.
 
 ## 1.1.0 — 2026-12-29
 
