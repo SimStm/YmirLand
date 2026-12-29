@@ -7,26 +7,28 @@ namespace YmirLand
 {
     /// <summary>Keeps a small map of the ground around the camera, so that meshes can take on its look where they stand on it: Blend with the Ground in
     /// Ymir/Surface, and the node Ymir Ground Contact. One in the scene is enough, for all its terrains. The map is drawn again only when the camera
-    /// has gone an eighth of its side, or a terrain changed.</summary>
+    /// has gone an eighth of its side, or a terrain changed. The textures of the layers are the ones of the terrain: they take no more memory.</summary>
     [ExecuteAlways, DisallowMultipleComponent, DefaultExecutionOrder(1000), AddComponentMenu("YmirLand/Ymir Ground")]
     public sealed class YmirGround : MonoBehaviour
     {
         public enum Texels { Low=512, Normal=1024, High=2048 }
-        [Tooltip("Side of the fine map in metres, with the camera in the middle."), Range(16,128)] public float near=40;
-        [Tooltip("Side of the coarse map in metres. Beyond it the ground no longer climbs up the meshes."), Range(64,1024)] public float far=256;
-        [Tooltip("Pixels along a side of each map. Normal takes 26 MB of graphics memory, High four times as much.")] public Texels texels=Texels.Normal;
+        [Tooltip("Side of the map in metres, with the camera in the middle. Beyond it the ground does not climb up the meshes."), Range(32,1024)] public float side=256;
+        [Tooltip("Pixels along a side of the map. Normal takes 20 MB of graphics memory, High four times as much.")] public Texels texels=Texels.Normal;
         [Tooltip("What the map follows. Empty: the main camera.")] public Transform follow;
         [SerializeField, HideInInspector] Shader shader; // Kept here so that a build includes it.
 
-        static readonly int Near=Shader.PropertyToID("_YmirGroundNear"), Far=Shader.PropertyToID("_YmirGroundFar"), Color=Shader.PropertyToID("_YmirGroundColor"), Bump=Shader.PropertyToID("_YmirGroundBump"), Height=Shader.PropertyToID("_YmirGroundHeight"),
-            Eye=Shader.PropertyToID("_GroundEye"), Size=Shader.PropertyToID("_GroundSize"), At=Shader.PropertyToID("_GroundAt"), Area=Shader.PropertyToID("_GroundArea"), Heights=Shader.PropertyToID("_GroundHeights");
+        static readonly int Place=Shader.PropertyToID("_YmirGroundArea"), Tile=Shader.PropertyToID("_YmirGroundTile"), Tint=Shader.PropertyToID("_YmirGroundTint"), Remap=Shader.PropertyToID("_YmirGroundRemap"), Offset=Shader.PropertyToID("_YmirGroundOffset"), Kind=Shader.PropertyToID("_YmirGroundLook"),
+            Eye=Shader.PropertyToID("_GroundEye"), Size=Shader.PropertyToID("_GroundSize"), At=Shader.PropertyToID("_GroundAt"), Area=Shader.PropertyToID("_GroundArea"), Heights=Shader.PropertyToID("_GroundHeights"), SlotA=Shader.PropertyToID("_GroundSlotA"), SlotB=Shader.PropertyToID("_GroundSlotB");
+        static readonly string[] Names={"_YmirGroundColor","_YmirGroundLow","_YmirGroundHigh","_YmirGroundHeight"};
         static readonly string[] Letters={"0","1","2","3","4","5","6","7"};
         static readonly List<Terrain> terrains=new List<Terrain>();
         static YmirGround active;
-        readonly RenderTexture[] maps=new RenderTexture[3];
-        readonly Vector4[] drawn=new Vector4[2];
+        readonly RenderTexture[] maps=new RenderTexture[4];
+        readonly List<TerrainLayer> layers=new List<TerrainLayer>(); // The up to eight that meshes can read, those of the nearest terrains first.
+        readonly Vector4[] tile=new Vector4[8], tint=new Vector4[8], remap=new Vector4[8], offset=new Vector4[8], kind=new Vector4[8];
+        Vector4 drawn;
         readonly Dictionary<Terrain,Material> looks=new Dictionary<Terrain,Material>();
-        readonly RenderTargetIdentifier[] targets=new RenderTargetIdentifier[3];
+        readonly RenderTargetIdentifier[] targets=new RenderTargetIdentifier[4];
         CommandBuffer cmd; int state; bool stale;
 
         void OnEnable()
@@ -46,7 +48,7 @@ namespace YmirLand
 #endif
             TerrainCallbacks.heightmapChanged-=HeightsChanged; TerrainCallbacks.textureChanged-=PaintChanged;
             Clear(); cmd?.Release(); cmd=null;
-            if(active==this) { active=null; Shader.SetGlobalVector(Far,Vector4.zero); }
+            if(active==this) { active=null; Shader.SetGlobalVector(Place,Vector4.zero); }
         }
 
         void OnValidate() => Refresh();
@@ -55,7 +57,7 @@ namespace YmirLand
 
         void Clear()
         {
-            for(int i=0;i<3;i++) if(maps[i]) { maps[i].Release(); Kill(maps[i]); maps[i]=null; }
+            for(int i=0;i<4;i++) if(maps[i]) { maps[i].Release(); Kill(maps[i]); maps[i]=null; }
             foreach(var m in looks.Values) Kill(m);
             looks.Clear();
         }
@@ -98,53 +100,66 @@ namespace YmirLand
         /// <summary>Brings the map to a place, if it is not there yet.</summary>
         public void Draw(Vector3 eye)
         {
-            if(active!=this || !shader || !shader.isSupported || SystemInfo.supportedRenderTargetCount<3) return;
+            if(active!=this || !shader || !shader.isSupported || SystemInfo.supportedRenderTargetCount<4) return;
             // Which terrains there are and where: a streamer loads them and moves the world.
             Terrain.GetActiveTerrains(terrains); int now=17;
             foreach(var t in terrains) if(t.terrainData) now=now*31+t.GetHashCode()*7+t.transform.position.GetHashCode();
             if(now!=state) { state=now; stale=true; }
             if(!maps[0] || !maps[0].IsCreated() || maps[0].width!=(int)texels) { Clear(); Make(); stale=true; }
             if(stale) { foreach(var m in looks.Values) Kill(m); looks.Clear(); }
-            bool any=false;
-            for(int level=0;level<2;level++)
+            float step=side/8; // An eighth is a whole number of pixels, in most of the mips too: the map does not crawl when it moves.
+            // Between two places the map stays where it was.
+            if(!stale && Mathf.Abs(eye.x-drawn.x-side/2)<step*.75f && Mathf.Abs(eye.z-drawn.y-side/2)<step*.75f) return;
+            stale=false; drawn=new Vector4((Mathf.Round(eye.x/step)-4)*step,(Mathf.Round(eye.z/step)-4)*step,1/side,1f/(int)texels);
+            Choose(eye); Map(eye); Shader.SetGlobalVector(Place,drawn); for(int i=0;i<4;i++) Shader.SetGlobalTexture(Names[i],maps[i]);
+        }
+
+        static float Away(Terrain t,Vector3 eye) { Vector3 a=t.transform.position, s=t.terrainData ? t.terrainData.size : Vector3.zero; float x=Mathf.Max(a.x-eye.x,0,eye.x-a.x-s.x), z=Mathf.Max(a.z-eye.z,0,eye.z-a.z-s.z); return x*x+z*z; }
+
+        // Which layers the meshes can read, and their textures.
+        void Choose(Vector3 eye)
+        {
+            layers.Clear(); terrains.Sort((a,b)=>Away(a,eye).CompareTo(Away(b,eye)));
+            foreach(var t in terrains)
             {
-                float side=level==0 ? near : Mathf.Max(far,near), step=side/8; // An eighth is a whole number of pixels, in most of the mips too: the map does not crawl when it moves.
-                var area=new Vector4((Mathf.Round(eye.x/step)-4)*step,(Mathf.Round(eye.z/step)-4)*step,1/side,1);
-                // Between two places the map stays where it was.
-                if(!stale && drawn[level].z==area.z && Mathf.Abs(eye.x-drawn[level].x-side/2)<step*.75f && Mathf.Abs(eye.z-drawn[level].y-side/2)<step*.75f) continue;
-                drawn[level]=area; any=true; Level(level,area,side,eye);
+                if(!t.terrainData) continue; var at=t.transform.position; var all=t.terrainData.terrainLayers;
+                for(int k=0;k<Mathf.Min(8,all.Length) && layers.Count<8;k++)
+                {
+                    var l=all[k]; if(!l || layers.Contains(l)) continue; int i=layers.Count; layers.Add(l); Vector2 one=new Vector2(1/l.tileSize.x,1/l.tileSize.y); string n=Letters[i];
+                    tile[i]=new Vector4(one.x,one.y,Mathf.Repeat((l.tileOffset.x-at.x)*one.x,1),Mathf.Repeat((l.tileOffset.y-at.z)*one.y,1)); tint[i]=l.diffuseRemapMax-l.diffuseRemapMin; offset[i]=l.maskMapRemapMin; remap[i]=l.maskMapRemapMax-l.maskMapRemapMin; kind[i]=new Vector4(l.metallic,l.smoothness,l.normalScale,l.maskMapTexture ? 1 : 0);
+                    Shader.SetGlobalTexture("_YmirGroundSplat"+n,l.diffuseTexture ? l.diffuseTexture : Texture2D.grayTexture); Shader.SetGlobalTexture("_YmirGroundNormal"+n,l.normalMapTexture ? l.normalMapTexture : Texture2D.normalTexture); Shader.SetGlobalTexture("_YmirGroundMask"+n,l.maskMapTexture ? l.maskMapTexture : Texture2D.grayTexture);
+                }
             }
-            if(!any) return;
-            stale=false; Shader.SetGlobalVector(Near,drawn[0]); Shader.SetGlobalVector(Far,drawn[1]);
-            Shader.SetGlobalTexture(Color,maps[0]); Shader.SetGlobalTexture(Bump,maps[1]); Shader.SetGlobalTexture(Height,maps[2]);
+            Shader.SetGlobalVectorArray(Tile,tile); Shader.SetGlobalVectorArray(Tint,tint); Shader.SetGlobalVectorArray(Remap,remap); Shader.SetGlobalVectorArray(Offset,offset); Shader.SetGlobalVectorArray(Kind,kind);
         }
 
         void Make()
         {
-            var formats=new[]{SystemInfo.GetGraphicsFormat(DefaultFormat.LDR),GraphicsFormat.R8G8B8A8_UNorm,GraphicsFormat.R32_SFloat};
-            for(int i=0;i<3;i++)
+            var formats=new[]{SystemInfo.GetGraphicsFormat(DefaultFormat.LDR),GraphicsFormat.R8G8B8A8_UNorm,GraphicsFormat.R8G8B8A8_UNorm,GraphicsFormat.R32_SFloat};
+            for(int i=0;i<4;i++)
             {
-                maps[i]=new RenderTexture(new RenderTextureDescriptor((int)texels,(int)texels,formats[i],0) { dimension=TextureDimension.Tex2DArray, volumeDepth=2, useMipMap=i<2, autoGenerateMips=false }) { name="Ymir Ground "+i, hideFlags=HideFlags.HideAndDontSave, wrapMode=TextureWrapMode.Clamp };
+                maps[i]=new RenderTexture(new RenderTextureDescriptor((int)texels,(int)texels,formats[i],0) { useMipMap=i<3, autoGenerateMips=false }) { name="Ymir Ground "+i, hideFlags=HideFlags.HideAndDontSave, wrapMode=TextureWrapMode.Clamp };
                 maps[i].Create();
             }
         }
 
-        void Level(int level,Vector4 area,float side,Vector3 eye)
+        void Map(Vector3 eye)
         {
             if(cmd==null) cmd=new CommandBuffer { name="Ymir Ground" };
             cmd.Clear();
-            for(int i=0;i<3;i++) targets[i]=new RenderTargetIdentifier(maps[i],0,CubemapFace.Unknown,level);
-            cmd.SetRenderTarget(targets,targets[0],0,CubemapFace.Unknown,level);
+            for(int i=0;i<4;i++) targets[i]=maps[i];
+            cmd.SetRenderTarget(targets,targets[0]);
             cmd.ClearRenderTarget(false,true,new Color(-1e6f,0,0,0)); // Only the height keeps it: where there is no terrain the ground is far below.
-            cmd.SetGlobalVector(Area,area); cmd.SetGlobalVector(Eye,eye);
+            cmd.SetGlobalVector(Area,drawn); cmd.SetGlobalVector(Eye,eye);
             foreach(var t in terrains)
             {
                 var d=t.terrainData; if(!d) continue;
                 Vector3 at=t.transform.position, size=d.size;
-                if(at.x>area.x+side || at.z>area.y+side || at.x+size.x<area.x || at.z+size.z<area.y) continue;
-                cmd.DrawProcedural(Matrix4x4.identity,Look(t),0,MeshTopology.Triangles,6);
+                if(at.x>drawn.x+side || at.z>drawn.y+side || at.x+size.x<drawn.x || at.z+size.z<drawn.y) continue;
+                var m=Look(t); Vector4 a=-Vector4.one, b=a; var all=d.terrainLayers; for(int k=0;k<Mathf.Min(8,all.Length);k++) { int slot=layers.IndexOf(all[k]); if(k<4) a[k]=slot; else b[k-4]=slot; }
+                m.SetVector(SlotA,a); m.SetVector(SlotB,b); cmd.DrawProcedural(Matrix4x4.identity,m,0,MeshTopology.Triangles,6);
             }
-            for(int i=0;i<2;i++) cmd.GenerateMips(maps[i]);
+            for(int i=0;i<3;i++) cmd.GenerateMips(maps[i]);
             Graphics.ExecuteCommandBuffer(cmd);
         }
 

@@ -29,6 +29,8 @@ public static class Contact
     }
 
     static double Diff(Color32[] a, Color32[] b) => a.Zip(b, (x, y) => (Mathf.Abs(x.r - y.r) + Mathf.Abs(x.g - y.g) + Mathf.Abs(x.b - y.b)) / 3.0).Average();
+    // Squares of 40 pixels, so that it compares the colour of the ground and not where each stone lies.
+    static double Wide(Color32[] a, Color32[] b) { const int W = 1280, H = 720, S = 40; double sum = 0; for (int y = 0; y < H; y += S) for (int x = 0; x < W; x += S) { int r = 0, g = 0, l = 0; for (int v = 0; v < S; v++) for (int u = 0; u < S; u++) { int i = (y + v) * W + x + u; r += a[i].r - b[i].r; g += a[i].g - b[i].g; l += a[i].b - b[i].b; } sum += (Mathf.Abs(r) + Mathf.Abs(g) + Mathf.Abs(l)) / 3.0 / (S * S); } return sum / (W * H / (S * S)); }
     static Texture2D T(string n) => AssetDatabase.LoadAssetAtPath<Texture2D>("Packages/com.simsdev.ymirland/Ground/" + n);
     static Terrain Land(Vector3 at, float side)
     {
@@ -57,7 +59,7 @@ public static class Contact
         Put(Shape(PrimitiveType.Cube), new Vector3(4.3f, 0, -31.5f), new Vector3(1.6f, 2.4f, .5f), slab, 25, .8f); Put(Shape(PrimitiveType.Cylinder), new Vector3(-4, 0, -28), new Vector3(.5f, 1.5f, .5f), slab, 0, 1.2f); Put(Shape(PrimitiveType.Cube), new Vector3(1.4f, 0, -32.4f), new Vector3(1.6f, .3f, .8f), slab, -15, .05f);
         for (int i = 0; i < 24; i++) Put(Rock(4 + i % 3, .7f), new Vector3(-30 + 11 * (i % 6) + 3 * (i / 6 % 2), 0, -24 + 6 * (i / 6)), Vector3.one * (.6f + .2f * (i % 4)), rock, i * 50, .1f);
         // A skin of the terrain itself, two centimetres above it: with the whole look of the ground it must not be told from the terrain.
-        const int N = 160; var v = new List<Vector3>(); var q = new List<int>(); for (int z = 0; z <= N; z++) for (int x = 0; x <= N; x++) { v.Add(On(-14 + 4f * x / N, -34 + 4f * z / N, .02f)); if (x < N && z < N) { int i = z * (N + 1) + x; q.AddRange(new[] { i, i + N + 1, i + 1, i + 1, i + N + 1, i + N + 2 }); } } var skin = new Mesh { indexFormat = IndexFormat.UInt32, vertices = v.ToArray(), uv = v.Select(p => new Vector2(p.x, p.z)).ToArray(), triangles = q.ToArray() }; skin.RecalculateNormals(); skin.RecalculateBounds(); var so = new GameObject("Skin"); so.AddComponent<MeshFilter>().sharedMesh = skin; so.AddComponent<MeshRenderer>().sharedMaterial = all;
+        const int N = 160; var v = new List<Vector3>(); var q = new List<int>(); for (int z = 0; z <= N; z++) for (int x = 0; x <= N; x++) { v.Add(On(-14 + 4f * x / N, -34 + 4f * z / N, .004f)); if (x < N && z < N) { int i = z * (N + 1) + x; q.AddRange(new[] { i, i + N + 1, i + 1, i + 1, i + N + 1, i + N + 2 }); } } var skin = new Mesh { indexFormat = IndexFormat.UInt32, vertices = v.ToArray(), uv = v.Select(p => new Vector2(p.x, p.z)).ToArray(), triangles = q.ToArray() }; skin.RecalculateNormals(); skin.RecalculateBounds(); var so = new GameObject("Skin"); so.AddComponent<MeshFilter>().sharedMesh = skin; so.AddComponent<MeshRenderer>().sharedMaterial = all;
         var g = new GameObject("Ground").AddComponent<YmirGround>(); var clock = System.Diagnostics.Stopwatch.StartNew(); g.Draw(On(0, -34, 1.7f)); Log("map drawn, first time " + clock.ElapsedMilliseconds + " ms");
         foreach (var n in new[] { "Hidden/YmirLand/Ground" }) foreach (var m in ShaderUtil.GetShaderMessages(Shader.Find(n)).Take(6)) Log("message " + m.severity + " " + m.message + " " + m.file + ":" + m.line);
         void On_(bool on) { foreach (var m in new[] { rock, slab, all }) if (on) m.EnableKeyword("_GROUND_CONTACT"); else m.DisableKeyword("_GROUND_CONTACT"); }
@@ -69,7 +71,7 @@ public static class Contact
                 On_(on); string s = (on ? "_on" : "_off") + k; Shot("contact" + s, On(-.6f, -36.5f, 1.7f), On(.2f, -30, .4f), 55); if (!inst) continue;
                 Shot("close" + s, On(1.6f, -33.6f, .9f), On(.3f, -30.6f, .1f), 45); Shot("far" + s, On(-3, -46, 4), On(0, -26, .5f), 40);
             }
-            so.SetActive(false); var bare = Shot("skin_terrain" + k, On(-12, -36, 1.7f), On(-12, -32, 0), 45); so.SetActive(true); var worn = Shot("skin_on" + k, On(-12, -36, 1.7f), On(-12, -32, 0), 45); On_(false); var plain = Shot(null, On(-12, -36, 1.7f), On(-12, -32, 0), 45); On_(true); Log($"skin{k}: mean difference from the terrain {Diff(bare, worn):F2} of 255, without the blend {Diff(bare, plain):F2}");
+            so.SetActive(false); var bare = Shot("skin_terrain" + k, On(-12, -36, 1.7f), On(-12, -32, 0), 45); so.SetActive(true); var worn = Shot("skin_on" + k, On(-12, -36, 1.7f), On(-12, -32, 0), 45); On_(false); var plain = Shot(null, On(-12, -36, 1.7f), On(-12, -32, 0), 45); On_(true); Log($"skin{k}: mean difference from the terrain {Diff(bare, worn):F2} of 255, without the blend {Diff(bare, plain):F2}; in squares of 40 pixels {Wide(bare, worn):F2} and {Wide(bare, plain):F2}");
         }
         foreach (var n in new[] { "Ymir/Surface", "Hidden/YmirLand/Ground" }) foreach (var m in ShaderUtil.GetShaderMessages(Shader.Find(n)).Take(6)) Log("message " + m.severity + " " + m.message + " " + m.file + ":" + m.line);
         a.drawInstanced = b.drawInstanced = true;
@@ -79,6 +81,6 @@ public static class Contact
         double Time_(Action frame, int n) { Wait(); var w = System.Diagnostics.Stopwatch.StartNew(); for (int i = 0; i < n; i++) frame(); Wait(); return w.Elapsed.TotalMilliseconds / n; } double Q(List<double> l) { l.Sort(); return l[l.Count / 4]; }
         var big = new RenderTexture(3840, 2160, 0, RenderTextureFormat.ARGBHalf); var big2 = new RenderTexture(big); void Load() { for (int i = 0; i < 6; i++) { Graphics.Blit(big, big2); Graphics.Blit(big2, big); } }
         var off = new List<double>(); var with = new List<double>(); var none = new List<double>(); var map = new List<double>(); for (int i = 0; i < 14; i++) { On_(false); Time_(() => { Load(); c.Render(); }, 3); off.Add(Time_(() => { Load(); c.Render(); }, 30)); On_(true); Time_(() => { Load(); c.Render(); }, 3); with.Add(Time_(() => { Load(); c.Render(); }, 30)); none.Add(Time_(Load, 10)); int f = 0; map.Add(Time_(() => { Load(); g.Refresh(); g.Draw(On(0, -34 + .001f * f++, 1.7f)); }, 10)); }
-        Log($"cost 1440p: frame {Q(off):F2}, blend adds {Q(with) - Q(off):F3} ms; map of both levels {Q(map) - Q(none):F2} ms"); c.targetTexture = null;
+        Log($"cost 1440p: frame {Q(off):F2}, blend adds {Q(with) - Q(off):F3} ms; the map {Q(map) - Q(none):F2} ms"); c.targetTexture = null;
     }
 }

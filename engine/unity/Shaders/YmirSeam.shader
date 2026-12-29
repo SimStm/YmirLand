@@ -111,7 +111,7 @@ Shader "Hidden/YmirLand/Seam"
                 [loop] for (int i = 0; i < 8; i++) if (ids[i].x != ids[i].z)
                 {
                     Seam s; s.at = p + from[i].xy; s.way = from[i].zw; if (any(s.at + s.way >= _SeamSize.xy)) continue; s.touch = Touch(s.at, s.way, ids[i].xy, ids[i].zw, Width(ids[i].xy, ids[i].zw)); if (s.touch <= 0) continue;
-                    s.inverse = Inverse(s.at); s.touch *= saturate((World(s.at + .5 * s.way, s.inverse).y - _SeamSet.y) / (.5 * Width(ids[i].xy, ids[i].zw))); if (s.touch <= 0) continue; s.before = Number(ids[i].xy); s.after = Number(ids[i].zw); return Pack(s);
+                    s.inverse = Inverse(s.at); s.touch *= saturate((World(s.at + .5 * s.way, s.inverse).y - _SeamSet.y) / (.12 * Width(ids[i].xy, ids[i].zw))); if (s.touch <= 0) continue; s.before = Number(ids[i].xy); s.after = Number(ids[i].zw); return Pack(s);
                 }
                 return 0;
             }
@@ -198,7 +198,7 @@ Shader "Hidden/YmirLand/Seam"
             }
             ENDHLSL
         }
-        // Back to half size: the best that the nine places around know. The quarter size kept one contact of four, so the nearest is then looked for among those beside it: without this step the ends of a contact blink.
+        // Back to half size: the best that the four places around know. The quarter size kept one contact of four, so the nearest is then looked for among those beside it: without this step the ends of a contact blink.
         Pass
         {
             Name "Settle"
@@ -213,7 +213,7 @@ Shader "Hidden/YmirLand/Seam"
             uint4 F(Square i) : SV_Target
             {
                 int2 h = i.at.xy; float2 p = h * 2 + .5; uint me = Number(Id(p)); float3 here = World(p, Inverse(p)); float least = 1e9; uint4 best = 0; uint k;
-                [loop] for (k = 0; k < 9; k++) { uint4 o = _SeamFar.Load(int3((h >> 1) + int2(k % 3, k / 3) - 1, 0)); if (!Has(o, me)) continue; float3 v = Place(o) - here; float d = dot(v, v); if (d < least) { least = d; best = o; } }
+                [loop] for (k = 0; k < 4; k++) { uint4 o = _SeamFar.Load(int3((h >> 1) + (h & 1) - 1 + int2(k & 1, k >> 1), 0)); if (!Has(o, me)) continue; float3 v = Place(o) - here; float d = dot(v, v); if (d < least) { least = d; best = o; } }
                 uint4 own = _SeamNear.Load(int3(h, 0)); if (Has(own, me)) { float3 v = Place(own) - here; float d = dot(v, v); if (d < least) best = own; }
                 if (best.w == 0) return 0;
                 int2 at = int2(best.xy & 0x1fffu) >> 1; least = 1e9;

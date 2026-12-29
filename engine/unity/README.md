@@ -39,6 +39,12 @@ Select the grid root, with its scene saved, and choose Tools → YmirLand → St
 
 The shader Ymir/Surface works on any mesh in Unity 6 or newer, in URP and HDRP 17 or later and in Built-in. Method hides the repeat of a texture: Cells for grass, dirt and asphalt, Blend for large stones seen from close, Pieces for bricks and slabs. Show Relief gives depth from a height map. The same is in five Shader Graph nodes, in the YmirLand group: Ymir Break Tiling, Ymir Break Tiling Blend, Ymir Break Tiling Pieces, Ymir Fast Parallax and Ymir Turn Normal. Shader tests are in Tests: add com.simsdev.ymirland to testables in the project manifest to run them.
 
+## Hide where meshes meet
+
+Add the component YmirLand → Ymir Seam to a rock: the line where it touches other meshes or the ground is blended in the finished picture, up to Width metres away. It works with any solid material. Without the component in the scene nothing runs. YmirSeam.Show turns it off for a quality menu, and YmirSeam.Floor leaves contacts under water alone.
+
+For many meshes on a terrain, add one Ymir Ground to the scene and turn on Blend with the Ground in the Ymir/Surface material: the mesh takes on colour, bumps and shine of the terrain where it stands on it. In Shader Graph the same is the node Ymir Ground Contact.
+
 ## Add building masses
 
 Enable OSM vectors before extracting a map. Save city.json and use that area as nodes. Export a full Unity grid from the geographic height file or its Surface. Select the imported grid root and choose Tools → YmirLand → Import City Buildings. Pick city.json. The frame identifier must match. Avoid cropping or transforming the footprint. Older exports without an identifier need a fresh extraction.
