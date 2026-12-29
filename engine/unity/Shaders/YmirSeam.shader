@@ -17,7 +17,7 @@ Shader "Hidden/YmirLand/Seam"
         Texture2D<float> _CameraDepthTexture; float Deep(int2 p) { return _CameraDepthTexture.Load(int3(p, 0)); }
         #endif
         SamplerState seam_linear_clamp_sampler;
-        float4x4 unity_ObjectToWorld, _SeamVP, _SeamIVP; float3 _SeamEye; float4 _SeamSize; float2 _SeamZ; // Size in pixels and pixels of one metre at one metre; from the stored depth to 1 / metres.
+        float4x4 unity_ObjectToWorld, _SeamVP; float3 _SeamEye; float4 _SeamSize; float2 _SeamZ; // Size in pixels and pixels of one metre at one metre; from the stored depth to 1 / metres.
         #define TILE 16
         #define MOST 1.35 // The uneven edge reaches this many widths.
         #ifdef SEAM_MS
@@ -38,14 +38,8 @@ Shader "Hidden/YmirLand/Seam"
             v.y = -v.y;
             #endif
             return v; }
-        float3 World(float2 p, float inverse)
-        {
-            float z = (inverse - _SeamZ.y) / _SeamZ.x;
-            #ifdef SEAM_GL
-            z = z * 2 - 1;
-            #endif
-            float4 w = mul(_SeamIVP, float4(Turn(p / _SeamSize.xy * 2 - 1), z, 1)); return w.xyz / w.w;
-        }
+        float3 _SeamRay, _SeamRayX, _SeamRayY; // From the camera through the first corner of the picture, and one pixel further each way, all one metre deep.
+        float3 World(float2 p, float inverse) { return (_SeamRay + p.x * _SeamRayX + p.y * _SeamRayY) / inverse; }
         float3 Seen(float2 p) { p = floor(clamp(p, 0, _SeamSize.xy - 1)) + .5; return World(p, Inverse(p)); }
         float2 Screen(float3 w) { float4 c = mul(_SeamVP, float4(w, 1)); return (Turn(c.xy / c.w) * .5 + .5) * _SeamSize.xy; }
 
@@ -91,6 +85,8 @@ Shader "Hidden/YmirLand/Seam"
             Name "Ids"
             ZTest LEqual Cull Back Offset 0, -20
             HLSLPROGRAM
+            // DXC where Unity supports it (faster compiles); FXC stays on DX11, OpenGL and WebGL.
+            #pragma use_dxc dx12 vulkan metal webgpu
             #pragma vertex Mesh
             #pragma fragment F
             float2 F() : SV_Target { return float2(_SeamId, _SeamWidth); }
@@ -101,6 +97,8 @@ Shader "Hidden/YmirLand/Seam"
         {
             Name "Find"
             HLSLPROGRAM
+            // DXC where Unity supports it (faster compiles); FXC stays on DX11, OpenGL and WebGL.
+            #pragma use_dxc dx12 vulkan metal webgpu
             #pragma vertex Full
             #pragma fragment F
             #pragma multi_compile_fragment _ SEAM_MS
@@ -124,6 +122,8 @@ Shader "Hidden/YmirLand/Seam"
         {
             Name "Tiles"
             HLSLPROGRAM
+            // DXC where Unity supports it (faster compiles); FXC stays on DX11, OpenGL and WebGL.
+            #pragma use_dxc dx12 vulkan metal webgpu
             #pragma vertex Full
             #pragma fragment F
             #pragma multi_compile_fragment _ SEAM_MS
@@ -144,6 +144,8 @@ Shader "Hidden/YmirLand/Seam"
         {
             Name "Grow"
             HLSLPROGRAM
+            // DXC where Unity supports it (faster compiles); FXC stays on DX11, OpenGL and WebGL.
+            #pragma use_dxc dx12 vulkan metal webgpu
             #pragma vertex Full
             #pragma fragment F
             float F(float4 at : SV_POSITION) : SV_Target
@@ -154,19 +156,40 @@ Shader "Hidden/YmirLand/Seam"
             }
             ENDHLSL
         }
-        // Half size: each pixel asks its neighbours, first far and then near, which seam they know, and keeps the nearest in the world that belongs to its own mesh.
+        // Quarter size: one of the four contacts, the nearest that belongs to the mesh of this place.
         Pass
         {
-            Name "Spread"
+            Name "Gather"
             HLSLPROGRAM
+            // DXC where Unity supports it (faster compiles); FXC stays on DX11, OpenGL and WebGL.
+            #pragma use_dxc dx12 vulkan metal webgpu
             #pragma vertex Tiles
             #pragma fragment F
             #pragma multi_compile_fragment _ SEAM_MS
             #pragma multi_compile_fragment _ SEAM_ARRAY
             uint4 F(Square i) : SV_Target
             {
-                int2 h = i.at.xy; int step = _SeamSet.w; uint4 best = _SeamNear.Load(int3(h, 0)); if (step > i.reach * .5) return best;
-                float2 p = h * 2 + .5; uint me = Number(Id(p)); float3 here = World(p, Inverse(p)); float least = 1e9; if (Has(best, me)) { float3 v = Place(best) - here; least = dot(v, v); } else best = 0;
+                int2 q = i.at.xy; float2 p = q * 4 + 1.5; uint me = Number(Id(p)); float3 here = World(p, Inverse(p)); float least = 1e9; uint4 best = 0;
+                [unroll] for (uint k = 0; k < 4; k++) { uint4 o = _SeamNear.Load(int3(q * 2 + int2(k & 1, k >> 1), 0)); if (!Has(o, me)) continue; float3 v = Place(o) - here; float d = dot(v, v); if (d < least) { least = d; best = o; } }
+                return best;
+            }
+            ENDHLSL
+        }
+        // Quarter size: each pixel asks its neighbours, first far and then near, which seam they know, and keeps the nearest in the world that belongs to its own mesh.
+        Pass
+        {
+            Name "Spread"
+            HLSLPROGRAM
+            // DXC where Unity supports it (faster compiles); FXC stays on DX11, OpenGL and WebGL.
+            #pragma use_dxc dx12 vulkan metal webgpu
+            #pragma vertex Tiles
+            #pragma fragment F
+            #pragma multi_compile_fragment _ SEAM_MS
+            #pragma multi_compile_fragment _ SEAM_ARRAY
+            uint4 F(Square i) : SV_Target
+            {
+                int2 h = i.at.xy; int step = _SeamSet.w; uint4 best = _SeamNear.Load(int3(h, 0)); if (step > i.reach * .25) return best;
+                float2 p = h * 4 + 1.5; uint me = Number(Id(p)); float3 here = World(p, Inverse(p)); float least = 1e9; if (Has(best, me)) { float3 v = Place(best) - here; least = dot(v, v); } else best = 0;
                 [loop] for (uint k = 0; k < 9; k++) if (k != 4)
                 {
                     uint4 o = _SeamNear.Load(int3(h + step * (int2(k % 3, k / 3) - 1), 0)); if (!Has(o, me)) continue; float3 v = Place(o) - here; float d = dot(v, v); if (d < least) { least = d; best = o; }
@@ -175,10 +198,33 @@ Shader "Hidden/YmirLand/Seam"
             }
             ENDHLSL
         }
+        // Back to half size: the contact of the pixel itself, or the best that the nine places around know.
+        Pass
+        {
+            Name "Settle"
+            HLSLPROGRAM
+            // DXC where Unity supports it (faster compiles); FXC stays on DX11, OpenGL and WebGL.
+            #pragma use_dxc dx12 vulkan metal webgpu
+            #pragma vertex Tiles
+            #pragma fragment F
+            #pragma multi_compile_fragment _ SEAM_MS
+            #pragma multi_compile_fragment _ SEAM_ARRAY
+            Texture2D<uint4> _SeamFar;
+            uint4 F(Square i) : SV_Target
+            {
+                int2 h = i.at.xy; float2 p = h * 2 + .5; uint me = Number(Id(p)); float3 here = World(p, Inverse(p)); float least = 1e9; uint4 best = 0; uint k;
+                [loop] for (k = 0; k < 9; k++) { uint4 o = _SeamFar.Load(int3((h >> 1) + int2(k % 3, k / 3) - 1, 0)); if (!Has(o, me)) continue; float3 v = Place(o) - here; float d = dot(v, v); if (d < least) { least = d; best = o; } }
+                [loop] for (k = 0; k < 9; k++) { uint4 o = _SeamNear.Load(int3(h + int2(k % 3, k / 3) - 1, 0)); if (!Has(o, me)) continue; float3 v = Place(o) - here; float d = dot(v, v); if (d < least) { least = d; best = o; } }
+                return best;
+            }
+            ENDHLSL
+        }
         Pass
         {
             Name "Copy"
             HLSLPROGRAM
+            // DXC where Unity supports it (faster compiles); FXC stays on DX11, OpenGL and WebGL.
+            #pragma use_dxc dx12 vulkan metal webgpu
             #pragma vertex Tiles
             #pragma fragment F
             #pragma multi_compile_fragment _ SEAM_ARRAY
@@ -202,6 +248,8 @@ Shader "Hidden/YmirLand/Seam"
         {
             Name "Blend"
             HLSLPROGRAM
+            // DXC where Unity supports it (faster compiles); FXC stays on DX11, OpenGL and WebGL.
+            #pragma use_dxc dx12 vulkan metal webgpu
             #pragma vertex Tiles
             #pragma fragment F
             #pragma multi_compile_fragment _ SEAM_MS
@@ -274,6 +322,8 @@ Shader "Hidden/YmirLand/Seam"
             Name "Ids by texture"
             Cull Back
             HLSLPROGRAM
+            // DXC where Unity supports it (faster compiles); FXC stays on DX11, OpenGL and WebGL.
+            #pragma use_dxc dx12 vulkan metal webgpu
             #pragma vertex Mesh
             #pragma fragment F
             float2 F(float4 at : SV_POSITION) : SV_Target { if ((at.z - Deep(int2(at.xy))) * _SeamZ.x < 0) discard; return float2(_SeamId, _SeamWidth); }
