@@ -21,6 +21,14 @@ Cell indices increase east and south. Local Unity Z increases north. The importe
 
 Select the grid root and choose Tools → YmirLand → Ground Textures → Landscape or Town. Tiled textures with normal maps replace the baked picture: the colours of the picture and the slopes decide where each one goes. Back to the Picture undoes it. Do this before importing roads. The Ymir/Terrain shader needs URP or HDRP 17 or later, or Built-in; other versions use the terrain shader of the pipeline. Terrains with layers of your own are left alone. From scripts: Ground.Dress and Ground.Restore. Credits are in ThirdPartyNotices.md.
 
+### Relief
+
+Ground.mat has Show Relief, off at first: stones and rock get depth near the camera, read from the blue of the mask maps. Depth in Meters is set per layer.
+
+## Surfaces without a visible repeat
+
+The shader Ymir/Surface works on any mesh in Unity 6 or newer, in URP and HDRP 17 or later and in Built-in. Method hides the repeat of a texture: Cells for grass, dirt and asphalt, Blend for large stones seen from close, Pieces for bricks and slabs. Show Relief gives depth from a height map. The same is in five Shader Graph nodes, in the YmirLand group: Ymir Break Tiling, Ymir Break Tiling Blend, Ymir Break Tiling Pieces, Ymir Fast Parallax and Ymir Turn Normal. Shader tests are in Tests: add com.simsdev.ymirland to testables in the project manifest to run them.
+
 ## Add building masses
 
 Enable OSM vectors before extracting a map. Save city.json and use that area as nodes. Export a full Unity grid from the geographic height file or its Surface. Select the imported grid root and choose Tools → YmirLand → Import City Buildings. Pick city.json. The frame identifier must match. Avoid cropping or transforming the footprint. Older exports without an identifier need a fresh extraction.

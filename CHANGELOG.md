@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Surfaces without a visible repeat in Unity: the free package has the **Ymir/Surface** shader and five Shader Graph nodes for any mesh, in URP, HDRP and Built-in, and the ground of a terrain can show relief. ([unity-surfaces](knowledge/changes/2026-12-28/unity-surfaces/README.md))
+- HDRP: a terrain with more than eight layers and **Draw Instanced** off is no longer covered in pink.
+- The Unity package inside an export has its shaders and ground textures again: exports of 1.0.0 left them out, so **Ground Textures** did not work from there. An export is about 18 MB larger.
 - Documentation on one model: a highlighted TL;DR, one action per step, and a page with a picture and all the settings for each of the 104 nodes, in English and Portuguese. ([docs-one-model](knowledge/changes/2026-12-27/docs-one-model/README.md))
 - Nine old check scripts from early development left the repository; the app and the package did not change. ([scripts-cleanup](knowledge/changes/2026-12-27/scripts-cleanup/README.md))
 

@@ -20,6 +20,13 @@ Shader "Ymir/Terrain"
         _TurnB ("Turn, Layers 5 to 8", Vector) = (1,1,1,1)
         _SideA ("From the Side, Layers 1 to 4 (0 or 1)", Vector) = (1,1,1,1)
         _SideB ("From the Side, Layers 5 to 8 (0 or 1)", Vector) = (1,1,1,1)
+        [Header(Relief)]
+        [Toggle(_RELIEF)] _UseRelief ("Show Relief (Blue of the Mask)", Float) = 0
+        _ReliefA ("Depth in Meters, Layers 1 to 4", Vector) = (.05,.05,.05,.05)
+        _ReliefB ("Depth in Meters, Layers 5 to 8", Vector) = (.05,.05,.05,.05)
+        _ReliefFar ("Gone at This Distance", Range(2, 200)) = 30
+        _ReliefStep ("Texels per Step (Low Is Finer)", Range(1, 8)) = 3
+        _ReliefMost ("Most Steps", Range(4, 64)) = 24
 
         // Set by the terrain.
         [HideInInspector] _Control0 ("Control 0", 2D) = "red" {}
@@ -89,6 +96,7 @@ Shader "Ymir/Terrain"
             #pragma only_renderers d3d11 playstation xboxone xboxseries vulkan metal switch switch2
             #pragma multi_compile_instancing
             #pragma instancing_options assumeuniformscaling nomatrices nolightprobe nolightmap
+            #pragma shader_feature_local_fragment _RELIEF
             #pragma multi_compile_fragment _ _ALPHATEST_ON
             #pragma multi_compile _ DEBUG_DISPLAY
             #pragma multi_compile _ LIGHTMAP_ON
@@ -118,6 +126,7 @@ Shader "Ymir/Terrain"
             #pragma only_renderers d3d11 playstation xboxone xboxseries vulkan metal switch switch2
             #pragma multi_compile_instancing
             #pragma instancing_options assumeuniformscaling nomatrices nolightprobe nolightmap
+            #pragma shader_feature_local_fragment _RELIEF
             #pragma multi_compile_fragment _ _ALPHATEST_ON
             #pragma multi_compile _ DEBUG_DISPLAY
             #pragma multi_compile _ LIGHTMAP_ON
@@ -244,6 +253,7 @@ Shader "Ymir/Terrain"
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl"
             #pragma multi_compile_instancing
             #pragma instancing_options assumeuniformscaling nomatrices nolightprobe nolightmap
+            #pragma shader_feature_local_fragment _RELIEF
             #pragma multi_compile_fragment _ _ALPHATEST_ON
             #include "YmirTerrainUrp.hlsl"
             ENDHLSL
@@ -280,6 +290,7 @@ Shader "Ymir/Terrain"
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl"
             #pragma multi_compile_instancing
             #pragma instancing_options assumeuniformscaling nomatrices nolightprobe nolightmap
+            #pragma shader_feature_local_fragment _RELIEF
             #pragma multi_compile_fragment _ _ALPHATEST_ON
             #include "YmirTerrainUrp.hlsl"
             ENDHLSL
@@ -393,6 +404,7 @@ Shader "Ymir/Terrain"
         #pragma surface Surf Standard vertex:Vert finalcolor:Final finalgbuffer:FinalG addshadow fullforwardshadows nometa nolppv
         #pragma instancing_options assumeuniformscaling nomatrices nolightprobe nolightmap forwardadd
         #pragma multi_compile_fog
+        #pragma shader_feature_local_fragment _RELIEF
         #pragma multi_compile_local_fragment __ _ALPHATEST_ON
         #pragma target 4.5
         #include "UnityPBSLighting.cginc"

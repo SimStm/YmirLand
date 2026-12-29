@@ -6,7 +6,7 @@
 #include "Packages/com.unity.render-pipelines.high-definition/Runtime/RenderPipeline/ShaderPass/ShaderPass.cs.hlsl"
 #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Packing.hlsl"
 CBUFFER_START(UnityPerMaterial)
-    float4 _TurnA, _TurnB, _SideA, _SideB; float _HeightBlend, _HeightBand, _SideFrom, _SideBand, _SideTurn, _Cells, _Seam, _Ragged, _Resize;
+    float4 _TurnA, _TurnB, _SideA, _SideB, _ReliefA, _ReliefB; float _HeightBlend, _HeightBand, _SideFrom, _SideBand, _SideTurn, _Cells, _Seam, _Ragged, _Resize, _ReliefFar, _ReliefStep, _ReliefMost;
 CBUFFER_END
 CBUFFER_START(_TerrainPatch)
     float4 _TerrainHeightmapRecipSize, _TerrainHeightmapScale;
@@ -94,7 +94,7 @@ void GetSurfaceAndBuiltinData(inout FragInputs i, float3 V, inout PositionInputs
     i.tangentToWorld = float3x3(tangent, -cross(up, tangent), up); i.texCoord1 = i.texCoord2 = i.texCoord0;
     surfaceData.materialFeatures = MATERIALFEATUREFLAGS_LIT_STANDARD; surfaceData.ior = 1; surfaceData.transmittanceColor = 1; surfaceData.atDistance = 1000000; surfaceData.thickness = 1; surfaceData.geomNormalWS = up;
 #ifdef YMIR_TERRAIN_CORE
-    YmirLook look = YmirSample(place, TransformWorldToObject(i.positionRWS), up);
+    YmirLook look = YmirSample(place, TransformWorldToObject(i.positionRWS), up, -i.positionRWS);
     surfaceData.baseColor = look.albedo; surfaceData.metallic = look.metallic; surfaceData.perceptualSmoothness = look.smoothness; surfaceData.ambientOcclusion = look.occlusion; surfaceData.normalWS = look.normal;
 #else
     // Depth and normals before the lighting: the relief of the terrain alone.

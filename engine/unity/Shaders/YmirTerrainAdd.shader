@@ -21,6 +21,13 @@ Shader "Hidden/Ymir/Terrain (Add Pass)"
         _TurnB ("Turn, Layers 5 to 8", Vector) = (1,1,1,1)
         _SideA ("From the Side, Layers 1 to 4 (0 or 1)", Vector) = (1,1,1,1)
         _SideB ("From the Side, Layers 5 to 8 (0 or 1)", Vector) = (1,1,1,1)
+        [Header(Relief)]
+        [Toggle(_RELIEF)] _UseRelief ("Show Relief (Blue of the Mask)", Float) = 0
+        _ReliefA ("Depth in Meters, Layers 1 to 4", Vector) = (.05,.05,.05,.05)
+        _ReliefB ("Depth in Meters, Layers 5 to 8", Vector) = (.05,.05,.05,.05)
+        _ReliefFar ("Gone at This Distance", Range(2, 200)) = 30
+        _ReliefStep ("Texels per Step (Low Is Finer)", Range(1, 8)) = 3
+        _ReliefMost ("Most Steps", Range(4, 64)) = 24
 
         // Set by the terrain.
         [HideInInspector] _Control0 ("Control 0", 2D) = "black" {}
@@ -70,6 +77,25 @@ Shader "Hidden/Ymir/Terrain (Add Pass)"
         [HideInInspector] _TerrainHolesTexture ("Holes", 2D) = "white" {}
     }
 
+    // HDRP draws at most eight layers. Without this part it would paint the ground with the pink of a missing shader when Draw Instanced is off.
+    SubShader
+    {
+        PackageRequirements { "com.unity.render-pipelines.high-definition": "17.0" }
+        Tags { "RenderPipeline" = "HDRenderPipeline" "TerrainCompatible" = "True" }
+        Pass
+        {
+            Name "Nothing"
+            Tags { "LightMode" = "YmirNothing" }
+            ZWrite Off ZTest Never ColorMask 0
+            HLSLPROGRAM
+            #pragma use_dxc dx12 vulkan metal webgpu
+            #pragma vertex Vert
+            #pragma fragment Frag
+            float4 Vert() : SV_Position { return 0; }
+            float4 Frag() : SV_Target { return 0; }
+            ENDHLSL
+        }
+    }
     SubShader
     {
         PackageRequirements { "com.unity.render-pipelines.universal": "17.0" }
@@ -110,6 +136,7 @@ Shader "Hidden/Ymir/Terrain (Add Pass)"
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl"
             #pragma multi_compile_instancing
             #pragma instancing_options assumeuniformscaling nomatrices nolightprobe nolightmap
+            #pragma shader_feature_local_fragment _RELIEF
             #pragma multi_compile_fragment _ _ALPHATEST_ON
             #include "YmirTerrainUrp.hlsl"
             ENDHLSL
@@ -149,6 +176,7 @@ Shader "Hidden/Ymir/Terrain (Add Pass)"
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl"
             #pragma multi_compile_instancing
             #pragma instancing_options assumeuniformscaling nomatrices nolightprobe nolightmap
+            #pragma shader_feature_local_fragment _RELIEF
             #pragma multi_compile_fragment _ _ALPHATEST_ON
             #include "YmirTerrainUrp.hlsl"
             ENDHLSL
@@ -165,6 +193,7 @@ Shader "Hidden/Ymir/Terrain (Add Pass)"
         #pragma surface Surf Standard vertex:Vert finalcolor:Final finalgbuffer:FinalG decal:add noshadow fullforwardshadows nometa nolppv
         #pragma instancing_options assumeuniformscaling nomatrices nolightprobe nolightmap forwardadd
         #pragma multi_compile_fog
+        #pragma shader_feature_local_fragment _RELIEF
         #pragma multi_compile_local_fragment __ _ALPHATEST_ON
         #pragma target 4.5
         #include "UnityPBSLighting.cginc"

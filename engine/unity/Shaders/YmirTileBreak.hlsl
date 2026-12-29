@@ -32,6 +32,35 @@ void YmirTileWeights(float2 uv, float2 dx, float2 dy, float cells, float band, f
     c0 = up ? i + 1 : i; c1 = up ? i + float2(0, 1) : i + float2(1, 0); c2 = up ? i + float2(1, 0) : i + float2(0, 1);
 }
 
+// Irregular cells: one read inside a cell, two or three only where cells meet. Skip reads whose weight is 0.
+void YmirTileCells(float2 uv, float2 dx, float2 dy, float cells, float band, float rough, float3 amount, out YmirTileRead r0, out YmirTileRead r1, out YmirTileRead r2)
+{
+    float2 a, b, c; float3 w; YmirTileWeights(uv, dx, dy, cells, band, rough, a, b, c, w);
+    r0 = YmirTileCell(a, uv, dx, dy, amount, w.x); r1 = YmirTileCell(b, uv, dx, dy, amount, w.y); r2 = YmirTileCell(c, uv, dx, dy, amount, w.z);
+}
+
+// The same cells with always one read: a screen pattern (0..1) picks the read inside a seam.
+YmirTileRead YmirTileCellsDither(float2 uv, float2 dx, float2 dy, float cells, float band, float rough, float3 amount, float pattern)
+{
+    float2 a, b, c; float3 w; YmirTileWeights(uv, dx, dy, cells, band, rough, a, b, c, w);
+    return YmirTileCell(pattern < w.x ? a : pattern < w.x + w.y ? b : c, uv, dx, dy, amount, 1);
+}
+
+// Bricks, blocks and slabs: every piece comes from another place of the texture, moved by whole pieces, so joints stay in line. One read, no seam.
+// pieces: pieces per tile. bond: how far a row is shifted against the last one, in pieces. start: shift of the lowest row.
+YmirTileRead YmirTilePieces(float2 uv, float2 dx, float2 dy, float2 pieces, float bond, float start)
+{
+    float2 p = uv * pieces; float row = floor(p.y), piece = floor(p.x - bond * row - start); float2 move = floor(YmirTileHash2(float2(piece, row) + .5) * pieces);
+    YmirTileRead r; r.uv = uv + float2(move.x + bond * move.y, move.y) / pieces; r.dx = dx; r.dy = dy; r.turn = float2x2(1, 0, 0, 1); r.weight = 1; return r;
+}
+
+// Lets the higher side win inside a seam, so that it runs around stones instead of through them. heights: of the three reads. follow: 0 = plain blend, 1 = only the height counts.
+float3 YmirTileByHeight(float3 w, float3 heights, float follow)
+{
+    float3 s = w * lerp(1, heights + .05, follow); float most = max(s.x, max(s.y, s.z)); s = max(0, s - most * .92 * follow); return s / max(s.x + s.y + s.z, 1e-6);
+}
+
 // A normal read with a turned uv, back in the axes of the surface.
 float3 YmirTileNormal(YmirTileRead r, float3 n) { return float3(mul(n.xy, r.turn), n.z); }
+float YmirTileDither(float2 pixel) { return frac(52.9829189 * frac(dot(pixel, float2(.06711056, .00583715)))); }
 #endif

@@ -98,6 +98,7 @@ The picture of the terrain looks right from far away and blurred under a player'
 - The result is a normal Unity terrain: paint over it with the **Paint Texture** tool. The material is `Ground.mat`, in the folder of the terrain.
 - A terrain you painted with layers of your own is left alone.
 - HDRP draws at most eight layers. This tool uses up to six.
+- Stones and rock can have real depth: turn on [relief](unity-surfaces.md#terrain) in the material.
 
 From an editor script: `Ground.Dress(grid, Ground.Kind.Landscape)` and `Ground.Restore(grid)`, in `YmirLand.Editor`.
 
@@ -108,6 +109,7 @@ From an editor script: `Ground.Dress(grid, Ground.Kind.Landscape)` and `Ground.R
 | **Tools → YmirLand** is missing | the package is not installed, or the project has a compile error | install it from disk and check the Console |
 | Lines between tiles | the tiles lost their neighbours | click **Reconnect Terrains** on the grid |
 | "The roads already shaped and painted this terrain" | ground textures come before the streets | undo or delete the streets, choose the textures, import the streets again |
+| "Missing texture in the package", or no **Ymir/Terrain** shader | exports of YmirLand 1.0.0 left the shaders and the ground textures out of the package | install the package of a newer export or of the releases page |
 | The package disappeared | the extracted folder was moved or deleted | keep it in a fixed place outside `Assets` |
 
 ## Related

@@ -6,13 +6,16 @@ struct YmirLook { float3 albedo, normal; float metallic, smoothness, occlusion, 
 #ifdef YMIR_BASE
 // Far away: the colors Unity baked for the whole terrain.
 Texture2D _MainTex, _MetallicTex; SamplerState sampler_MainTex;
-YmirLook YmirSample(float2 place, float3 ground, float3 up)
+YmirLook YmirSample(float2 place, float3 ground, float3 up, float3 eye)
 {
     float4 c = _MainTex.Sample(sampler_MainTex, place); YmirLook o; o.albedo = c.rgb; o.smoothness = c.a; o.metallic = _MetallicTex.Sample(sampler_MainTex, place).r; o.occlusion = o.share = 1; o.normal = up; return o;
 }
 #else
 // Up to eight layers in one pass, so that heights decide between all of them. A layer is read only where it shows, from above or from the side, and its repeat is hidden.
 #include "YmirTileBreak.hlsl"
+#ifdef _RELIEF
+#include "YmirRelief.hlsl"
+#endif
 Texture2D _Control0, _Control1; SamplerState sampler_Control0, sampler_Splat0;
 #define YMIR_TEXTURES(n) Texture2D _Splat##n, _Normal##n, _Mask##n;
 YMIR_TEXTURES(0) YMIR_TEXTURES(1) YMIR_TEXTURES(2) YMIR_TEXTURES(3) YMIR_TEXTURES(4) YMIR_TEXTURES(5) YMIR_TEXTURES(6) YMIR_TEXTURES(7)
@@ -23,7 +26,8 @@ CBUFFER_START(_Terrain)
 CBUFFER_END
 
 // The point on the terrain: place 0..1, height in meters, both with their screen derivatives; how much each axis is seen (x, y = from above, z).
-struct YmirPoint { float2 at, atX, atY; float3 height; float2 size; float3 up, axes; };
+// slide: how far the view moves along the ground while it goes one meter deeper; it fades out with the distance.
+struct YmirPoint { float2 at, atX, atY; float3 height; float2 size; float3 up, axes, slide; };
 
 // axis 0: seen along x, the texture lies in z and height. 1: from above. 2: seen along z.
 void YmirPlane(YmirPoint p, int axis, float4 st, out float2 uv, out float2 dx, out float2 dy)
@@ -56,6 +60,34 @@ float4 YmirMask(uint n, YmirTileRead r)
     #define YMIR_MASK(i) t = _Mask##i.SampleGrad(sampler_Splat0, r.uv, r.dx, r.dy);
     [branch] YMIR_PICK(YMIR_MASK) return t;
 }
+#ifdef _RELIEF
+float YmirDepthRead(uint n, float2 uv, float lod)
+{
+    float t;
+    #define YMIR_DEPTH(i) t = _Mask##i.SampleLevel(sampler_Splat0, uv, lod).b;
+    [branch] YMIR_PICK(YMIR_DEPTH) return t;
+}
+float2 YmirMaskSize(uint n)
+{
+    float2 t;
+    #define YMIR_SIZE(i) _Mask##i.GetDimensions(t.x, t.y);
+    [branch] YMIR_PICK(YMIR_SIZE) return t;
+}
+float3 YmirReliefOf(uint n, float2 size, float2 uv, float2 dx, float2 dy, float2 ray, float reach, int most)
+{
+    #define YMIR_BLUE(at, lod) YmirDepthRead(n, at, lod)
+    YMIR_RELIEF_SEARCH(YMIR_BLUE)
+}
+// Where the view meets the relief of one read of a layer. depth: in meters.
+float2 YmirSink(uint n, YmirPoint p, int axis, float4 st, YmirTileRead r, float depth)
+{
+    YmirPoint q = p; q.atX = p.slide.xz / p.size; q.height.y = p.slide.y; float2 uv, ray, none; YmirPlane(q, axis, st, uv, ray, none);
+    float2 scale = abs(axis == 1 ? st.xy / p.size : axis == 0 ? float2(st.y / p.size.y, st.x / p.size.x) : float2(st.x / p.size.x, st.y / p.size.y));
+    float fade = YmirReliefFade(depth * max(scale.x, scale.y), r.dx, r.dy, 1); ray *= depth * fade;
+    [branch] if (dot(ray, ray) > 0) r.uv = YmirReliefOf(n, YmirMaskSize(n), r.uv, r.dx, r.dy, mul(r.turn, ray), _ReliefStep, (int)_ReliefMost).xy;
+    return r.uv;
+}
+#endif
 float YmirMean(uint n)
 {
     float t;
@@ -80,7 +112,7 @@ float YmirHeight(uint n, YmirLayer l, YmirPoint p, float turn, float side)
     return (sum - YmirMean(n)) * l.remap.b;
 }
 
-void YmirAdd(inout YmirLook look, float share, uint n, YmirLayer l, YmirPoint p, float turn, float side)
+void YmirAdd(inout YmirLook look, float share, uint n, YmirLayer l, YmirPoint p, float turn, float side, float depth)
 {
     float3 axes = YmirAxes(p, side), bent = 0, u = p.up; float4 color = 0, m = 0; float best = 0;
     [loop] for (int a = 0; a < 3; a++) [branch] if (axes[a] > 0)
@@ -89,6 +121,9 @@ void YmirAdd(inout YmirLook look, float share, uint n, YmirLayer l, YmirPoint p,
         [loop] for (int k = 0; k < 3; k++) [branch] if (part[k] > 0)
         {
             YmirTileRead r = YmirTileCell(k == 0 ? c0 : k == 1 ? c1 : c2, uv, dx, dy, YmirAmount(a, turn), 1);
+        #ifdef _RELIEF
+            [branch] if (l.hasMask > .5 && depth > 0) r.uv = YmirSink(n, p, a, l.st, r, depth);
+        #endif
             float4 t = .5; [branch] if (l.hasMask > .5) t = YmirMask(n, r);
             float w = YmirWins(axes[a] * part[k], t.b, best);
             [branch] if (w > 0)
@@ -104,12 +139,17 @@ void YmirAdd(inout YmirLook look, float share, uint n, YmirLayer l, YmirPoint p,
 
 #define YMIR_ONE(n) ((n & 3) == uint4(0, 1, 2, 3) ? 1.0 : 0.0)
 
-// place: 0..1 over the terrain. ground: position in the axes of the terrain, in meters. up: its normal.
-YmirLook YmirSample(float2 place, float3 ground, float3 up)
+// place: 0..1 over the terrain. ground: position in the axes of the terrain, in meters. up: its normal. eye: from there to the camera, in meters.
+YmirLook YmirSample(float2 place, float3 ground, float3 up, float3 eye)
 {
     YmirPoint p; p.at = place; p.atX = ddx(place); p.atY = ddy(place); p.height = float3(ground.y, ddx(ground.y), ddy(ground.y)); p.up = up;
     p.size = ground.xz / max(place, 1e-6); p.size = place.x < 1e-3 ? p.size.yy : place.y < 1e-3 ? p.size.xx : p.size;
     float3 a = abs(up); a.y *= _SideFrom; a = max(0, a - max(a.x, max(a.y, a.z)) + _SideBand); p.axes = a / (a.x + a.y + a.z);
+
+    p.slide = 0;
+#ifdef _RELIEF
+    float far = length(eye), toUp; eye /= max(far, 1e-5); toUp = dot(eye, up); p.slide = (up * toUp - eye) * (saturate(3 - 3 * far / _ReliefFar) / max(toUp, .1)); bool close = far < _ReliefFar;
+#endif
 
     float2 control = (place * (_Control0_TexelSize.zw - 1) + .5) * _Control0_TexelSize.xy; float4 wa = _Control0.SampleLevel(sampler_Control0, control, 0), wb = _Control1.SampleLevel(sampler_Control0, control, 0);
     float total = dot(wa, 1) + dot(wb, 1), share = saturate(total);
@@ -142,7 +182,12 @@ YmirLook YmirSample(float2 place, float3 ground, float3 up)
     [loop] for (uint i = 0; i < 8; i++)
     {
         float4 one = YMIR_ONE(i); bool low = i < 4; float w = dot(low ? wa : wb, one);
-        [branch] if (w > .003) YmirAdd(o, w, i, YmirOf(i), p, dot(low ? _TurnA : _TurnB, one), dot(low ? _SideA : _SideB, one));
+    #ifdef _RELIEF
+        float depth = close ? dot(low ? _ReliefA : _ReliefB, one) : 0;
+    #else
+        const float depth = 0;
+    #endif
+        [branch] if (w > .003) YmirAdd(o, w, i, YmirOf(i), p, dot(low ? _TurnA : _TurnB, one), dot(low ? _SideA : _SideB, one), depth);
     }
     o.normal = normalize(o.normal + up * 1e-4); return o;
 }
