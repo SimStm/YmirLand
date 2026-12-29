@@ -34,7 +34,7 @@ Com menos memória, faça primeiro um pedaço do país. Os passos são os mesmos
 
 ![Japão escolhido no mapa](/images/ui/giant-area.webp)
 
-Para outro país, arraste os cantos do retângulo. A área é sempre um quadrado: quando o país é estreito, vêm junto o mar ou os vizinhos.
+Para outro país, arraste os cantos do retângulo. A área é sempre um quadrado: quando o país é estreito, vêm junto o mar ou os vizinhos. [Tamanhos no mapa](sizes.md) compara alguns países e ilhas.
 
 ## 2. Escolha o detalhe {#detail}
 
@@ -157,6 +157,7 @@ A imagem do Sentinel-2 tem faixas brancas no centro do Japão. Nestas fotos e v�
 
 ## Relacionados
 
+- [Tamanhos no mapa](sizes.md): compare países e ilhas
 - [Regiões grandes](regions.md): todos os ajustes
 - [Terrain Builder](../export/unity-builder.md)
 - [Mundos que carregam por distância](../export/unity-streaming.md)

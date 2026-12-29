@@ -11,6 +11,7 @@ tags: [changes, index]
 
 | Date | Bundle |
 | --- | --- |
+| 2026-12-29 | [`map-sizes`](./2026-12-29/map-sizes/README.md) |
 | 2026-12-29 | [`unity-package-name`](./2026-12-29/unity-package-name/README.md) |
 | 2026-12-29 | [`small-on-disk`](./2026-12-29/small-on-disk/README.md) |
 | 2026-12-29 | [`whole-countries`](./2026-12-29/whole-countries/README.md) |

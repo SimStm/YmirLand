@@ -776,6 +776,9 @@ p.about-links { justify-content: center; }
 .yl-box { position: absolute; box-sizing: border-box; border: 2px solid #7ce3ff; box-shadow: 0 0 0 200vmax #03080e80; cursor: move; touch-action: none; }
 .yl-box:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .yl-box > span { position: absolute; left: 6px; top: 6px; background: #0b0d11e0; color: #fff; border-radius: 4px; padding: 2px 7px; font-size: 12px; white-space: nowrap; pointer-events: none; }
+.yl-box > span b { display: block; font-weight: 600; }
+.yl-area-size + small { margin-bottom: 8px; }
+.yl-area-size { margin: 8px 0 0; font-variant-numeric: tabular-nums; }
 .yl-box > i { position: absolute; width: 14px; height: 14px; background: #7ce3ff; border: 2px solid #0f1a24; border-radius: 3px; }
 .yl-box > .nw { left: -8px; top: -8px; cursor: nwse-resize; } .yl-box > .se { right: -8px; bottom: -8px; cursor: nwse-resize; }
 .yl-box > .ne { right: -8px; top: -8px; cursor: nesw-resize; } .yl-box > .sw { left: -8px; bottom: -8px; cursor: nesw-resize; }

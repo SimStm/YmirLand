@@ -147,6 +147,7 @@ The same stages are written to the error output while the command works. An agen
 
 ## Related
 
+- [Map sizes: side, area and scale](sizes.md)
 - [Giant maps: a whole country, step by step](giant-maps.md)
 - [Map sources](sources.md)
 - [United States: USGS and NAIP](usa.md)

@@ -38,6 +38,15 @@ export function boxAround(lat: number, lon: number, side: number): Bounds {
 export const sideMetres = (b: Bounds) =>
   (worldX(b.east) - worldX(b.west)) * 40075016.686 * Math.cos((((b.south + b.north) / 2) * Math.PI) / 180);
 
+/** How large a square map is, side and area together: the side alone reads as an area ("68 km" is 4,653 km²). */
+export function sizeOf(side: number, lang: "pt" | "en") {
+  const number = (n: number, digits: number, least = 0) => n.toLocaleString(lang === "pt" ? "pt-BR" : "en", { minimumFractionDigits: least, maximumFractionDigits: digits });
+  const km = side / 1000;
+  const area = km * km;
+  const length = number(km, km < 100 ? 2 : 1, km < 100 ? 2 : 1);
+  return { sides: `${length} × ${length} km`, area: `${number(area, area < 1 ? 3 : area < 100 ? 1 : 0)} km²` };
+}
+
 /** Tiles touched at a zoom: the server takes up to 16. */
 export function tilesAt(b: Bounds, zoom: number): number {
   const k = 2 ** zoom;

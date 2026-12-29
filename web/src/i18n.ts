@@ -810,6 +810,12 @@ export const STRINGS = {
   noPlaces: { pt: "Nenhum lugar encontrado.", en: "No place found." },
   areaBox: { pt: "Área", en: "Area" },
   areaSide: { pt: "Lado (m)", en: "Side (m)" },
+  areaSquare: {
+    pt: "É o quadrado inteiro, com o mar junto. Uma ilha ocupa só parte dele: em volta de Oahu são 68 × 68 km, e a ilha tem 1.545 km². Na Unity, 1 unidade é 1 metro.",
+    en: "This is the whole square, sea included. An island fills only part of it: around Oahu it is 68 × 68 km, and the island has 1,545 km². In Unity, 1 unit is 1 metre.",
+  },
+  areaSizes: { pt: "Comparar tamanhos", en: "Compare sizes" },
+  areaSizesLink: { pt: "https://forge.sims.dev.br/ymirland/docs/pt-br/maps/sizes/", en: "https://forge.sims.dev.br/ymirland/docs/maps/sizes/" },
   areaKeys: { pt: "Arraste a caixa para mover e os cantos para mudar o tamanho. Pelo teclado: setas movem, + e − mudam o tamanho.", en: "Drag the box to move it and its corners to resize it. By keyboard: arrows move, + and − resize." },
   coordinates: { pt: "Coordenadas", en: "Coordinates" },
   mapLoading: { pt: "Carregando o mapa…", en: "Loading the map…" },

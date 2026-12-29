@@ -2,13 +2,13 @@
 // project, in the open graph or in its place. Searches only when asked (Enter or the button): the address service does
 // not allow searching while typing.
 import { Box, Download, Layers, Map as MapIcon, Search } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ApiError, api, feature, featureTask, type TaskState } from "../api";
 import { creditLines } from "../credits";
 import type { LandMap, Result } from "../evaluate";
 import { t, type StringKey } from "../i18n";
 import type { TerrainGraph } from "../items";
-import { MAX_TILES, bestZoom, boxAround, sideMetres, squareArea, tilesAt, type Bounds } from "../mercator";
+import { MAX_TILES, bestZoom, boxAround, sideMetres, sizeOf, squareArea, tilesAt, type Bounds } from "../mercator";
 import { setPrefs, usePrefs, type Prefs } from "../prefs";
 import type { Lang } from "../types";
 import { Segmented, Spinner } from "../ui";
@@ -174,7 +174,9 @@ export default function MapArea({ lang, view, graph, onUse, log }: { lang: Lang;
   const used = zoom ? Math.min(zoom, maxZoom) : auto;
   const tooFine = tilesAt(box, used) > MAX_TILES;
   const tooWide = vectors && Math.max(box.north - box.south, box.east - box.west) > 0.1;
-  const side = sideMetres(box);
+  const square = useMemo(() => squareArea(box), [box]); // what comes is always a square
+  const side = sideMetres(square);
+  const size = sizeOf(side, lang);
   const sideNow = Math.round(side / ((40075016.686 * Math.cos((((box.south + box.north) / 2) * Math.PI) / 180)) / (256 * 2 ** used)));
 
   const find = async () => {
@@ -196,7 +198,6 @@ export default function MapArea({ lang, view, graph, onUse, log }: { lang: Lang;
   };
   const extract = async () => {
     const id = crypto.randomUUID();
-    const square = squareArea(box);
     setTask({ id });
     setError("");
     setData(undefined);
@@ -218,7 +219,7 @@ export default function MapArea({ lang, view, graph, onUse, log }: { lang: Lang;
       });
       setData(made);
       setShow("photo");
-      log("info", `${T("areaReady")}: ${(side / 1000).toFixed(2)} km · ${made.min_m.toFixed(0)}–${made.max_m.toFixed(0)} m`);
+      log("info", `${T("areaReady")}: ${size.sides} · ${made.min_m.toFixed(0)}–${made.max_m.toFixed(0)} m`);
     } catch (e) {
       if (e instanceof ApiError && e.data.cancelled) log("info", T("areaCancelled"));
       else {
@@ -298,6 +299,15 @@ export default function MapArea({ lang, view, graph, onUse, log }: { lang: Lang;
             onChange={(e) => +e.target.value >= 100 && +e.target.value <= 200000 && setBox(boxAround((box.south + box.north) / 2, (box.west + box.east) / 2, +e.target.value))}
           />
         </label>
+        <p className="yl-area-size" data-area-size>
+          <strong>{size.area}</strong> · {size.sides}
+        </p>
+        <small>
+          {T("areaSquare")}{" "}
+          <a href={T("areaSizesLink")} target="_blank" rel="noreferrer" data-area-sizes>
+            {T("areaSizes")}
+          </a>
+        </small>
         <details className="yl-params">
           <summary>{T("coordinates")}</summary>
           {(["north", "south", "west", "east"] as const).map((k) => (
@@ -314,7 +324,7 @@ export default function MapArea({ lang, view, graph, onUse, log }: { lang: Lang;
       <section className="yl-map-main">
         <div className="yl-map-view">
           <div className="yl-map-layer" hidden={show !== "map"}>
-            <WorldMap box={box} onBox={setBox} lang={lang} focus={focus} />
+            <WorldMap box={square} onBox={setBox} lang={lang} focus={focus} />
           </div>
           {data && show === "3d" && <Landscape data={data} colour={data.texture ?? data.albedo} view={view} lang={lang} widthM={side} zoom={100} grid spin={false} onStage={() => {}} />}
           {data && show === "photo" && (
@@ -357,10 +367,10 @@ export default function MapArea({ lang, view, graph, onUse, log }: { lang: Lang;
               </span>
             ) : data ? (
               <strong data-area-ready>
-                {(side / 1000).toFixed(2)} km · {data.min_m.toFixed(0)} – {data.max_m.toFixed(0)} m · {data.metadata!.width} × {data.metadata!.height}
+                {size.sides} · {size.area} · {data.min_m.toFixed(0)} – {data.max_m.toFixed(0)} m · {data.metadata!.width} × {data.metadata!.height}
               </strong>
             ) : (
-              <span className={tooFine || tooWide ? "warn" : ""}>{tooWide ? T("areaVectorLimit") : tooFine ? T("areaTooFine") : `${(side / 1000).toFixed(2)} km · ${T("reliefGrid")} ≈ ${sideNow} × ${sideNow} · ${(side / sideNow).toFixed(1)} m/px`}</span>
+              <span className={tooFine || tooWide ? "warn" : ""}>{tooWide ? T("areaVectorLimit") : tooFine ? T("areaTooFine") : `${size.sides} · ${size.area} · ${T("reliefGrid")} ≈ ${sideNow} × ${sideNow} · ${(side / sideNow).toFixed(1)} m/px`}</span>
             )}
           </div>
           {large ? null : task ? (

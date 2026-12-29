@@ -4,7 +4,7 @@ import { Minus, Plus, Crosshair, RotateCw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { mapTile } from "../api";
 import { t } from "../i18n";
-import { MAX_LAT, latAt, lonAt, sideMetres, worldX, worldY, type Bounds } from "../mercator";
+import { MAX_LAT, latAt, lonAt, sideMetres, sizeOf, worldX, worldY, type Bounds } from "../mercator";
 import type { Lang } from "../types";
 
 interface Eye {
@@ -149,7 +149,7 @@ export function WorldMap({ box, onBox, lang, focus }: { box: Bounds; onBox: (b: 
   const west = left(worldX(box.west));
   const north = top(worldY(box.north));
   const width = left(worldX(box.east)) - west;
-  const metres = sideMetres(box);
+  const measure = sizeOf(sideMetres(box), lang);
   const step = (e: React.KeyboardEvent) => {
     const by = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
     const side = worldX(box.east) - worldX(box.west);
@@ -184,13 +184,14 @@ export function WorldMap({ box, onBox, lang, focus }: { box: Bounds; onBox: (b: 
         data-area-box
         role="group"
         tabIndex={0}
-        aria-label={`${t(lang, "areaBox")}: ${(metres / 1000).toFixed(2)} km`}
+        aria-label={`${t(lang, "areaBox")}: ${measure.sides}, ${measure.area}`}
         style={{ left: west, top: north, width, height: width }}
         onPointerDown={start("move")}
         onKeyDown={step}
       >
         <span>
-          {(metres / 1000).toFixed(2)} × {(metres / 1000).toFixed(2)} km
+          {measure.sides}
+          <b data-box-area>{measure.area}</b>
         </span>
         {(["nw", "ne", "sw", "se"] as const).map((k) => (
           <i key={k} data-corner={k} className={k} onPointerDown={start(k)} />

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ApiError, api, feature, featureTask, type TaskState } from "../api";
 import type { MapGaps, Result } from "../evaluate";
 import { t, type StringKey } from "../i18n";
-import { squareArea, type Bounds } from "../mercator";
+import { sizeOf, squareArea, type Bounds } from "../mercator";
 import type { Lang } from "../types";
 import { confirmBox } from "../ui";
 import { Checklist, clock } from "./Checklist";
@@ -140,7 +140,7 @@ export function LargeRegion({ lang, box, place, elevation, imagery, detail, spee
         <dl className="yl-plan" data-plan>
           <dt>{T("regionGrid")}</dt>
           <dd>
-            {(plan.width_m / 1000).toFixed(1)} km · {plan.side} × {plan.side} · {plan.spacing_m.toFixed(1)} m
+            {sizeOf(plan.width_m, lang).sides} · {sizeOf(plan.width_m, lang).area} · {plan.side} × {plan.side} · {plan.spacing_m.toFixed(1)} m
           </dd>
           <dt>{T("regionPieces")}</dt>
           <dd>
@@ -205,7 +205,7 @@ export function LargeRegion({ lang, box, place, elevation, imagery, detail, spee
           <article key={r.id} className="yl-region" data-region={r.id} data-complete={r.complete || undefined}>
             <strong>{r.name}</strong>
             <small>
-              {(r.width_m / 1000).toFixed(1)} km · {r.side} × {r.side} · {r.spacing_m.toFixed(1)} m · {size(r.bytes)}
+              {sizeOf(r.width_m, lang).sides} · {r.side} × {r.side} · {r.spacing_m.toFixed(1)} m · {size(r.bytes)}
               {r.max_m !== undefined && ` · ${r.min_m!.toFixed(0)} – ${r.max_m.toFixed(0)} m`}
               {!!r.road_km && ` · ${Math.round(r.road_km)} km ${T("regionRoads")}`}
               {!!r.buildings && ` · ${r.buildings} ${T("cityBuildingsYL")}`}

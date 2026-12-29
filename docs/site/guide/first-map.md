@@ -16,7 +16,7 @@ Turn a real place into terrain: search for an address, choose the area and impor
 1. Click **Real map**. The world map appears.
 2. Type a place, for example `Parque Ibirapuera`, and press Enter. The search only runs when you ask.
 3. Click a result. The rectangle moves there.
-4. Drag the rectangle to move it and its corners to resize it. **Side (m)** sets an exact size.
+4. Drag the rectangle to move it and its corners to resize it. **Side (m)** sets an exact size. The rectangle shows its sides and its area, sea included: see [Map sizes](../maps/sizes.md).
 
 While the pictures of the map arrive, a bar shows how many are there, and the map you had stays underneath. The first look at a place is the slow one: after that the pictures come from the disk. If some did not arrive, click **Try again**.
 

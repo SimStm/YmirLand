@@ -34,7 +34,7 @@ With less memory, make a part of the country first. The steps are the same.
 
 ![Japan chosen on the map](/images/ui/giant-area.webp)
 
-For another country, drag the corners of the rectangle. The area is always a square: when the country is narrow, sea or neighbours come along.
+For another country, drag the corners of the rectangle. The area is always a square: when the country is narrow, sea or neighbours come along. [Map sizes](sizes.md) compares some countries and islands.
 
 ## 2. Choose the detail {#detail}
 
@@ -157,6 +157,7 @@ The Sentinel-2 picture has white bands over the middle of Japan. In these pictur
 
 ## Related
 
+- [Map sizes](sizes.md): compare countries and islands
 - [Large regions](regions.md): all the settings
 - [Terrain Builder](../export/unity-builder.md)
 - [Worlds that load by distance](../export/unity-streaming.md)

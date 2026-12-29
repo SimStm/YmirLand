@@ -147,6 +147,7 @@ As mesmas etapas saem na saída de erro enquanto o comando trabalha. Um agente l
 
 ## Relacionados
 
+- [Tamanhos no mapa: lado, área e escala](sizes.md)
 - [Mapas gigantes: um país inteiro, passo a passo](giant-maps.md)
 - [Fontes do mapa](sources.md)
 - [Estados Unidos: USGS e NAIP](usa.md)
