@@ -469,7 +469,7 @@ Shader "Ymir/Surface"
         {
             UNITY_INITIALIZE_OUTPUT(Input, o); o.plan = v.texcoord.xy; o.from = mul(unity_ObjectToWorld, v.vertex).xyz - _WorldSpaceCameraPos;
             // Unity wants the normal in the axes of the mesh. Any axes do, because the ones of the texture come from its derivatives.
-            float3 side = abs(v.normal.y) < .9 ? float3(0, 1, 0) : float3(1, 0, 0); v.tangent = float4(normalize(cross(v.normal, side)), -1);
+            v.normal = normalize(v.normal); float3 side = abs(v.normal.y) < .9 ? float3(0, 1, 0) : float3(1, 0, 0); v.tangent = float4(normalize(cross(v.normal, side)), -1); // Dynamic batching hands over normals that are not one long.
         }
         void Surf(Input i, inout SurfaceOutputStandard o)
         {
