@@ -58,7 +58,7 @@ SETUP = {
     "mergeYL": {"set": {"mode": "max"}}, "streamYL": {"amount": 100, "iterations": 48, "threshold": 4, "rain": 100},
     "iceYL": {"amount": 100, "iterations": 48, "snowline": 35}, "riverYL": {"amount": 60}, "flowYL": {"amount": 0}, "sandYL": {"amount": 90},
     "snowYL": {"amount": 40}, "snowDepthYL": {"amount": 5}, "rainYL": {"amount": 100}, "rocksYL": {"amount": 60}, "repeatYL": {"amount": 60},
-    "layerYL": {"set": {"slopeLow": 40}}, "weatherYL": {"amount": 100, "set": {"dirt": 90, "edges": 90}}, "carryYL": {"amount": 100, "set": {"streams": 100}},
+    "layerYL": {"set": {"slopeLow": 40}}, "landYL": {"set": {"from": "crop", "to": "sand"}}, "landMaskYL": {"amount": 10, "set": {"class": "tree"}}, "weatherYL": {"amount": 100, "set": {"dirt": 90, "edges": 90}}, "carryYL": {"amount": 100, "set": {"streams": 100}},
     "roadYL": {"amount": 60}, "plantsYL": {"amount": 90, "iterations": 24, "set": {"canopy": 100}}, "glacierYL": {"sea": 35, "snowline": 40},
     "floesYL": {"sea": 35}, "polarYL": {"sea": 35, "snowline": 40}, "subtract": {"amount": 30}, "addHeight": {"amount": 40},
     "transferYL": {"destX": 60, "radius": 34}, "gradeYL": {"amount": 90}, "brushYL": {"amount": 100, "brushWidth": 70}, "switchYL": {"amount": 100},
@@ -67,7 +67,7 @@ SETUP = {
     "pigmentYL": {"iterations": 40, "rain": 100, "amount": 100}, "blendYL": {"amount": 100},
 }
 # What a height node lays on the ground, so its result can be told from the relief: colour, and metres for the full colour.
-CHANGED = ("weatherYL", "carryYL", "gradeYL", "layerYL", "blendYL", "pigmentYL", "reverseYL", "maskMix", "logicYL")
+CHANGED = ("weatherYL", "carryYL", "gradeYL", "landYL", "landMaskYL", "layerYL", "blendYL", "pigmentYL", "reverseYL", "maskMix", "logicYL")
 LAID = {"snowfieldYL": ((.93, .95, .98), 5), "snowYL": ((.93, .95, .98), 5), "waterYL": ((.10, .30, .42), 1), "floodYL": ((.10, .30, .42), 9),
         "windSandYL": ((.85, .68, .42), 4), "sandYL": ((.85, .68, .42), 12), "rockfallYL": ((.45, .43, .41), 1.5)}
 # The second height of the nodes that join two.
@@ -101,6 +101,21 @@ def sent(op):
     return {"image": b64encode(buffer.getvalue()).decode()}
 
 
+def classes():
+    """A map of what covers the ground: woods and crops on grass, a lake and a village."""
+    from ymirland.landcover import ID, picture
+    from ymirland.surface import noise
+    woods, fields = noise(512, 4, 5), noise(512, 9, 7)
+    y, x = np.mgrid[0:512, 0:512]
+    land = np.full((512, 512), ID["grass"], np.uint8)
+    land[fields > .58], land[woods > .55] = ID["crop"], ID["tree"]
+    land[np.hypot(x-150, (y-330)*1.6) < 70] = ID["water"]
+    land[np.hypot(x-370, y-170) < 55] = ID["built"]
+    buffer = BytesIO()
+    Image.fromarray(picture(land)).save(buffer, "PNG")
+    return b64encode(buffer.getvalue()).decode()
+
+
 def example(op):
     """``(graph, index of the input, or None)`` that shows ``op`` at work."""
     from ymirland.graph import OPTIONAL, PORTS
@@ -113,7 +128,9 @@ def example(op):
         return len(nodes)-1
 
     node = {"op": op, "amount": 50, **AMOUNTS.get(op, {}), **SETUP.get(op, {})}
-    if op == "receiveYL":
+    if op in ("landYL", "landMaskYL"):
+        node["a"] = add({"op": "textureFile", "amount": 100, "image": classes()})
+    elif op == "receiveYL":
         node["a"] = add({"op": "portalYL", "amount": 0, "a": relief})
     elif op == "tapYL":
         relief = 1

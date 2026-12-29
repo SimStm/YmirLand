@@ -17,7 +17,13 @@ export const CAMERAS: Record<string, Pose> = {
   camTop: { offset: [0, 2.6, 0.001], pan: [0, 0, 0] },
 };
 
-export function Display({ lang, view, setView, pose, setPose, flat }: { lang: Lang; view: View; setView: (v: View) => void; pose: () => Pose | null; setPose: (p: Pose) => void; flat: boolean }) {
+/** Vertical % that makes the relief of a wide area readable, or 0 when true scale already is. ``relief``: height over width. */
+export const suggested = (relief: number) => {
+  const n = relief > 0 ? Math.min(500, Math.round(0.08 / relief / 0.5) * 50) : 0;
+  return n >= 200 ? n : 0;
+};
+
+export function Display({ lang, view, setView, pose, setPose, flat, relief = 0 }: { lang: Lang; view: View; setView: (v: View) => void; pose: () => Pose | null; setPose: (p: Pose) => void; flat: boolean; relief?: number }) {
   const T = (k: StringKey) => t(lang, k);
   const { cameras } = usePrefs();
   const ramps = useRamps();
@@ -116,6 +122,11 @@ export function Display({ lang, view, setView, pose, setPose, flat }: { lang: La
           )}
           <h4>{T("reliefDisplay")}</h4>
           <Slider label={T("shadeYL")} unit="%" min={10} max={1000} value={view.vertical} initial={100} resetLabel={reset} onChange={(vertical) => set({ vertical })} />
+          {view.vertical === 100 && suggested(relief) > 0 && (
+            <button type="button" data-exaggerate title={T("exaggerateHelp")} onClick={() => set({ vertical: suggested(relief) })}>
+              {T("exaggerate").replace("{n}", String(suggested(relief)))}
+            </button>
+          )}
           <Slider label={T("contourLines")} unit="m" max={500} value={view.contour} initial={0} resetLabel={reset} onChange={(contour) => set({ contour })} />
           <Check label={T("solidBlock")} checked={view.block} onChange={(block) => set({ block })} data-block />
           <Check label={T("wireYL")} checked={view.wire} onChange={(wire) => set({ wire })} data-wire />

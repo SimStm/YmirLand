@@ -77,6 +77,7 @@ Todos os nodes da Biblioteca, por grupo. Cada um tem uma página com imagem, o q
 | [Drenagem](drainage.md) | Mostra onde a água se junta ao descer. |
 | [Habitat](habitat.md) | Seleciona o terreno plano perto de uma altitude, onde um tipo de planta viveria. |
 | [Negar máscara](invert-mask.md) | Troca o preto e o branco de uma máscara. |
+| [Máscara de classe](land-class-mask.md) | Escolhe uma classe do mapa do chão, como árvores ou água, e faz dela uma máscara. |
 | [Lógica](logic.md) | Junta duas máscaras com E, OU ou OU exclusivo. O resultado tem só preto e branco. |
 | [Máscara de arquivo](mask-file.md) | Abre uma imagem em preto e branco como máscara. |
 | [Multiplicar máscaras](multiply-masks.md) | Fica só com os lugares brancos nas duas máscaras. |
@@ -101,6 +102,7 @@ Todos os nodes da Biblioteca, por grupo. Cada um tem uma página com imagem, o q
 | [Pedra exposta](exposed-rock.md) | Mostra pedra exposta nas partes íngremes, sobre uma paleta pronta. |
 | [Gradiente](gradient.md) | Uma paleta pronta, do verde escuro à neve, por altura. É um resultado rápido, sem nada para escolher. |
 | [Paleta da imagem](image-palette.md) | Tira as cores de uma imagem e as espalha por altura. |
+| [Classes do chão](land-classes.md) | Guarda o mapa do que cobre o chão, uma cor para cada classe, e o corrige. |
 | [Paleta linear](linear-palette.md) | Uma paleta com as suas cores, dos vales aos cumes. |
 | [Normais](normals.md) | Faz um mapa de normais: a direção do chão em forma de cor, para materiais em uma engine. |
 | [Cor de satélite](satellite-colour.md) | Pinta o terreno com cores naturais medidas em imagens de satélite. |

@@ -22,7 +22,7 @@ On a computer with an RTX 3060 Ti, exporting a mountain graph of ten nodes with 
 - Above 4097, rivers are drawn at 4097 and the terrain adds its own fine relief.
 - **Rock slabs**, **Fractures**, **Colour carried by water** and **Colour weathering** run on the processor and take several minutes at 8193.
 - A graph may hold a third of the computer's memory at a time. If the app says to reduce the resolution, use a smaller size or fewer nodes with textures.
-- A Unity terrain has at most 4097 samples per side: use **2 × 2** tiles for 8193. An Unreal Landscape is made at up to 2017.
+- A Unity terrain has at most 4097 samples per side: use **2 × 2** tiles or more for 8193. The app shows the size of the export and what it takes in Unity before you start. An Unreal Landscape is made at up to 2017.
 
 From the command line: `ymirland-cli graphics-card` shows the card and `ymirland-cli graphics-card --no-use` turns it off.
 
@@ -38,3 +38,4 @@ From the command line: `ymirland-cli graphics-card` shows the card and `ymirland
 
 - [Unity terrain](../export/unity-terrain.md)
 - [Queue and memory](../export/queue.md)
+- [Large regions](../maps/regions.md)

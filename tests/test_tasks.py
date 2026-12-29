@@ -1,5 +1,6 @@
 """Progress and cancellation of an extract, and which sources can cover an area. No network."""
 import io
+import time
 
 import pytest
 from PIL import Image
@@ -8,7 +9,7 @@ import ymirland.api  # noqa: F401  (registers features)
 from ymirland import geography
 from ymirland.features import Context, FeatureError, run
 from ymirland.home import Home
-from ymirland.tasks import Cancelled
+from ymirland.tasks import Cancelled, Task, follow
 
 BOX = {"south": 47.0, "west": 10.0, "north": 47.2, "east": 10.3}
 
@@ -76,3 +77,23 @@ def test_sources_by_area(ctx):
     assert {s["id"] for s in found["elevation"] if s["needs_key"]} == {"maptiler", "opentopography"}
     with pytest.raises(FeatureError):
         run(ctx, "area_sources", {**BOX, "north": 40.0})
+
+
+def test_follow_tells_every_stage_once_it_changes():
+    task, lines = Task(), []
+    task.plan("elevation", "vectors", "city")
+    with follow(task, lambda line, units, total: lines.append((line, units, total)), every=60, look=.01):
+        task.step("elevation", 3)
+        task.tick()
+        time.sleep(.1)
+        task.tick()
+        task.tick()
+        task.skip("vectors")
+        task.step("city")
+        time.sleep(.1)
+    said = [line for line, *_ in lines]
+    assert said[0].startswith("elevation: running")
+    assert any(x.startswith("elevation: done 3 of 3") for x in said)
+    assert any(x.startswith("vectors: skipped") for x in said)
+    assert said[-1].startswith("city: done")
+    assert [u for _, u, _ in lines] == sorted(u for _, u, _ in lines)

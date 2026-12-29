@@ -3,6 +3,7 @@ import { feature } from "../api";
 import { defaults, type TerrainGraph } from "../items";
 import { t } from "../i18n";
 import type { Lang } from "../types";
+import { clock } from "./Checklist";
 import type { View } from "./TerrainPanels";
 
 export type Memory = {
@@ -13,9 +14,14 @@ export type Memory = {
   tile_resolution:number;
   size:number;
   side:number;
+  zip_bytes?:number;
+  unity_bytes?:number;
+  unity_seconds?:number;
 };
 
 export const mib=(value:number)=> (value/1048576).toFixed(1)+" MiB";
+
+const disk=(value:number)=>value>=1e9?(value/1e9).toFixed(1)+" GB":Math.round(value/1e6)+" MB";
 
 export function MemoryComparison({memory,lang}:{memory:Memory;lang:Lang}){
   const estimate=memory.estimated_peak_bytes;
@@ -27,7 +33,11 @@ export function MemoryComparison({memory,lang}:{memory:Memory;lang:Lang}){
       <i><em style={{width:100*estimate/largest+"%"}}/></i>
       <div>{t(lang,"measuredYL")}<b>{mib(measured)}</b></div>
       <i><em style={{width:100*measured/largest+"%"}}/></i>
-    </> : <small>{memory.size}² → {memory.side}² · {memory.active_nodes} nodes{memory.tile_resolution>0&&<> · {memory.tile_resolution}² / tile</>}</small>}
+    </> : <>
+      {!!memory.zip_bytes&&<div data-disk-zip>{t(lang,"diskZip")} <b>{disk(memory.zip_bytes)}</b></div>}
+      {!!memory.unity_bytes&&<div data-disk-unity>{t(lang,"diskUnity")} <b>{disk(memory.unity_bytes)}</b></div>}
+      {!!memory.unity_seconds&&<div data-time-unity>{t(lang,"timeUnity")} <b>≈ {clock(memory.unity_seconds)}</b></div>}
+      <small>{memory.size}² → {memory.side}² · {memory.active_nodes} nodes{memory.tile_resolution>0&&<> · {memory.tile_resolution}² / tile</>}</small></>}
   </div>;
 }
 

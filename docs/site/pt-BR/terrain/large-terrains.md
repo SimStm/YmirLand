@@ -22,7 +22,7 @@ Em um computador com uma RTX 3060 Ti, exportar um grafo de montanha com dez node
 - Acima de 4097, os rios são desenhados em 4097 e o terreno acrescenta o próprio relevo fino.
 - **Afloramentos**, **Fraturas**, **Cor levada pela água** e **Desgaste da cor** rodam no processador e levam vários minutos em 8193.
 - Um grafo pode ocupar um terço da memória do computador por vez. Se o app pedir para reduzir a resolução, use um tamanho menor ou menos nodes com textura.
-- Um terreno da Unity tem no máximo 4097 amostras por lado: use blocos **2 × 2** para 8193. Um Landscape da Unreal é feito em até 2017.
+- Um terreno da Unity tem no máximo 4097 amostras por lado: use **2 × 2** blocos ou mais para 8193. O app mostra o tamanho da exportação e quanto ela ocupa na Unity antes de começar. Um Landscape da Unreal é feito em até 2017.
 
 Pela linha de comando: `ymirland-cli graphics-card` mostra a placa e `ymirland-cli graphics-card --no-use` a desliga.
 
@@ -38,3 +38,4 @@ Pela linha de comando: `ymirland-cli graphics-card` mostra a placa e `ymirland-c
 
 - [Terreno na Unity](../export/unity-terrain.md)
 - [Fila e memória](../export/queue.md)
+- [Regiões grandes](../maps/regions.md)

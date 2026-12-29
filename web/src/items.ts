@@ -267,6 +267,8 @@ export const catalog = {
   weatherYL: {out:"t",ports:"thm",amount:60},
   carryYL: {out:"t",ports:"thm",amount:60},
   rangeYL: {out:"m",ports:"h-m",amount:35},
+  landYL: {out:"t",ports:"t-m",amount:0},
+  landMaskYL: {out:"m",ports:"t",amount:0},
   erodeYL: {out:"h",ports:"h-m",amount:55},
   snowfieldYL: {out:"h",ports:"h-m",amount:50},
   tapYL: {out:"m",ports:"h",amount:50},

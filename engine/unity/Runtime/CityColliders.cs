@@ -52,6 +52,13 @@ namespace YmirLand
 
         public static void RemoveFocus(Transform at) { focuses.RemoveAll(f=>!f.at || f.at==at); }
 
+        /// <summary>Where the focuses of a scene are.</summary>
+        internal static void Positions(UnityEngine.SceneManagement.Scene scene,List<Vector3> into)
+        {
+            var world=scene.GetPhysicsScene();
+            foreach(var f in focuses) if(f.at && f.at.gameObject.scene.GetPhysicsScene()==world) into.Add(f.at.position);
+        }
+
         /// <summary>Called by the importer.</summary>
         public void Set(MeshCollider[] all,bool everywhereOn)
         {

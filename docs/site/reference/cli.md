@@ -870,7 +870,7 @@ ymirland-cli find-address --query "Curitiba"
 **Extract area.** Request a bounded DEM and image. Changes files.
 
 ```text
-ymirland-cli extract-area [-h] [--south SOUTH] [--west WEST] [--north NORTH] [--east EAST] [--zoom ZOOM] [--vectors | --no-vectors] [--forest-spacing FOREST_SPACING] [--photo-trees | --no-photo-trees] [--bare-ground | --no-bare-ground] [--fallback | --no-fallback] [--elevation ELEVATION] [--elevation-fallbacks LIST] [--imagery IMAGERY] [--imagery-fallbacks LIST] [--imagery-detail IMAGERY_DETAIL] [--buildings {osm,osm+overture}] [--vector-sources LIST]
+ymirland-cli extract-area [-h] [--south SOUTH] [--west WEST] [--north NORTH] [--east EAST] [--zoom ZOOM] [--vectors | --no-vectors] [--land | --no-land] [--forest-spacing FOREST_SPACING] [--photo-trees | --no-photo-trees] [--bare-ground | --no-bare-ground] [--compare-relief | --no-compare-relief] [--fallback | --no-fallback] [--elevation ELEVATION] [--elevation-fallbacks LIST] [--imagery IMAGERY] [--imagery-fallbacks LIST] [--imagery-detail IMAGERY_DETAIL] [--buildings {osm,osm+overture}] [--vector-sources LIST]
 ```
 
 | Argument | Type | Description |
@@ -881,9 +881,11 @@ ymirland-cli extract-area [-h] [--south SOUTH] [--west WEST] [--north NORTH] [--
 | `--east` **required** | number | east in degrees. |
 | `--zoom` | integer | Tile zoom (Terrarium up to 15, MapTiler and OpenTopography 14, Copernicus 14, USGS 3DEP, AHN, IGN, NRW and Bavaria 17). (default: `12`; 1–17) |
 | `--vectors` | boolean | Include OSM geometry and city.json in local metres. (default: `false`) |
+| `--land` | boolean | Also what covers the ground (water, sand, soil, rock, snow, grass, shrubs, trees, crops, buildings, wetland), from ESA WorldCover. (default: `false`) |
 | `--forest-spacing` | integer | Forest grid in metres (0 off, minimum 8). (default: `0`; 0–100) |
 | `--photo-trees` | boolean | With vectors and an aerial photo: also place the trees seen in the photo (an estimate, up to 4000). (default: `false`) |
 | `--bare-ground` | boolean | With vectors: take out the false hills that tall buildings leave in relief measured from above (Copernicus, and Terrarium where its survey saw the roofs). Bare-ground models are not touched. (default: `true`) |
+| `--compare-relief` | boolean | Compare another elevation source with Terrarium over the same area. relief_check in the metadata says whether they differ. (default: `true`) |
 | `--fallback` | boolean | Allow private.coffee. (default: `true`) |
 | `--elevation` | string | Elevation source. terrarium (world, ~30 m), usgs3dep (United States, lidar 1-10 m) , ahn (Netherlands, lidar 0.5 m) , ign (France, RGE ALTI 1-5 m), nrw (North Rhine-Westphalia, DGM1 1 m), bavaria (Bavaria, DGM1 1 m, Terrarium past the border) and copernicus (world, Copernicus DEM GLO-30, a surface model with tree crowns and buildings) need no key; the others use a saved key (see list_keys). custom:<id>: a source you added (see list_sources). (values: `terrarium`, `copernicus`, `usgs3dep`, `ahn`, `ign`, `nrw`, `bavaria`, `maptiler`, `opentopography`; default: `terrarium`) |
 | `--elevation-fallbacks` | list of string | Elevation sources asked in order when the main one fails; an empty list means none. elevation_failures in the metadata says what failed. (default: `['terrarium', 'copernicus']`) |
@@ -897,6 +899,137 @@ Example:
 
 ```sh
 ymirland-cli extract-area --south -23.56 --west -46.64 --north -23.54 --east -46.62
+```
+
+### `plan-region` {#plan-region}
+
+**Plan a large region.** What a large area will take before it starts: samples, pieces, download, disk and time, and the Unity tiles that suit it. Nothing is downloaded. Read only (changes nothing).
+
+```text
+ymirland-cli plan-region [-h] [--south SOUTH] [--west WEST] [--north NORTH] [--east EAST] [--spacing SPACING] [--elevation ELEVATION] [--imagery IMAGERY] [--imagery-detail IMAGERY_DETAIL] [--content {none,main_roads,roads,everything}]
+```
+
+| Argument | Type | Description |
+| --- | --- | --- |
+| `--south` **required** | number | south in degrees. |
+| `--west` **required** | number | west in degrees. |
+| `--north` **required** | number | north in degrees. |
+| `--east` **required** | number | east in degrees. |
+| `--spacing` | number | Metres between samples, at most. The map zoom that gives this or finer is used. (default: `20`; 0.25–1000) |
+| `--elevation` | string | Elevation source, as in extract_area. Terrarium fills the pieces it does not reach. custom:<id>: a source you added (see list_sources). (values: `terrarium`, `copernicus`, `usgs3dep`, `ahn`, `ign`, `nrw`, `bavaria`, `maptiler`, `opentopography`; default: `terrarium`) |
+| `--imagery` | string | Image source, as in extract_area. eox fills the pieces it does not reach. custom:<id>: a source you added (see list_sources). (values: `eox`, `sentinel2`, `naip`, `pdok`, `ign_ortho`, `nrw_dop`, `bavaria_dop`, `geosampa`, `maptiler`; default: `eox`) |
+| `--imagery-detail` | integer | Extra image zoom levels over the elevation zoom (each doubles the texture side). (default: `0`; 0–3) |
+| `--content` | string | What comes over the relief: none; main_roads (motorway to tertiary); roads (every street); everything (also buildings, water and land use). (values: `none`, `main_roads`, `roads`, `everything`; default: `main_roads`) |
+
+Example:
+
+```sh
+ymirland-cli plan-region --south 21.2 --west -158.32 --north 21.75 --east -157.62 --spacing 20 --elevation usgs3dep
+```
+
+### `import-region` {#import-region}
+
+**Import a large region.** Bring an area of tens of kilometres in pieces, up to 16,385 measured samples a side, and keep it in the app folder. After a failure or a cancel, the same request continues where it stopped. Changes files.
+
+```text
+ymirland-cli import-region [-h] [--south SOUTH] [--west WEST] [--north NORTH] [--east EAST] [--spacing SPACING] [--elevation ELEVATION] [--imagery IMAGERY] [--imagery-detail IMAGERY_DETAIL] [--content {none,main_roads,roads,everything}] [--name NAME] [--vector-sources LIST]
+```
+
+| Argument | Type | Description |
+| --- | --- | --- |
+| `--south` **required** | number | south in degrees. |
+| `--west` **required** | number | west in degrees. |
+| `--north` **required** | number | north in degrees. |
+| `--east` **required** | number | east in degrees. |
+| `--spacing` | number | Metres between samples, at most. The map zoom that gives this or finer is used. (default: `20`; 0.25–1000) |
+| `--elevation` | string | Elevation source, as in extract_area. Terrarium fills the pieces it does not reach. custom:<id>: a source you added (see list_sources). (values: `terrarium`, `copernicus`, `usgs3dep`, `ahn`, `ign`, `nrw`, `bavaria`, `maptiler`, `opentopography`; default: `terrarium`) |
+| `--imagery` | string | Image source, as in extract_area. eox fills the pieces it does not reach. custom:<id>: a source you added (see list_sources). (values: `eox`, `sentinel2`, `naip`, `pdok`, `ign_ortho`, `nrw_dop`, `bavaria_dop`, `geosampa`, `maptiler`; default: `eox`) |
+| `--imagery-detail` | integer | Extra image zoom levels over the elevation zoom (each doubles the texture side). (default: `0`; 0–3) |
+| `--content` | string | What comes over the relief: none; main_roads (motorway to tertiary); roads (every street); everything (also buildings, water and land use). (values: `none`, `main_roads`, `roads`, `everything`; default: `main_roads`) |
+| `--name` | string | Name of the region. (default: `Region`) |
+| `--vector-sources` | list of string | Sources of roads and buildings, in order. osm is asked only for everything in up to 4 cells of 0.1 degree: its public servers are not for long lists. (default: `['overture', 'osm']`) |
+
+Example:
+
+```sh
+ymirland-cli import-region --south 21.2 --west -158.32 --north 21.75 --east -157.62 --spacing 20 --elevation usgs3dep --name Oahu
+```
+
+### `list-regions` {#list-regions}
+
+**Large regions.** Regions in the app folder: size on disk, progress, and what failed. Read only (changes nothing).
+
+```text
+ymirland-cli list-regions [-h]
+```
+
+No arguments.
+
+Example:
+
+```sh
+ymirland-cli list-regions
+```
+
+### `read-region` {#read-region}
+
+**Read a region.** A complete region reduced to a picture of heights and a photo, for a height node or a preview. Read only (changes nothing).
+
+```text
+ymirland-cli read-region [-h] [--side {257,513,1025,2049}] [--land | --no-land] region
+```
+
+| Argument | Type | Description |
+| --- | --- | --- |
+| `region` **required** | string | Region id from list_regions. |
+| `--side` | integer | Samples a side. (values: `257`, `513`, `1025`, `2049`; default: `1025`) |
+| `--land` | boolean | Also what covers the ground (water, sand, soil, rock, snow, grass, shrubs, trees, crops, buildings, wetland), from ESA WorldCover. (default: `false`) |
+
+Example:
+
+```sh
+ymirland-cli read-region oahu-1a2b3c4d5e
+```
+
+### `export-region` {#export-region}
+
+**Export a region to Unity.** Unity tiles straight from the measured samples of a region, with its roads, one tile in memory at a time. Changes files.
+
+```text
+ymirland-cli export-region [-h] [--tiles {0,1,2,4,8,16}] [--tile-resolution {0,33,65,129,257,513,1025,2049,4097}] [--packed | --no-packed] [--land | --no-land] [--out OUT] region
+```
+
+| Argument | Type | Description |
+| --- | --- | --- |
+| `region` **required** | string | Region id from list_regions. |
+| `--tiles` | integer | Unity tiles per axis. Zero uses the suggestion. (values: `0`, `1`, `2`, `4`, `8`, `16`; default: `0`) |
+| `--tile-resolution` | integer | Samples per Unity tile side. Zero selects automatically. (values: `0`, `33`, `65`, `129`, `257`, `513`, `1025`, `2049`, `4097`; default: `0`) |
+| `--packed` | boolean | One ZIP. Off: a folder, which needs no unpacking. (default: `true`) |
+| `--land` | boolean | Also what covers the ground (water, sand, soil, rock, snow, grass, shrubs, trees, crops, buildings, wetland), from ESA WorldCover. (default: `true`) |
+| `--out` | string | Folder for the package. Default: exports, inside the region. |
+
+Example:
+
+```sh
+ymirland-cli export-region oahu-1a2b3c4d5e --tiles 16 --tile-resolution 513
+```
+
+### `delete-region` {#delete-region}
+
+**Delete a region.** Delete a region and its packages from the app folder. Projects made from it stay. Removes data: confirm with the user first.
+
+```text
+ymirland-cli delete-region [-h] region
+```
+
+| Argument | Type | Description |
+| --- | --- | --- |
+| `region` **required** | string | Region id from list_regions. |
+
+Example:
+
+```sh
+ymirland-cli delete-region oahu-1a2b3c4d5e
 ```
 
 ### `area-sources` {#area-sources}

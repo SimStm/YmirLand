@@ -47,7 +47,10 @@ def test_alluvial_tiles(monkeypatch):
         for row in range(2):
             for col in range(2):
                 tile = decode(archive.read(f"unity/tiles/{col}_{row}.png"))
-                np.testing.assert_array_equal(tile,color[row*128:row*128+129,col*128:col*128+129])
+                window = color[row*128:row*128+129,col*128:col*128+129]
+                assert tile.shape==(128,128,3)
+                np.testing.assert_array_equal(tile[[0,0,-1,-1],[0,-1,0,-1]],window[[0,0,-1,-1],[0,-1,0,-1]])
+                assert np.abs(tile.mean((0,1))-window.mean((0,1))).max()<2
     del nodes[4]["mask"]
     assert evaluate(graph,size=257,render=True)["texture"]!=preview["texture"]
 

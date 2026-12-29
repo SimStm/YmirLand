@@ -96,6 +96,8 @@ PORTS = {
     "weatherYL": ("t", "thm"),
     "carryYL": ("t", "thm"),
     "rangeYL": ("m", "h-m"),
+    "landYL": ("t", "t-m"),
+    "landMaskYL": ("m", "t"),
     "erodeYL": ("h", "h-m"),
     "snowfieldYL": ("h", "h-m"),
     "tapYL": ("m", "h"),

@@ -24,7 +24,12 @@ export interface Report {
   retained_bytes: number;
   profile: NodeCost[];
 }
+/** What the map source seems to miss, measured against the land classes. */
+export type MapGaps = { few_roads?: { road_km: number; built_km2: number }; few_trees?: { trees: number; forest_km2: number } };
+export type LandMap = { credit: string; percent: Record<string, number>; classes: { id: number; name: string; namePt: string; color: string }[] };
 export type Result = {
+  /** picture of the land classes, one colour each */
+  land?: string;
   world_range?: number;
   displacement?: { direction: [number, number]; shift: number[][] };
   report?: Report;
@@ -43,7 +48,12 @@ export type Result = {
   city?: City;
   metadata?: {
     vectors_unavailable?: boolean;
+    land?: LandMap;
+    land_unavailable?: string;
+    map_gaps?: MapGaps;
     bare_ground?: { lowered_max_m?: number; lowered_share?: number; unavailable?: string };
+    width_m?: number;
+    relief_check?: { differs: boolean; top_m: number; reference_top_m: number; slope_deg: number; reference_slope_deg: number };
     vector_failures?: { source: VectorSource }[];
     elevation_failures?: { source: string; error: string }[];
     imagery_failures?: { source: string; error: string }[];

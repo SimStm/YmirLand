@@ -29,6 +29,14 @@ Shader "Hidden/Ymir/Terrain (Add Pass)"
         _ReliefStep ("Texels per Step (Low Is Finer)", Range(1, 8)) = 3
         _ReliefMost ("Most Steps", Range(4, 64)) = 24
 
+        [Header(Picture of the Map)]
+        [NoScaleOffset] _Picture ("Picture Laid over the Whole Grid", 2D) = "grey" {}
+        _PictureFar ("How Much of It Far Away", Range(0, 1)) = 0
+        _PictureNear ("How Much of It Nearby", Range(0, 1)) = 0
+        _PictureFrom ("Grows from This Distance", Float) = 100
+        _PictureTo ("Until This One", Float) = 1200
+        [HideInInspector] _PictureArea ("West, South, 1/Width, 1/Depth", Vector) = (0,0,1,1)
+
         // Set by the terrain.
         [HideInInspector] _Control0 ("Control 0", 2D) = "black" {}
         [HideInInspector] _Control1 ("Control 1", 2D) = "black" {}

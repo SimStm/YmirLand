@@ -2,9 +2,23 @@
 
 ## Unreleased
 
+Nothing yet.
+
+## 1.1.0 — 2026-12-29
+
+- Extracted roads keep the numbers of their routes (I 1, BR-116) from Overture too, beside the street name.
+- **Terrain Builder** in Unity: one window to import a terrain or a heightmap of any program, change heights without seams, paint textures by rules and check the result. ([terrain-builder](knowledge/changes/2026-12-29/terrain-builder/README.md))
+- Terrain that loads by distance in Unity: one scene for each tile, with its roads and buildings, and a light horizon. ([unity-streaming](knowledge/changes/2026-12-29/unity-streaming/README.md))
+- Land classes: water, sand, soil, rock, grass, forest, crops and town come with a real place, as a map to correct and as a file for each Unity tile. ([land-classes](knowledge/changes/2026-12-29/land-classes/README.md))
+- Imports in Unity show the stage and the time left, and a grid of 64 tiles takes half the time. The Unity package needs Unity 6 (6000.0) or later. ([import-progress](knowledge/changes/2026-12-29/import-progress/README.md))
+- The page says when the map has few streets or trees for what the ground shows, and offers a vertical exaggeration for wide areas.
+- Large regions: islands and whole cities come in pieces with their roads, up to 16,640 samples a side, with a list of stages and progress; a stopped import continues where it was. ([large-regions](knowledge/changes/2026-12-29/large-regions/README.md))
+- Relief near the sea: with USGS an island keeps the height of its mountains, and the false peaks and holes at the coast are gone from USGS, IGN and Terrarium. ([relief-source](knowledge/changes/2026-12-29/relief-source/README.md))
+- Unity tiles of 4097 samples import, up to 16,385 a side tested, with compressed pictures; the app shows the size before the export. ([unity-4097](knowledge/changes/2026-12-29/unity-4097/README.md))
 - Surfaces without a visible repeat in Unity: the free package has the **Ymir/Surface** shader and five Shader Graph nodes for any mesh, in URP, HDRP and Built-in, and the ground of a terrain can show relief. ([unity-surfaces](knowledge/changes/2026-12-28/unity-surfaces/README.md))
+- URP on OpenGL: the terrain shader compiles for shadows and depth in Unity 6000.0; builds for Linux reported shader errors.
 - HDRP: a terrain with more than eight layers and **Draw Instanced** off is no longer covered in pink.
-- The Unity package inside an export has its shaders and ground textures again: exports of 1.0.0 left them out, so **Ground Textures** did not work from there. An export is about 18 MB larger.
+- The Unity package inside an export has its shaders and ground textures again: exports of 1.0.0 left them out, so **Ground Textures** did not work from there. An export is about 24 MB larger.
 - Documentation on one model: a highlighted TL;DR, one action per step, and a page with a picture and all the settings for each of the 104 nodes, in English and Portuguese. ([docs-one-model](knowledge/changes/2026-12-27/docs-one-model/README.md))
 - Nine old check scripts from early development left the repository; the app and the package did not change. ([scripts-cleanup](knowledge/changes/2026-12-27/scripts-cleanup/README.md))
 

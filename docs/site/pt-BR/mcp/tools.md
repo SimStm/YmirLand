@@ -423,9 +423,11 @@ Sem argumentos.
 | `east` **obrigatório** | number | Leste em graus. |
 | `zoom` | integer | Zoom dos blocos (Terrarium até 15, MapTiler e OpenTopography 14, Copernicus 14, USGS 3DEP, AHN, IGN, NRW e Baviera 17). (padrão: `12`; 1–17) |
 | `vectors` | boolean | Incluir geometria do OSM e city.json em metros locais. (padrão: `false`) |
+| `land` | boolean | Também o que cobre o chão (água, areia, solo, rocha, neve, grama, arbustos, árvores, plantação, construções, área alagada), do ESA WorldCover. (padrão: `false`) |
 | `forest_spacing` | integer | Grade florestal em metros (0 desliga, mínimo 8). (padrão: `0`; 0–100) |
 | `photo_trees` | boolean | Com vetores e foto aérea: também colocar as árvores vistas na foto (estimativa, até 4000). (padrão: `false`) |
 | `bare_ground` | boolean | Com vetores: tirar os morros falsos que prédios altos deixam no relevo medido de cima (Copernicus, e Terrarium onde a medição pegou os telhados). Modelos do solo limpo não mudam. (padrão: `true`) |
+| `compare_relief` | boolean | Comparar outra fonte de relevo com o Terrarium na mesma região. relief_check nos metadados diz se elas destoam. (padrão: `true`) |
 | `fallback` | boolean | Permitir private.coffee. (padrão: `true`) |
 | `elevation` | string | Fonte do relevo. terrarium (mundo, ~30 m), usgs3dep (Estados Unidos, lidar de 1 a 10 m) , ahn (Países Baixos, lidar de 0,5 m) , ign (França, RGE ALTI de 1 a 5 m), nrw (Renânia do Norte-Vestfália, DGM1 de 1 m), bavaria (Baviera, DGM1 de 1 m, Terrarium além da fronteira) e copernicus (mundo, Copernicus DEM GLO-30, modelo de superfície, com copas e prédios) não precisam de chave; as outras usam uma chave salva (veja list_keys). custom:<id>: uma fonte que você adicionou (veja list_sources). (valores: `terrarium`, `copernicus`, `usgs3dep`, `ahn`, `ign`, `nrw`, `bavaria`, `maptiler`, `opentopography`; padrão: `terrarium`) |
 | `elevation_fallbacks` | list of string | Fontes de relevo consultadas em ordem quando a principal falha; lista vazia significa nenhuma. elevation_failures nos metadados diz o que falhou. (padrão: `['terrarium', 'copernicus']`) |
@@ -434,6 +436,77 @@ Sem argumentos.
 | `imagery_detail` | integer | Níveis extras de zoom da imagem sobre o do relevo (cada um dobra o lado da textura). (padrão: `0`; 0–3) |
 | `buildings` | string | Fonte dos prédios com vetores. osm+overture acrescenta prédios do Overture Maps que faltam no OSM (sem chave) e completa alturas e telhados. (valores: `osm`, `osm+overture`; padrão: `osm`) |
 | `vector_sources` | list of string | Fontes dos prédios, ruas, água e uso do solo com vetores, em ordem: cada uma só é usada quando as anteriores falham; um id só significa sem reserva. osm: Overpass e depois a API do OSM. overture: GeoParquet do Overture Maps lido com DuckDB (sem chave; sem número de faixas). (padrão: `['osm', 'overture']`) |
+
+### `plan_region` {#plan_region}
+
+**Planejar região grande.** O que uma área grande vai exigir antes de começar: amostras, pedaços, download, disco e tempo, e os blocos da Unity que combinam com ela. Nada é baixado. Só leitura (não muda nada).
+
+| Argumento | Tipo | Descrição |
+| --- | --- | --- |
+| `south` **obrigatório** | number | Sul em graus. |
+| `west` **obrigatório** | number | Oeste em graus. |
+| `north` **obrigatório** | number | Norte em graus. |
+| `east` **obrigatório** | number | Leste em graus. |
+| `spacing` | number | Metros entre as amostras, no máximo. É usado o zoom do mapa que dá isso ou mais fino. (padrão: `20`; 0.25–1000) |
+| `elevation` | string | Fonte do relevo, como em extract_area. O Terrarium completa os pedaços que ela não alcança. custom:<id>: uma fonte que você adicionou (veja list_sources). (valores: `terrarium`, `copernicus`, `usgs3dep`, `ahn`, `ign`, `nrw`, `bavaria`, `maptiler`, `opentopography`; padrão: `terrarium`) |
+| `imagery` | string | Fonte da imagem, como em extract_area. O eox completa os pedaços que ela não alcança. custom:<id>: uma fonte que você adicionou (veja list_sources). (valores: `eox`, `sentinel2`, `naip`, `pdok`, `ign_ortho`, `nrw_dop`, `bavaria_dop`, `geosampa`, `maptiler`; padrão: `eox`) |
+| `imagery_detail` | integer | Níveis extras de zoom da imagem sobre o do relevo (cada um dobra o lado da textura). (padrão: `0`; 0–3) |
+| `content` | string | O que vem sobre o relevo: none (nada); main_roads (de rodovia a terciária); roads (todas as ruas); everything (também prédios, água e uso do solo). (valores: `none`, `main_roads`, `roads`, `everything`; padrão: `main_roads`) |
+
+### `import_region` {#import_region}
+
+**Importar região grande.** Traz uma área de dezenas de quilômetros em pedaços, com até 16.385 amostras medidas por lado, e guarda na pasta do app. Depois de uma falha ou de um cancelamento, o mesmo pedido continua de onde parou. Muda arquivos.
+
+| Argumento | Tipo | Descrição |
+| --- | --- | --- |
+| `south` **obrigatório** | number | Sul em graus. |
+| `west` **obrigatório** | number | Oeste em graus. |
+| `north` **obrigatório** | number | Norte em graus. |
+| `east` **obrigatório** | number | Leste em graus. |
+| `spacing` | number | Metros entre as amostras, no máximo. É usado o zoom do mapa que dá isso ou mais fino. (padrão: `20`; 0.25–1000) |
+| `elevation` | string | Fonte do relevo, como em extract_area. O Terrarium completa os pedaços que ela não alcança. custom:<id>: uma fonte que você adicionou (veja list_sources). (valores: `terrarium`, `copernicus`, `usgs3dep`, `ahn`, `ign`, `nrw`, `bavaria`, `maptiler`, `opentopography`; padrão: `terrarium`) |
+| `imagery` | string | Fonte da imagem, como em extract_area. O eox completa os pedaços que ela não alcança. custom:<id>: uma fonte que você adicionou (veja list_sources). (valores: `eox`, `sentinel2`, `naip`, `pdok`, `ign_ortho`, `nrw_dop`, `bavaria_dop`, `geosampa`, `maptiler`; padrão: `eox`) |
+| `imagery_detail` | integer | Níveis extras de zoom da imagem sobre o do relevo (cada um dobra o lado da textura). (padrão: `0`; 0–3) |
+| `content` | string | O que vem sobre o relevo: none (nada); main_roads (de rodovia a terciária); roads (todas as ruas); everything (também prédios, água e uso do solo). (valores: `none`, `main_roads`, `roads`, `everything`; padrão: `main_roads`) |
+| `name` | string | Nome da região. (padrão: `Region`) |
+| `vector_sources` | list of string | Fontes de ruas e prédios, em ordem. osm só é consultado para everything em até 4 células de 0,1 grau: os servidores públicos dele não são para listas longas. (padrão: `['overture', 'osm']`) |
+
+### `list_regions` {#list_regions}
+
+**Regiões grandes.** Regiões na pasta do app: tamanho em disco, progresso e o que falhou. Só leitura (não muda nada).
+
+Sem argumentos.
+
+### `read_region` {#read_region}
+
+**Ler região.** Uma região completa reduzida a uma imagem de alturas e uma foto, para um node de altura ou uma prévia. Só leitura (não muda nada).
+
+| Argumento | Tipo | Descrição |
+| --- | --- | --- |
+| `region` **obrigatório** | string | Id da região em list_regions. |
+| `side` | integer | Amostras por lado. (valores: `257`, `513`, `1025`, `2049`; padrão: `1025`) |
+| `land` | boolean | Também o que cobre o chão (água, areia, solo, rocha, neve, grama, arbustos, árvores, plantação, construções, área alagada), do ESA WorldCover. (padrão: `false`) |
+
+### `export_region` {#export_region}
+
+**Exportar região para a Unity.** Blocos da Unity direto das amostras medidas de uma região, com as ruas dela, um bloco por vez na memória. Muda arquivos.
+
+| Argumento | Tipo | Descrição |
+| --- | --- | --- |
+| `region` **obrigatório** | string | Id da região em list_regions. |
+| `tiles` | integer | Blocos Unity por eixo. Zero usa a sugestão. (valores: `0`, `1`, `2`, `4`, `8`, `16`; padrão: `0`) |
+| `tile_resolution` | integer | Amostras por lado de cada bloco Unity. Zero seleciona automaticamente. (valores: `0`, `33`, `65`, `129`, `257`, `513`, `1025`, `2049`, `4097`; padrão: `0`) |
+| `packed` | boolean | Um ZIP. Desligado: uma pasta, que não precisa ser descompactada. (padrão: `true`) |
+| `land` | boolean | Também o que cobre o chão (água, areia, solo, rocha, neve, grama, arbustos, árvores, plantação, construções, área alagada), do ESA WorldCover. (padrão: `true`) |
+| `out` | string | Pasta do pacote. Padrão: exports, dentro da região. |
+
+### `delete_region` {#delete_region}
+
+**Apagar região.** Apaga uma região e os pacotes dela da pasta do app. Os projetos feitos com ela continuam. Remove dados: confirme com o usuário antes.
+
+| Argumento | Tipo | Descrição |
+| --- | --- | --- |
+| `region` **obrigatório** | string | Id da região em list_regions. |
 
 ### `area_sources` {#area_sources}
 

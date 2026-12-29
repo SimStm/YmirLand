@@ -3,12 +3,23 @@
 // What Ymir/Terrain looks like, the same for all pipelines. Each one declares YMIR_NORMAL(texel, scale) first.
 // share: how much of the ground the layers of this pass cover. Below 1 only on terrains with more than eight.
 struct YmirLook { float3 albedo, normal; float metallic, smoothness, occlusion, share; };
+// The picture of the map takes over with the distance: a forest seen from afar is the colour of its trees, not of its soil.
+// _YmirMoved: how far a TerrainStreamer moved the world. The grid keeps the axes of the world, so eye is good for the position too.
+Texture2D _Picture; float4 _YmirMoved;
+void YmirPicture(inout YmirLook o, float3 up, float3 eye, SamplerState s)
+{
+    float2 at = (_WorldSpaceCameraPos.xz - eye.xz - _YmirMoved.xz - _PictureArea.xy) * _PictureArea.zw, dx = ddx(at), dy = ddy(at);
+    float far = smoothstep(_PictureFrom, max(_PictureTo, _PictureFrom + 1), length(eye)), much = lerp(_PictureNear, _PictureFar, far);
+    // The colours that Unity bakes for the distance have no shade nor bumps of the stones: without this, the patches where they start would show.
+    far *= _PictureFar; o.occlusion = lerp(o.occlusion, 1, far); o.normal = normalize(lerp(o.normal, up, far));
+    [branch] if (much > 0) { o.albedo = lerp(o.albedo, _Picture.SampleGrad(s, saturate(at), dx, dy).rgb, much); o.smoothness *= 1 - .7 * much; o.metallic *= 1 - much; }
+}
 #ifdef YMIR_BASE
 // Far away: the colors Unity baked for the whole terrain.
 Texture2D _MainTex, _MetallicTex; SamplerState sampler_MainTex;
 YmirLook YmirSample(float2 place, float3 ground, float3 up, float3 eye)
 {
-    float4 c = _MainTex.Sample(sampler_MainTex, place); YmirLook o; o.albedo = c.rgb; o.smoothness = c.a; o.metallic = _MetallicTex.Sample(sampler_MainTex, place).r; o.occlusion = o.share = 1; o.normal = up; return o;
+    float4 c = _MainTex.Sample(sampler_MainTex, place); YmirLook o; o.albedo = c.rgb; o.smoothness = c.a; o.metallic = _MetallicTex.Sample(sampler_MainTex, place).r; o.occlusion = o.share = 1; o.normal = up; YmirPicture(o, up, eye, sampler_MainTex); return o;
 }
 #else
 // Up to eight layers in one pass, so that heights decide between all of them. A layer is read only where it shows, from above or from the side, and its repeat is hidden.
@@ -37,7 +48,9 @@ void YmirPlane(YmirPoint p, int axis, float4 st, out float2 uv, out float2 dx, o
     uv = float2(axis == 0 ? p.at.y : p.at.x, p.height.x) * s; dx = float2(axis == 0 ? p.atX.y : p.atX.x, p.height.y) * s; dy = float2(axis == 0 ? p.atY.y : p.atY.x, p.height.z) * s;
 }
 float3 YmirAxes(YmirPoint p, float side) { return side > .5 ? p.axes : float3(0, 1, 0); }
-float3 YmirAmount(int axis, float turn) { return float3(axis == 1 ? turn : turn * _SideTurn, turn > 0 ? 1 : 0, _Resize); }
+// turn: how far the pieces of a layer turn. Below 0 the layer repeats as it is, in one piece.
+float3 YmirAmount(int axis, float turn) { return turn < 0 ? 0 : float3(axis == 1 ? turn : turn * _SideTurn, turn > 0 ? 1 : 0, _Resize); }
+void YmirWhole(float turn, inout float2 cell, inout float3 part) { if (turn < 0) { cell = 0; part = float3(1, 0, 0); } }
 
 // Two reads of one layer meet: the higher stone wins, instead of both showing through each other. best: the strongest read so far. Returns how much the new one replaces.
 float YmirWins(float weight, float height, inout float best)
@@ -106,7 +119,7 @@ float YmirHeight(uint n, YmirLayer l, YmirPoint p, float turn, float side)
     float3 axes = YmirAxes(p, side); float sum = 0, best = 0;
     [loop] for (int a = 0; a < 3; a++) [branch] if (axes[a] > 0)
     {
-        float2 uv, dx, dy; YmirPlane(p, a, l.st, uv, dx, dy); float2 c0, c1, c2; float3 part; YmirTileWeights(uv, dx, dy, _Cells, _Seam, _Ragged, c0, c1, c2, part);
+        float2 uv, dx, dy; YmirPlane(p, a, l.st, uv, dx, dy); float2 c0, c1, c2; float3 part; YmirTileWeights(uv, dx, dy, _Cells, _Seam, _Ragged, c0, c1, c2, part); YmirWhole(turn, c0, part);
         [loop] for (int k = 0; k < 3; k++) [branch] if (part[k] > 0) { YmirTileRead r = YmirTileCell(k == 0 ? c0 : k == 1 ? c1 : c2, uv, dx, dy, YmirAmount(a, turn), 1); float h = YmirMask(n, r).b; sum = lerp(sum, h, YmirWins(axes[a] * part[k], h, best)); }
     }
     return (sum - YmirMean(n)) * l.remap.b;
@@ -117,7 +130,7 @@ void YmirAdd(inout YmirLook look, float share, uint n, YmirLayer l, YmirPoint p,
     float3 axes = YmirAxes(p, side), bent = 0, u = p.up; float4 color = 0, m = 0; float best = 0;
     [loop] for (int a = 0; a < 3; a++) [branch] if (axes[a] > 0)
     {
-        float2 uv, dx, dy; YmirPlane(p, a, l.st, uv, dx, dy); float2 c0, c1, c2; float3 part; YmirTileWeights(uv, dx, dy, _Cells, _Seam, _Ragged, c0, c1, c2, part);
+        float2 uv, dx, dy; YmirPlane(p, a, l.st, uv, dx, dy); float2 c0, c1, c2; float3 part; YmirTileWeights(uv, dx, dy, _Cells, _Seam, _Ragged, c0, c1, c2, part); YmirWhole(turn, c0, part);
         [loop] for (int k = 0; k < 3; k++) [branch] if (part[k] > 0)
         {
             YmirTileRead r = YmirTileCell(k == 0 ? c0 : k == 1 ? c1 : c2, uv, dx, dy, YmirAmount(a, turn), 1);
@@ -147,6 +160,7 @@ YmirLook YmirSample(float2 place, float3 ground, float3 up, float3 eye)
     float3 a = abs(up); a.y *= _SideFrom; a = max(0, a - max(a.x, max(a.y, a.z)) + _SideBand); p.axes = a / (a.x + a.y + a.z);
 
     p.slide = 0;
+    float3 toEye = eye;
 #ifdef _RELIEF
     float far = length(eye), toUp; eye /= max(far, 1e-5); toUp = dot(eye, up); p.slide = (up * toUp - eye) * (saturate(3 - 3 * far / _ReliefFar) / max(toUp, .1)); bool close = far < _ReliefFar;
 #endif
@@ -189,7 +203,7 @@ YmirLook YmirSample(float2 place, float3 ground, float3 up, float3 eye)
     #endif
         [branch] if (w > .003) YmirAdd(o, w, i, YmirOf(i), p, dot(low ? _TurnA : _TurnB, one), dot(low ? _SideA : _SideB, one), depth);
     }
-    o.normal = normalize(o.normal + up * 1e-4); return o;
+    o.normal = normalize(o.normal + up * 1e-4); YmirPicture(o, up, toEye, sampler_Splat0); return o;
 }
 #endif
 #endif

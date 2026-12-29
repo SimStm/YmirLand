@@ -77,6 +77,7 @@ Every node of the Library, by group. Each one has a page with a picture, what to
 | [Drainage](drainage.md) | Shows where water gathers as it runs down. |
 | [Habitat](habitat.md) | Selects flat ground near one altitude, where a kind of plant would live. |
 | [Invert mask](invert-mask.md) | Swaps black and white in a mask. |
+| [Land class mask](land-class-mask.md) | Picks one class of the map of the ground, such as trees or water, as a mask. |
 | [Logic](logic.md) | Joins two masks with AND, OR or XOR. The result has only black and white. |
 | [Mask file](mask-file.md) | Opens a black-and-white picture as a mask. |
 | [Multiply masks](multiply-masks.md) | Keeps only the places that are white in two masks. |
@@ -101,6 +102,7 @@ Every node of the Library, by group. Each one has a page with a picture, what to
 | [Exposed rock](exposed-rock.md) | Shows bare rock on steep ground, over a ready palette. |
 | [Gradient](gradient.md) | A ready palette from deep green to snow, by height. It is a quick look, with nothing to choose. |
 | [Image palette](image-palette.md) | Takes the colours of a picture and spreads them by height. |
+| [Land classes](land-classes.md) | Holds the map of what covers the ground, one colour for each class, and corrects it. |
 | [Linear palette](linear-palette.md) | A palette with your own colours, from the valleys to the summits. |
 | [Normals](normals.md) | Makes a normal map: the direction of the ground as colour, for materials in an engine. |
 | [Satellite colour](satellite-colour.md) | Paints the terrain with natural colours measured on satellite images. |

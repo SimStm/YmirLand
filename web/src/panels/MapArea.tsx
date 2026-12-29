@@ -5,17 +5,20 @@ import { Box, Download, Layers, Map as MapIcon, Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ApiError, api, feature, featureTask, type TaskState } from "../api";
 import { creditLines } from "../credits";
-import type { Result } from "../evaluate";
+import type { LandMap, Result } from "../evaluate";
 import { t, type StringKey } from "../i18n";
 import type { TerrainGraph } from "../items";
 import { MAX_TILES, bestZoom, boxAround, sideMetres, squareArea, tilesAt, type Bounds } from "../mercator";
 import { setPrefs, usePrefs, type Prefs } from "../prefs";
 import type { Lang } from "../types";
-import { Spinner } from "../ui";
+import { Segmented, Spinner } from "../ui";
 import { VECTOR_SOURCES, afterMain, choicesAt, chooseVector, fallbacksFor, vectorChoices, type VectorSource } from "../vectorSources";
 import { imageUrl, jsonUrl, spanMetres } from "../viewport";
+import { Checklist } from "./Checklist";
 import { CityOverlay } from "./CityOverlay";
 import { Landscape } from "./Landscape";
+import { Gaps } from "./Gaps";
+import { LargeRegion } from "./LargeRegion";
 import { OwnSources } from "./OwnSources";
 import type { View } from "./TerrainPanels";
 import { WorldMap } from "./WorldMap";
@@ -51,13 +54,15 @@ const START: Bounds = boxAround(-22.948, -43.18, 3400);
 /** The nodes a real area becomes: relief, picture and both together. */
 export function areaGraph(data: Result, name: string): TerrainGraph {
   const credits = JSON.stringify(data.metadata);
-  const width_m = Math.round(spanMetres(data, 0) * 100) / 100;
+  const width_m = data.metadata?.width_m ?? Math.round(spanMetres(data, 0) * 100) / 100;
   const label = name.slice(0, 48) || undefined;
   return {
     nodes: [
       { op: "heightfile", amount: 100, image: data.png, low: data.min_m, high: data.max_m, width_m, credits, label },
       { op: "textureFile", amount: 100, image: data.texture, credits },
       { op: "surfaceYL", amount: 100, a: 0, b: 1 },
+      // What covers the ground hangs beside the output: the export finds it, and its settings correct it.
+      ...(data.land ? [{ op: "textureFile", amount: 100, image: data.land, credits }, { op: "landYL", amount: 0, a: 3 }] : []),
     ],
     output: 2,
   } as TerrainGraph;
@@ -86,6 +91,20 @@ function Reserve({ kind, order, all, name, lang, onChange }: { kind: "elevation"
   });
 }
 
+/** How much of the area each class covers, with the colour it has in the picture of the map. */
+function LandShares({ land, lang }: { land: LandMap; lang: Lang }) {
+  const found = land.classes.filter((c) => (land.percent[c.name] ?? 0) >= 0.5).sort((a, b) => land.percent[b.name] - land.percent[a.name]);
+  return (
+    <small className="yl-land" data-land-shares title={land.credit}>
+      {found.map((c) => (
+        <span key={c.id}>
+          <i style={{ background: c.color }} /> {lang === "pt" ? c.namePt : c.name} {Math.round(land.percent[c.name])}%
+        </span>
+      ))}
+    </small>
+  );
+}
+
 export default function MapArea({ lang, view, graph, onUse, log }: { lang: Lang; view: View; graph: TerrainGraph; onUse: (mode: UseArea, made: TerrainGraph, name: string) => void; log: (level: "info" | "warn" | "error", text: string) => void }) {
   const T = (k: StringKey) => t(lang, k);
   const { vectorSources, elevationFallbacks, imageryFallbacks } = usePrefs();
@@ -101,6 +120,7 @@ export default function MapArea({ lang, view, graph, onUse, log }: { lang: Lang;
   const [src, setSrc] = useState({ elevation: "terrarium", imagery: "eox", imagery_detail: 0, buildings: "osm" });
   const [vectors, setVectors] = useState(false);
   const [forest, setForest] = useState(0);
+  const [land, setLand] = useState(true);
   const [photoTrees, setPhotoTrees] = useState(false);
   const [bareGround, setBareGround] = useState(true);
   const [mirror, setMirror] = useState(true);
@@ -110,7 +130,10 @@ export default function MapArea({ lang, view, graph, onUse, log }: { lang: Lang;
   const [show, setShow] = useState<"map" | "photo" | "3d">("map");
   const [error, setError] = useState("");
   const [task, setTask] = useState<{ id: string; state?: TaskState } | null>(null);
-  const running = !!task;
+  const [mode, setMode] = useState<"area" | "region">("area");
+  const [bringing, setBringing] = useState(false); // a large region is on its way
+  const large = mode === "region";
+  const running = !!task || bringing;
 
   const setBox = (b: Bounds) => {
     setBoxState(b);
@@ -180,6 +203,7 @@ export default function MapArea({ lang, view, graph, onUse, log }: { lang: Lang;
       const made = await featureTask<Result>(id, "extract_area", {
         ...square,
         zoom: used,
+        land,
         vectors,
         fallback: mirror,
         elevation,
@@ -317,18 +341,12 @@ export default function MapArea({ lang, view, graph, onUse, log }: { lang: Lang;
         </div>
         <div className="yl-map-bar">
           <div className="yl-map-info" aria-live="polite">
-            {running ? (
+            {large ? (
+              <span>{T("regionHint")}</span>
+            ) : running ? (
               <>
                 <strong>{state?.stage ? T(`stage_${state.stage}` as StringKey) : T("areaStarting")}{state?.total ? ` · ${state.done}/${state.total}` : ""}</strong>
-                <div className="yl-steps">
-                  {state?.stages.map((s) => (
-                    <span key={s} data-now={s === state.stage || undefined} data-done={state.stages.indexOf(s) < state.stages.indexOf(state.stage) || undefined}>
-                      {T(`stage_${s}` as StringKey)}
-                    </span>
-                  ))}
-                  {state && <span>{Math.round(state.seconds)} s</span>}
-                </div>
-                <progress max={state?.total || 1} value={state?.total ? state.done : undefined} />
+                {state && <Checklist items={state.checklist} lang={lang} />}
               </>
             ) : error ? (
               <span role="alert" data-map-error>
@@ -342,7 +360,7 @@ export default function MapArea({ lang, view, graph, onUse, log }: { lang: Lang;
               <span className={tooFine || tooWide ? "warn" : ""}>{tooWide ? T("areaVectorLimit") : tooFine ? T("areaTooFine") : `${(side / 1000).toFixed(2)} km · ${T("reliefGrid")} ≈ ${sideNow} × ${sideNow} · ${(side / sideNow).toFixed(1)} m/px`}</span>
             )}
           </div>
-          {running ? (
+          {large ? null : task ? (
             <button type="button" data-cancel-area onClick={() => void api.cancelTask(task.id).catch(() => {})}>
               {T("cancel")}
             </button>
@@ -351,7 +369,7 @@ export default function MapArea({ lang, view, graph, onUse, log }: { lang: Lang;
               <Download size={14} /> {T(data ? "getAgain" : "getArea")}
             </button>
           )}
-          {data && !running && (
+          {data && !running && !large && (
             <>
               <button type="button" data-use-area="project" className="primary" onClick={() => onUse("project", areaGraph(data, place), name)}>
                 {T("useNewProject")}
@@ -368,7 +386,16 @@ export default function MapArea({ lang, view, graph, onUse, log }: { lang: Lang;
       </section>
 
       <section className="yl-map-side yl-props" aria-label={T("sourcesPanel")}>
-        {data && (
+        <Segmented
+          name="map-mode"
+          value={mode}
+          onChange={(m) => !running && setMode(m)}
+          options={[
+            { value: "area", label: T("modeArea") },
+            { value: "region", label: T("modeRegion") },
+          ]}
+        />
+        {data && !large && (
           <div className="yl-area-result" data-area-result>
             <h4>
               <Box size={14} />
@@ -402,11 +429,19 @@ export default function MapArea({ lang, view, graph, onUse, log }: { lang: Lang;
                 {failed.map((s) => VECTOR_SOURCES[s]).join(", ")}: {T("vectorFellBackYL")} {VECTOR_SOURCES[answered]}.{answered === "overture" && " " + T("vectorNoLanesYL")}
               </small>
             )}
+            {data.metadata?.relief_check?.differs && (
+              <small role="alert" className="warn" data-relief-differs>
+                {T("reliefDiffers")} {T("reliefTop")}: {data.metadata.relief_check.top_m.toFixed(0)} m · Terrarium {data.metadata.relief_check.reference_top_m.toFixed(0)} m. {T("reliefSlope")}: {data.metadata.relief_check.slope_deg.toFixed(1)}° · Terrarium {data.metadata.relief_check.reference_slope_deg.toFixed(1)}°.
+              </small>
+            )}
             {!!data.metadata?.bare_ground?.lowered_max_m && (
               <small role="status" data-bare-ground-done>
                 {T("bareGroundDone")} {data.metadata.bare_ground.lowered_max_m.toFixed(0)} m.
               </small>
             )}
+            {data.metadata?.land && <LandShares land={data.metadata.land} lang={lang} />}
+            <Gaps gaps={data.metadata?.map_gaps} lang={lang} />
+            {data.metadata?.land_unavailable && <small role="status">{T("landUnavailable")} {data.metadata.land_unavailable}</small>}
             {data.metadata?.bare_ground?.unavailable && <small role="status">{T("bareGroundUnknown")}</small>}
             {data.metadata?.vectors_unavailable && <small role="alert">{T("osmFailed")}</small>}
             <div className="yl-downloads">
@@ -457,8 +492,8 @@ export default function MapArea({ lang, view, graph, onUse, log }: { lang: Lang;
               {(sources?.elevation ?? []).map(option)}
             </select>
           </label>
-          <Reserve kind="elevation" order={[elevation, ...elevationReserve]} all={(sources?.elevation ?? []).filter(usable)} name={label} lang={lang} onChange={(ids) => reserve({ elevationFallbacks: ids })} />
-          <label title={T("tileZoomHelp")}>
+          {!large && <Reserve kind="elevation" order={[elevation, ...elevationReserve]} all={(sources?.elevation ?? []).filter(usable)} name={label} lang={lang} onChange={(ids) => reserve({ elevationFallbacks: ids })} />}
+          {!large && <label title={T("tileZoomHelp")}>
             {T("tileZoom")}
             <select data-tile-zoom value={zoom} onChange={(e) => {
               setZoom(+e.target.value);
@@ -474,7 +509,7 @@ export default function MapArea({ lang, view, graph, onUse, log }: { lang: Lang;
                 </option>
               ))}
             </select>
-          </label>
+          </label>}
           <label>
             {T("imagerySourceYL")}
             <select
@@ -488,7 +523,7 @@ export default function MapArea({ lang, view, graph, onUse, log }: { lang: Lang;
               {(sources?.imagery ?? []).map(option)}
             </select>
           </label>
-          <Reserve kind="imagery" order={[imagery, ...imageryReserve]} all={(sources?.imagery ?? []).filter(usable)} name={label} lang={lang} onChange={(ids) => reserve({ imageryFallbacks: ids })} />
+          {!large && <Reserve kind="imagery" order={[imagery, ...imageryReserve]} all={(sources?.imagery ?? []).filter(usable)} name={label} lang={lang} onChange={(ids) => reserve({ imageryFallbacks: ids })} />}
           {imagery === "geosampa" && <small data-licence>{T("shareAlike")}</small>}
           <label>
             {T("imageryDetailYL")}
@@ -503,8 +538,24 @@ export default function MapArea({ lang, view, graph, onUse, log }: { lang: Lang;
           <button type="button" className="yl-own-open" data-own-sources onClick={() => setOwn(true)}>
             <Layers size={13} /> {T("ownSources")}…
           </button>
-          <h4>{T("vectorsYL")}</h4>
-          <label>
+          {!large && (
+            <label title={T("landClassesHelp")}>
+              {T("landClasses")}
+              <input
+                type="checkbox"
+                data-land
+                checked={land}
+                onChange={(e) => {
+                  setLand(e.target.checked);
+                  setData(undefined);
+                  setShow("map");
+                }}
+              />
+            </label>
+          )}
+          {!large && <small>{T("landClassesHelp")}</small>}
+          {!large && <h4>{T("vectorsYL")}</h4>}
+          {!large && <label>
             {T("includeVectors")}
             <input
               type="checkbox"
@@ -516,8 +567,8 @@ export default function MapArea({ lang, view, graph, onUse, log }: { lang: Lang;
                 setShow("map");
               }}
             />
-          </label>
-          {vectors && (
+          </label>}
+          {vectors && !large && (
             <>
               {[...vectorSources, ""].map((id, slot) => {
                 const choices = vectorChoices(vectorSources, slot);
@@ -591,6 +642,7 @@ export default function MapArea({ lang, view, graph, onUse, log }: { lang: Lang;
             </>
           )}
         </fieldset>
+        {large && <LargeRegion lang={lang} box={box} place={place} elevation={elevation} imagery={imagery} detail={src.imagery_detail} onRunning={setBringing} onUse={(made, called) => onUse("project", areaGraph(made, called), called)} log={log} />}
       </section>
       {own && (
         <OwnSources

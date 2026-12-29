@@ -34,15 +34,18 @@ aparecem na lista ([Outros apps do Forge](apps/index.md)).
 
 ## Mapas reais {#maps}
 
-- Uma importação cobre no máximo 16 blocos e, com ruas e prédios, 0,1° de lado: um bairro ou uma cidade pequena, não uma região.
+- **Área** cobre no máximo 16 blocos e, com ruas e prédios, 0,1° de lado. [Região grande](maps/regions.md) vai até 16.640 amostras por lado; prédios servem para até cerca de 0,8° × 0,8°, e as ruas dependem de uma fonte que responda.
+- Uma região tem uma escala só, exata na latitude do meio. Uma área de muitos graus erra nas pontas, e o app diz quanto.
 - O que falta no mapa falta no resultado. A altura dos prédios muitas vezes é estimada.
+- As [classes do chão](maps/land-classes.md) são de 2021, em quadrados de 10 m, e não chegam aos polos.
 - Os serviços de mapa podem ficar lentos ou parar. As [reservas](maps/fallbacks.md) ajudam, mas a importação precisa de internet.
 
 ## Unity, Unreal e Houdini {#engines}
 
 - O pacote da Unity monta malhas de ruas simples e prédios modulares. Não tem pistas, cruzamentos de verdade, pontes, túneis, trânsito nem água ([o que ele monta](export/unity-city.md#what)).
+- O chão acompanha a rua só com a precisão das amostras. Numa ilha com uma amostra a cada 13 m, curvas fechadas uma acima da outra podem deixar pedaços curtos da rua dentro da encosta.
 - Os caminhos da Unreal e do Houdini têm testes locais, mas ainda não foram conferidos dentro desses programas.
-- Mundos grandes não são carregados aos poucos com o jogo rodando.
+- O [carregamento por distância](export/unity-streaming.md) funciona em terrenos importados com ruas simples. Uma rede de ruas do Arcade Road Builder ainda não pode ser dividida em blocos, e ele não foi testado em consoles nem celulares.
 
 ## Programas sem assinatura {#release}
 
