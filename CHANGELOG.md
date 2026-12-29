@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- The rectangle of the world map shows its sides and its area together, and says that the sea counts: 68.21 × 68.21 km around Oahu are 4,653 km², and the island has 1,545. ([map-sizes](knowledge/changes/2026-12-29/map-sizes/README.md))
+- Documentation: [Map sizes](docs/site/maps/sizes.md) compares places from Manhattan to Japan, and the app links to it.
+- Typed coordinates that are not a square show the size of the square that comes, not only their width.
+
 Nothing yet.
 
 ## 1.2.0 — 2026-12-29
