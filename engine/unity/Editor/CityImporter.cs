@@ -77,11 +77,48 @@ namespace YmirLand.Editor
             if (string.IsNullOrEmpty(path)) return;
             try
             {
+                if(!ImportJob.Agreed(roads?"Import the roads?":"Import the buildings?",Stages(Read(path),grid,roads,false,modular))) return;
                 var root = Import(path,grid,roads,(GameObject)null,modular);
                 if(root!=grid.roadNetwork) Undo.RegisterCreatedObjectUndo(root,"Import city layer");   // the network registers itself
                 Selection.activeGameObject = root;
             }
+            catch (OperationCanceledException) { }
             catch (Exception e) { EditorUtility.DisplayDialog("YmirLand",e.Message,"OK"); }
+        }
+
+        static City Read(string path)
+        {
+            var city = JsonUtility.FromJson<City>(File.ReadAllText(path));
+            if (city == null || city.format!="ymirland.city" || city.version!=1 || city.frame==null ||
+                city.buildings==null || city.frame.units!="m" || city.frame.origin!="northwest")
+                throw new InvalidDataException("Expected a YmirLand city.json v1 file.");
+            return city;
+        }
+
+        static double Length(Road[] roads)
+        {
+            double total=0;
+            foreach(var road in roads)
+                if(road!=null && road.xyz!=null) for(int i=3;i+2<road.xyz.Length;i+=3)
+                    total+=Vector2.Distance(new Vector2(road.xyz[i],road.xyz[i+2]),new Vector2(road.xyz[i-3],road.xyz[i-1]));
+            return total;
+        }
+
+        /// <summary>What an import of this file does, for the progress bar and the estimate. The usual times are of a
+        /// desktop computer.</summary>
+        static ImportJob.Stage[] Stages(City city,TerrainGrid grid,bool roads,bool trees,bool modular)
+        {
+            var list=new List<ImportJob.Stage>();
+            var streets=city.roads??new Road[0];
+            if(roads && ArcadeRoads && ArcadeRoadsInstalled) return new[]{new ImportJob.Stage("Road network","network",Length(streets)/1000,.5)};
+            if(LevelRoads && grid && !grid.roadsLevelled && !grid.roadNetwork && streets.Length>0)
+                list.Add(new ImportJob.Stage("Ground under the roads","level",Length(streets)/1000,.004));
+            if(trees) list.Add(new ImportJob.Stage("Trees","trees",city.vegetation?.instances?.Length??0,.002));
+            else if(roads) list.Add(new ImportJob.Stage("Roads","roads",streets.Length,.0015));
+            else if(modular) list.Add(new ImportJob.Stage("Buildings","modular",city.buildings.Length,.03));
+            else list.Add(new ImportJob.Stage("Buildings","buildings",city.buildings.Length,.004));
+            if(!trees) list.Add(new ImportJob.Stage("Saving","save",roads?streets.Length:city.buildings.Length,.0002));
+            return list.ToArray();
         }
 
         static Material SurfaceMaterial(string path,string output,Material material,string key,Color fallback)
@@ -347,16 +384,59 @@ namespace YmirLand.Editor
             return (t2-t)/(t2-t1)*b1+(t-t1)/(t2-t1)*b2;
         }
 
+        /// <summary>From this length of road on, in metres, samples that add nothing are left out: a whole island at
+        /// 0.75 m would take tens of millions of vertices.</summary>
+        const float ManyRoads=150000;
+
+        /// <summary>The points of a smooth road without those on a straight and even stretch: what is left stays within
+        /// two centimetres of the full line, over the ground too, and no gap is longer than twelve metres.</summary>
+        static List<Vector3> Thin(List<Vector3> points,Func<Vector3,float> ground)
+        {
+            const float close=.02f, longest=12;
+            var heights=points.ConvertAll(p=>ground(p));
+            var kept=new List<Vector3>{points[0]};
+            for(int a=0;a<points.Count-1;)
+            {
+                int b=a+1;
+                while(b+1<points.Count)
+                {
+                    Vector3 from=points[a], along=points[b+1]-from;
+                    float length=along.magnitude;
+                    if(length>longest || length<1e-4f) break;
+                    bool even=true;
+                    for(int k=a+1;k<=b && even;k++)
+                    {
+                        var p=points[k]-from;
+                        float t=Vector3.Dot(p,along)/(length*length);
+                        even=(p-along*t).sqrMagnitude<=close*close
+                            && Mathf.Abs(heights[k]-Mathf.Lerp(heights[a],heights[b+1],t))<=close;
+                    }
+                    if(!even) break;
+                    b++;
+                }
+                kept.Add(points[b]);
+                a=b;
+            }
+            return kept;
+        }
+
         public static GameObject Import(string path, TerrainGrid grid, bool roads=false, GameObject tree=null,bool modular=false)
             => Import(path,grid,roads,tree?new TreePalette{fallback=tree}:null,modular);
 
         public static GameObject Import(string path, TerrainGrid grid, bool roads, TreePalette palette, bool modular=false)
         {
             bool tree=palette!=null && palette.Any;
-            var city = JsonUtility.FromJson<City>(File.ReadAllText(path));
-            if (city == null || city.format!="ymirland.city" || city.version!=1 || city.frame==null ||
-                city.buildings==null || city.frame.units!="m" || city.frame.origin!="northwest")
-                throw new InvalidDataException("Expected a YmirLand city.json v1 file.");
+            var city=Read(path);
+            using(var job=new ImportJob(tree?"trees":roads?"roads":"buildings",Stages(city,grid,roads,tree,modular)))
+            {
+                var made=Import(path,city,grid,roads,tree,palette,modular);
+                if(made) job.Finish();
+                return made;
+            }
+        }
+
+        static GameObject Import(string path,City city,TerrainGrid grid,bool roads,bool tree,TreePalette palette,bool modular)
+        {
             var frame=city.frame;
             if (!grid || !grid.At(0,0) || string.IsNullOrEmpty(grid.frameId) || frame.frame_id!=grid.frameId)
                 throw new InvalidDataException("Select the terrain exported from the same geographic area.");
@@ -400,9 +480,10 @@ namespace YmirLand.Editor
                 group.transform.SetParent(grid.transform,false);
                 try
                 {
-                    int skipped=0;
+                    int skipped=0, planted=0;
                     foreach(var plant in plants)
                     {
+                        ImportJob.Tell("trees",(double)planted++/plants.Length);
                         if(!(plant.height>0 && plant.height<=200))
                             throw new InvalidDataException("Invalid tree height.");
                         var model=palette.Pick(plant.leaf);
@@ -447,6 +528,9 @@ namespace YmirLand.Editor
             output=AssetDatabase.GUIDToAssetPath(guid);
             var root=new GameObject(roads?"YmirLand Roads":"YmirLand City");
             root.transform.SetParent(grid.transform,false);
+            // An active spline container listens to the changes of every spline, so thousands of roads would each be told
+            // about every point of the others. They wake up together at the end.
+            root.SetActive(false);
             meshes=null; unsaved.Clear();
             meshFile=output+"/Meshes.asset";
             Facades kit=null;
@@ -455,7 +539,7 @@ namespace YmirLand.Editor
                 var pipeline=UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline;
                 var material=pipeline ? pipeline.defaultMaterial : AssetDatabase.GetBuiltinExtraResource<Material>("Default-Material.mat");
                 kit=modular ? new Facades(output,material,path,new Neighbours(city.buildings,Point,Ground)) : null;
-                int serial=0;
+                int serial=0, built=0;
                 if (roads)
                 {
                     var library=new Dictionary<string,Material>();
@@ -491,8 +575,13 @@ namespace YmirLand.Editor
                         library.Add(key,mat);
                         return mat;
                     }
+                    bool many=Length(city.roads)>ManyRoads;
+                    int done=0;
+                    // Between two samples of the terrain the ground is flat: narrower strips would add nothing.
+                    float strip=many?Mathf.Max(.75f,side/(grid.At(0,0).terrainData.heightmapResolution-1)/2):.75f;
                     foreach (var road in city.roads)
                     {
+                        ImportJob.Tell("roads",(double)done++/city.roads.Length);
                         if (road==null || road.bridge || road.tunnel) continue;
                         if (road.xyz==null || road.xyz.Length<6 || road.xyz.Length%3!=0 || !(road.width>0 && road.width<=200))
                             throw new InvalidDataException("Invalid road geometry.");
@@ -509,6 +598,7 @@ namespace YmirLand.Editor
                         var points=SmoothRoad(nodes);
                         if(points.Count>100000) throw new InvalidDataException("Road exceeds sample budget.");
                         if(points.Count<2) continue;
+                        if(many) points=Thin(points,Ground);
                         var obj=new GameObject(road.id+" #"+road.segment,typeof(SplineContainer),typeof(MeshFilter),typeof(MeshRenderer));
                         obj.transform.SetParent(root.transform,false);
                         var spline=new Spline();
@@ -516,7 +606,7 @@ namespace YmirLand.Editor
                         var triangles=new List<int>();
                         var uv=new List<Vector2>();
                         float distance=0;
-                        int strips=Mathf.CeilToInt(road.width/.75f);
+                        int strips=Mathf.CeilToInt(road.width/strip);
                         for(int i=0;i<points.Count;i++)
                         {
                             var p=points[i];
@@ -557,6 +647,7 @@ namespace YmirLand.Editor
                 }
                 else foreach (var b in city.buildings)
                 {
+                    ImportJob.Tell(modular?"modular":"buildings",(double)built++/city.buildings.Length);
                     if (b==null || !b.render) continue;
                     if (b.rings==null || b.rings.Length==0 || b.roof_xz==null || b.roof_xz.Length<6 ||
                         b.roof_xz.Length%6!=0 || !(b.min_height>=0 && b.height>b.min_height && b.height<=10000))
@@ -659,7 +750,9 @@ namespace YmirLand.Editor
                     tile.heightmapPixelError=Mathf.Min(1,tile.heightmapPixelError);
                     EditorUtility.SetDirty(tile);
                 }
+                root.SetActive(true);
                 if(!roads) AddColliders(root,Colliders);
+                ImportJob.Tell("save",0);
                 SaveMaterials(); kit?.Report();
                 AssetDatabase.SaveAssets();   // writes Meshes.asset once
                 File.Copy(path,output+"/city.json");

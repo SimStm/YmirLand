@@ -21,6 +21,7 @@ Files: tools read and write inside the app folder and the ``--allow`` folders on
 """
 from __future__ import annotations
 
+import contextlib
 import hmac
 import json
 import os
@@ -28,6 +29,7 @@ import secrets
 import sys
 import threading
 import traceback
+from dataclasses import replace
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
@@ -36,6 +38,7 @@ from urllib.parse import urlparse
 from . import APP_NAME, APP_SLUG, PROJECT_EXT, __version__, api  # noqa: F401 - api registers the features
 from .features import FEATURES, Context, FeatureError, run
 from .home import Home
+from .tasks import Task, follow
 
 MODERN_VERSION = "2026-07-28"
 LEGACY_VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
@@ -73,8 +76,9 @@ def _log(msg: str) -> None:
 class Server:
     """One MCP conversation: messages in, answers out. Holds no state but the negotiated legacy version."""
 
-    def __init__(self, ctx: Context, legacy_version: str | None = None):
+    def __init__(self, ctx: Context, legacy_version: str | None = None, notify=None):
         self.ctx = ctx
+        self.notify = notify  # sends a message nobody asked for: only stdio can
         self.legacy_version = legacy_version  # set by ``initialize``: the client is served the legacy way
 
     def handle(self, msg: Any) -> Any:
@@ -147,6 +151,21 @@ class Server:
     def _tools_list(self, params: dict) -> dict:
         return {"tools": [f.listing() for f in FEATURES.values()], "ttlMs": 3_600_000, "cacheScope": "public"}
 
+    def _progress(self, task: Task, params: dict):
+        """The stages of a long tool as ``notifications/progress``, for a client that sent a ``progressToken``."""
+        meta = params.get("_meta") if isinstance(params.get("_meta"), dict) else {}
+        token = meta.get("progressToken")
+        if self.notify is None or isinstance(token, bool) or not isinstance(token, (str, int)):
+            return contextlib.nullcontext()
+        sent = [0.0]
+
+        def tell(line: str, units: int, total: int) -> None:
+            sent[0] = units if units > sent[0] else sent[0] + .001  # the protocol wants it to grow every time
+            self.notify({"jsonrpc": "2.0", "method": "notifications/progress",
+                         "params": {"progressToken": token, "progress": sent[0], "message": line,
+                                    **({"total": total} if total else {})}})
+        return follow(task, tell)
+
     def _tools_call(self, params: dict) -> dict:
         name, args = params.get("name"), params.get("arguments")
         if not isinstance(name, str):
@@ -156,8 +175,10 @@ class Server:
         args = {} if args is None else args
         if not isinstance(args, dict):
             raise RpcError(ERR_PARAMS, "tools/call: arguments must be an object")
+        ctx = replace(self.ctx, task=Task())
         try:
-            data = run(self.ctx, name, args)
+            with self._progress(ctx.task, params):
+                data = run(ctx, name, args)
         except FeatureError as e:
             return {"content": [{"type": "text", "text": str(e)}], "isError": True}
         except Exception as e:  # noqa: BLE001
@@ -180,7 +201,14 @@ def serve_stdio(ctx: Context, stdin=None, stdout=None) -> int:
     stdin = stdin or sys.stdin.buffer
     out = stdout or sys.stdout.buffer
     real_stdout, sys.stdout = sys.stdout, sys.stderr  # a stray print() must never corrupt the channel
-    server = Server(ctx)
+    writing = threading.Lock()
+
+    def write(message) -> None:
+        with writing:
+            out.write(json.dumps(message, ensure_ascii=False, separators=(",", ":")).encode("utf-8") + b"\n")
+            out.flush()
+
+    server = Server(ctx, notify=write)
     _log(f"{APP_NAME} {__version__} ready on stdio; app folder {ctx.home.path.as_posix()}")
     try:
         while True:
@@ -197,8 +225,7 @@ def serve_stdio(ctx: Context, stdin=None, stdout=None) -> int:
             else:
                 resp = server.handle(msg)
             if resp is not None:
-                out.write(json.dumps(resp, ensure_ascii=False, separators=(",", ":")).encode("utf-8") + b"\n")
-                out.flush()
+                write(resp)
     finally:
         sys.stdout = real_stdout
 

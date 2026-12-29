@@ -11,8 +11,14 @@ MIB = 1024**2
 SCRATCH = {"mineralYL":108,"pigmentYL":140,"hydroYL":94,"sedimentYL":112,"floodYL":92,"depthYL":92,
            "runoffYL":92,"streamYL":92,"ecologyYL":80,"mountain":48,"ridges":60,"volcano":56,"canyon":68,"islands":48,
            "glacierYL":88,"polarYL":100,"floesYL":88,"modelYL":48,
-           "erodeYL":120,"snowfieldYL":84,"tapYL":16,"rampYL":96,"layerYL":96,"weatherYL":128,"carryYL":164,"rangeYL":48,"bedsYL":72,"slabsYL":120,"jointsYL":112,"iceCutYL":96,"rockfallYL":150,
+           "erodeYL":120,"snowfieldYL":84,"tapYL":16,"rampYL":96,"layerYL":96,"weatherYL":128,"carryYL":164,"rangeYL":48,"landYL":64,"landMaskYL":48,"bedsYL":72,"slabsYL":120,"jointsYL":112,"iceCutYL":96,"rockfallYL":150,
            "windSandYL":160,"meanderYL":150,"plantsYL":150}
+
+def unity_seconds(tiles,resolution,roads=0):
+    """Time Unity took to import such a grid and its roads on a desktop with 12 cores: 15 s for 64 tiles of 513, 49 s for 16
+    of 4097, 22 s for 12,000 roads. A slower computer takes more; the package learns the speed of the one it runs on."""
+    return round(tiles*(.19+resolution**2*.16e-6)+roads*.0018)
+
 
 CARD = {"erodeYL","snowfieldYL","talusYL","thermal","hydroYL","sedimentYL","floodYL","depthYL","runoffYL","streamYL","iceYL"}
 
@@ -108,6 +114,18 @@ def estimate(doc,options):
             tile_resolution = resolution(side-1,count,options.get("tile_resolution",0))
             strip = min(128,tile_resolution)*tile_resolution
             package = max(package,pixels*10+side**2*38+tile_resolution**2*14+strip*104)
+    # Disk, from packages and imports that were measured: what a ZIP holds per sample, and what the same grid takes in a
+    # Unity project (its assets, and the copy Unity keeps in Library).
+    disk = side**2*13 + 2*MIB if kind=="h" else pixels*4
+    disk += side**2*4*len({"exr","tiff"}&set(options.get("formats") or ()))
+    unity = seconds = 0
+    if tile_resolution:
+        from .tiles import colour_side, unity_package_bytes
+        samples = (options["tiles"]*tile_resolution)**2
+        colours = (options["tiles"]*colour_side(tile_resolution))**2
+        disk += samples*2 + colours*2 + unity_package_bytes() + 2*MIB
+        unity = samples*4 + int(colours*2.7)
+        seconds = unity_seconds(options["tiles"]**2,tile_resolution)
     surface = nodes[graph["output"]]
     if surface.get("overhang") and not surface.get("bypass"):
         peak += pixels*16
@@ -118,5 +136,6 @@ def estimate(doc,options):
     card = 260*MIB if size>=gpu.SMALLEST and not gpu.off() and any(nodes[i]["op"] in CARD for i in seen) else 0
     base = 39*MIB + payload*4 + card
     return {"version":1,"tile_resolution":tile_resolution,"size":size,"side":side,"active_nodes":len(seen),"retained_bytes":retained,
+            "zip_bytes":disk,"unity_bytes":unity,"unity_seconds":seconds,
             "graph_bytes":peak,"package_bytes":package,"base_bytes":base,
             "estimated_peak_bytes":base+max(peak,package)}

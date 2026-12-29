@@ -78,7 +78,8 @@ SEGMENT = {"id": "VARCHAR", "names": NAMES, "subtype": "VARCHAR", "class": "VARC
            "level_rules": RULE.format("INTEGER"),
            "access_restrictions": f'STRUCT(access_type VARCHAR, {WHEN}, "between" DOUBLE[])[]',
            "speed_limits": 'STRUCT(max_speed STRUCT("value" INTEGER, unit VARCHAR), '
-                           f'is_max_speed_variable BOOLEAN, {WHEN}, "between" DOUBLE[])[]'}
+                           f'is_max_speed_variable BOOLEAN, {WHEN}, "between" DOUBLE[])[]',
+           "routes": 'STRUCT(name VARCHAR, network VARCHAR, ref VARCHAR, symbol VARCHAR, wikidata VARCHAR, "between" DOUBLE[])[]'}
 BASE = {"id": "VARCHAR", "names": NAMES, "subtype": "VARCHAR", "class": "VARCHAR",
         "source_tags": "MAP(VARCHAR, VARCHAR)"}
 
@@ -190,6 +191,16 @@ def test_direction_and_speed_of_a_segment():
                             {"max_speed": {"value": 10, "unit": "km/h"}, "when": {"during": "Mo-Fr 07:00-09:00"}}]}
     assert query.segment_tags(row, .25) == {"highway": "primary", "oneway": "yes", "maxspeed": "30 mph"}
     assert "oneway" not in query.segment_tags(row, .75)
+
+
+def test_road_numbers_come_from_the_routes():
+    row = {"subtype": "road", "class": "trunk", "name": "Rodovia",
+           "routes": [{"ref": "BR-116", "network": "BR", "between": None}, {"ref": "BR-116", "network": "BR:SP"},
+                      {"ref": "SP-070", "between": [0, .5]}, {"ref": None, "name": "Scenic route"}]}
+    assert query.segment_tags(row, .25) == {"highway": "trunk", "name": "Rodovia", "ref": "BR-116;SP-070"}
+    assert query.segment_tags(row, .75)["ref"] == "BR-116"
+    row = {"subtype": "road", "class": "motorway", "routes": [{"ref": "1", "network": "US:I"}, {"ref": "61", "network": "US:HI"}]}
+    assert query.segment_tags(row, .5)["ref"] == "I 1;HI 61"
 
 
 def test_the_same_area_again_needs_no_network(source, monkeypatch):

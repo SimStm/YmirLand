@@ -32,10 +32,21 @@ namespace YmirLand
         void OnEnable() => Connect();
         void Start() => Connect();
 
+        /// <summary>Tells the Ymir/Terrain material where the grid is, for the picture it shows far away.</summary>
+        public void PlacePicture()
+        {
+            var first = tiles != null && tiles.Length > 0 ? tiles[0] : null;
+            if (!first || !first.terrainData || !first.materialTemplate || !first.materialTemplate.HasProperty("_PictureArea")) return;
+            var size = first.terrainData.size;
+            var area = new Vector4(transform.position.x, transform.position.z, 1 / (size.x * columns), 1 / (size.z * rows));
+            if (first.materialTemplate.GetVector("_PictureArea") != area) first.materialTemplate.SetVector("_PictureArea", area);
+        }
+
         [ContextMenu("Reconnect Terrains")]
         public void Connect()
         {
             if (tiles == null || columns < 1 || rows < 1 || tiles.Length != columns * rows) return;
+            PlacePicture();
             for (int row = 0; row < rows; row++)
             for (int x = 0; x < columns; x++)
             {

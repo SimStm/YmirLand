@@ -52,8 +52,8 @@ namespace YmirLand.Editor
             }
         }
 
-        static string Folder(Terrain tile) => Path.GetDirectoryName(AssetDatabase.GetAssetPath(tile.terrainData)).Replace('\\','/');
-        static TerrainLayer PictureOf(Terrain tile)
+        internal static string Folder(Terrain tile) => Path.GetDirectoryName(AssetDatabase.GetAssetPath(tile.terrainData)).Replace('\\','/');
+        internal static TerrainLayer PictureOf(Terrain tile)
         {
             string name=Path.GetFileNameWithoutExtension(AssetDatabase.GetAssetPath(tile.terrainData)).Replace("Terrain_","Layer_");
             return AssetDatabase.LoadAssetAtPath<TerrainLayer>(Folder(tile)+"/"+name+".terrainlayer");
@@ -106,6 +106,35 @@ namespace YmirLand.Editor
                 tileSize=Vector2.one*soil.size, maskMapRemapMax=new Vector4(1,1,1,.8f), diffuseRemapMax=soil.tint, smoothness=0 };
             AssetDatabase.CreateAsset(layer,path);
             return layer;
+        }
+
+        static readonly Soil Sand=new Soil("sand",7,.84f,.76f,.64f), Forest=new Soil("forest",4,.32f,.24f,.18f){relief=.03f};
+        static readonly Soil[] All={Grass,Dry,Earth,Scree,Snow,Rock,Concrete,Sand,Forest};
+        internal static string[] BuiltIns => Array.ConvertAll(All,s=>s.file);
+
+        /// <summary>The Terrain Layer of a texture of the package, made beside the terrain on first use.</summary>
+        internal static TerrainLayer BuiltIn(string folder,string file) =>
+            Layer(folder,Array.Find(All,s=>s.file==file) ?? throw new InvalidDataException("Choose a layer, or a texture of the package, for each rule that is on."));
+
+        /// <summary>The material of a dressed terrain: turn, relief in meters for each of its eight layers. The terrain
+        /// material of the pipeline where the shader does not run.</summary>
+        internal static Material Look(string folder,float[] turn,float[] relief,bool show)
+        {
+            if(!ShaderFits)
+            {
+                Debug.LogWarning("YmirLand: the terrain shader needs URP or HDRP 17 or later. The textures use the terrain shader of this pipeline, and their repeat shows.");
+                return PipelineMaterial();
+            }
+            string path=folder+"/Ground.mat";
+            var material=AssetDatabase.LoadAssetAtPath<Material>(path);
+            if(!material) AssetDatabase.CreateAsset(material=new Material(Shader.Find("Ymir/Terrain")),path);
+            material.SetVector("_TurnA",new Vector4(turn[0],turn[1],turn[2],turn[3])); material.SetVector("_TurnB",new Vector4(turn[4],turn[5],turn[6],turn[7]));
+            material.SetVector("_ReliefA",new Vector4(relief[0],relief[1],relief[2],relief[3])); material.SetVector("_ReliefB",new Vector4(relief[4],relief[5],relief[6],relief[7]));
+            material.SetFloat("_UseRelief",show?1:0);
+            if(show) material.EnableKeyword("_RELIEF"); else material.DisableKeyword("_RELIEF");
+            EditorUtility.SetDirty(material);
+            AssetDatabase.SaveAssetIfDirty(material);
+            return material;
         }
 
         public static void Dress(TerrainGrid grid,Kind kind)
@@ -171,11 +200,24 @@ namespace YmirLand.Editor
             UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(grid.gameObject.scene);
         }
 
+        /// <summary>The picture before compression. Terrains imported by an older package keep it readable, without a file.</summary>
+        static Color32[] Pixels(Texture2D picture)
+        {
+            if(picture.isReadable) return picture.GetPixels32();
+            var full=new Texture2D(2,2,TextureFormat.RGB24,false);
+            try
+            {
+                if(!full.LoadImage(File.ReadAllBytes(AssetDatabase.GetAssetPath(picture))) || full.width!=picture.width) throw new InvalidDataException("Could not read "+picture.name+".");
+                return full.GetPixels32();
+            }
+            finally { UnityEngine.Object.DestroyImmediate(full); }
+        }
+
         static float[,,] Paint(Terrain tile,Soil[] soils,Kind kind,bool[] used)
         {
             var data=tile.terrainData; var picture=(Texture2D)PictureOf(tile).diffuseTexture;
             int n=Mathf.Clamp(Mathf.NextPowerOfTwo(Mathf.CeilToInt(data.size.x)),64,512), m=picture.width;
-            var pixels=picture.GetPixels32();
+            var pixels=Pixels(picture);
             // Sums of the picture, so the mean of any box costs four reads.
             var sums=new double[(m+1)*(m+1),3];
             for(int y=0;y<m;y++)

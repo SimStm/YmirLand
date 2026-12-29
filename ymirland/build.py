@@ -101,7 +101,18 @@ def files(doc, profile="full", extent=None, width=2000, tolerance=0, target="gen
     start=time.perf_counter()
     mesh_data={}
     marked={i:None for i,n in enumerate(graph["nodes"]) if n.get("export") and i!=graph["output"]}
-    result=evaluate(graph,render=True,mesh_data=mesh_data,also=marked,ground=width,**settings)
+    # The last map of what covers the ground goes with the Unity tiles, wherever it hangs in the graph.
+    used={n.get("a") for n in graph["nodes"] if n["op"]=="landYL"}
+    ground=next((i for i in range(len(graph["nodes"])-1,-1,-1) if tiles and graph["nodes"][i]["op"]=="landYL"
+                 and "a" in graph["nodes"][i] and i not in used),None)
+    wanted={**marked,**({} if ground is None else {ground:None})}
+    result=evaluate(graph,render=True,mesh_data=mesh_data,also=wanted,ground=width,**settings)
+    marked={i:wanted[i] for i in marked}
+    land=None
+    if ground is not None:
+        from . import landcover
+        land=landcover.from_picture(np.rint(np.clip(wanted[ground],0,1)*255))
+    del wanted
     manifest={"axes":["east","up","south"],"units":"m","profile":profile,"report":result["report"],
               "source_metadata":[n["credits"] for n in graph["nodes"] if n.get("credits")]}
     # Only inherit the selected height branch. An unused map elsewhere in
@@ -185,6 +196,10 @@ def files(doc, profile="full", extent=None, width=2000, tolerance=0, target="gen
             if tiles:
                 from .tiles import write_tiles
                 write_tiles(z,manifest,field,albedo,tiles,tile_resolution,detail,settings.get("seed",42))
+                if land is not None:
+                    side=(landcover.tile_side(steps*pixel/tiles,tiles)-1)*tiles+1
+                    landcover.write_tiles(z,landcover.sample(land[i:i+steps+1,j:j+steps+1],side),tiles)
+                    del land
             del buffer,image
             if "glb" not in formats:
                 del albedo

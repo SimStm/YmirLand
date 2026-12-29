@@ -437,7 +437,7 @@ def populate(areas, footprints, roads, water, trees, elevation, spacing):
     return result, limited
 
 
-def derive(data, meta, field, forest_spacing=0, photo=None, photo_trees=False):
+def derive(data, meta, field, forest_spacing=0, photo=None, photo_trees=False, tick=lambda: None):
     south,_,north,_ = meta["requested_bbox_4326"]
     zoom = meta["zoom"]
     unit = 156543.03392*math.cos(math.radians((north+south)/2))/2**zoom
@@ -491,6 +491,7 @@ def derive(data, meta, field, forest_spacing=0, photo=None, photo_trees=False):
     # Process relations first so their tagged member ways do not duplicate geometry.
     for e in sorted((e for e in data["elements"] if isinstance(e,dict)),
                     key=lambda e:(e.get("type")!="relation",str(e.get("id")))):
+        tick()
         try:
             tags = e.get("tags",{})
             kind = e["type"]

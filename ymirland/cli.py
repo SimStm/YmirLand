@@ -16,6 +16,7 @@ from pathlib import Path
 from . import APP_NAME, APP_SLUG, __version__, api, interop, mcp_server  # noqa: F401 - api registers the features
 from .features import FEATURES, GROUPS, Context, Feature, FeatureError, run
 from .home import Home, HomeError
+from .tasks import follow
 
 BUILTINS = ("serve", "mcp", "manifest", "call")
 
@@ -171,8 +172,14 @@ def main(argv: list[str] | None = None, prog: str = APP_SLUG) -> int:
         arguments = {k: getattr(args, k) for k in FEATURES[name].params if getattr(args, k, None) is not None}
     ctx = Context(home, caller=caller)
     try:
-        _print(run(ctx, name, arguments))
+        # The stages of a long command go to stderr: stdout keeps only the JSON.
+        with follow(ctx.task, lambda line, *_: print(line, file=sys.stderr, flush=True)):
+            result = run(ctx, name, arguments)
+        _print(result)
         return 0
+    except KeyboardInterrupt:
+        print(f"{prog}: stopped", file=sys.stderr)
+        return 130
     except FeatureError as e:
         _print({"error": str(e), "status": e.status})
         print(f"{prog}: {e}", file=sys.stderr)

@@ -185,14 +185,14 @@ def drainage(h):
     return np.log(area.reshape(h.shape))
 
 
-def raster(node, size, relief):
+def raster(node, size, relief, nearest=False):
     from .features import FeatureError
     try:
         with Image.open(BytesIO(base64.b64decode(node.get("image",""),validate=True)),formats=["PNG","JPEG"]) as image:
             if image.width*image.height > 16777216:
                 raise FeatureError("Maximum 16 megapixels")
             if node["op"] == "textureFile":
-                return np.asarray(image.convert("RGB").resize((size,size)),np.float32)/255
+                return np.asarray(image.convert("RGB").resize((size,size),Image.Resampling.NEAREST if nearest else None),np.float32)/255
             is16 = image.mode.startswith("I;16")
             gray = image if is16 else image.convert("L")
             pixels = np.asarray(gray.resize((size,size)),np.float32)/(65535 if is16 else 255)
@@ -442,6 +442,12 @@ def evaluate(graph, *, render=False, samples=129, checkpoint_dir=None, receipt=N
         elif op in ("rampYL","layerYL","weatherYL","carryYL","rangeYL"):
             from .surface import apply as paint
             result = paint(node,a,b,mask,inputs.get("c"),defaults["seed"])
+        elif op in ("landYL","landMaskYL"):
+            from .landcover import node as land
+            source = nodes[node["a"]]
+            if source["op"]=="textureFile" and not source.get("bypass"):
+                a = raster(source,size,0,nearest=True)  # a colour between two classes would be a third one
+            result = land(named(node),a,mask,amount)
         elif op in ("levelsYL","mergeYL","cellsYL"):
             from .heights import apply as shape
             result = shape(node,a,b,mask,size,defaults["relief"],defaults["seed"])

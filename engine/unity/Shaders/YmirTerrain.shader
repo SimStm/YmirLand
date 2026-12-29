@@ -16,8 +16,8 @@ Shader "Ymir/Terrain"
         _Ragged ("Seam Raggedness", Range(0, 2)) = 1
         _Resize ("Change of Size", Range(0, .4)) = .12
         [Header(Each Layer)]
-        _TurnA ("Turn, Layers 1 to 4", Vector) = (1,1,1,1)
-        _TurnB ("Turn, Layers 5 to 8", Vector) = (1,1,1,1)
+        _TurnA ("Turn, Layers 1 to 4 (-1 Repeats as It Is)", Vector) = (1,1,1,1)
+        _TurnB ("Turn, Layers 5 to 8 (-1 Repeats as It Is)", Vector) = (1,1,1,1)
         _SideA ("From the Side, Layers 1 to 4 (0 or 1)", Vector) = (1,1,1,1)
         _SideB ("From the Side, Layers 5 to 8 (0 or 1)", Vector) = (1,1,1,1)
         [Header(Relief)]
@@ -27,6 +27,14 @@ Shader "Ymir/Terrain"
         _ReliefFar ("Gone at This Distance", Range(2, 200)) = 30
         _ReliefStep ("Texels per Step (Low Is Finer)", Range(1, 8)) = 3
         _ReliefMost ("Most Steps", Range(4, 64)) = 24
+
+        [Header(Picture of the Map)]
+        [NoScaleOffset] _Picture ("Picture Laid over the Whole Grid", 2D) = "grey" {}
+        _PictureFar ("How Much of It Far Away", Range(0, 1)) = 0
+        _PictureNear ("How Much of It Nearby", Range(0, 1)) = 0
+        _PictureFrom ("Grows from This Distance", Float) = 100
+        _PictureTo ("Until This One", Float) = 1200
+        [HideInInspector] _PictureArea ("West, South, 1/Width, 1/Depth", Vector) = (0,0,1,1)
 
         // Set by the terrain.
         [HideInInspector] _Control0 ("Control 0", 2D) = "red" {}

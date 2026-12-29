@@ -18,7 +18,7 @@ const polarOps:string[]=["glacierYL","floesYL","polarYL"];
 const simulations: string[]=[...polarOps,"hydroYL", "floodYL", "depthYL", "sedimentYL", "pigmentYL", "talusYL", "iceYL", "snowDepthYL", "forestYL", "ecologyYL", "runoffYL", "streamYL"];
 /** Shown among the simulations; their settings come from the core's list. */
 const settled:string[]=["erodeYL","snowfieldYL","iceCutYL","rockfallYL","windSandYL","meanderYL","plantsYL"];
-const amounts:Partial<Record<Op,StringKey>>={windSandYL:"amountSand",meanderYL:"amountWander",plantsYL:"amountPlants",rampYL:"amountRamp",layerYL:"amountLayer",rangeYL:"amountRange",tapYL:"amountTap",snowfieldYL:"amountSnow",cellsYL:"amountHeight",gradientYL:"amountHeight",jointsYL:"amountDepth",rockfallYL:"amountDebris",levelsYL:"amountLayer",mergeYL:"amountLayer"};
+const amounts:Partial<Record<Op,StringKey>>={windSandYL:"amountSand",meanderYL:"amountWander",plantsYL:"amountPlants",rampYL:"amountRamp",layerYL:"amountLayer",rangeYL:"amountRange",landYL:"amountSpecks",landMaskYL:"amountFeather",tapYL:"amountTap",snowfieldYL:"amountSnow",cellsYL:"amountHeight",gradientYL:"amountHeight",jointsYL:"amountDepth",rockfallYL:"amountDebris",levelsYL:"amountLayer",mergeYL:"amountLayer"};
 /** Display and export settings of this computer. The first line is how the 3D view looks (Display card). */
 export const initialView={style:"real",bounce:100,valleyFog:0,fogTop:30,fogRays:70,eyeHeight:2,sky:"studio",exposure:100,sunPower:100,ambient:100,block:true,contour:0,fov:38,palette:"natural",maskColour:"grey",drape:true,flatHeight:"colour",
   cameraLod:false,lodPixels:3,fullLighting:true,skyOcclusion:75,tileResolution:0,detail:0,tiles:0,target:"generic",verticalRange:2048,tolerance:0,formats:[] as string[],shadows:true,left:0,top:0,side:100,width:2000,draft:false,samples:513,light:315,angle:42,vertical:100,wire:false,mist:0};
@@ -325,7 +325,8 @@ export function Properties({graph,change,lang,settings,configure,view,setView,do
       }}>{T("applyProfileYL")}</button>
     </div>
     <BuildMemory graph={documentGraph} settings={settings} view={view} lang={lang}/>
-    <label>{T("unityTilesYL")}<select data-tiles value={view.tiles??0} onChange={e=>setView({...view,tiles:+e.target.value})}>
+    <label>{T("unityTilesYL")}<select data-tiles value={view.tiles??0} onChange={e=>setView({...view,tiles:+e.target.value,
+      tileResolution:((view.tileResolution??0)-1)*+e.target.value>32768?0:view.tileResolution})}>
       <option value={0}>{T("offTilesYL")}</option>
       {[1,2,4,8,16].map(count=><option key={count} value={count}>{count} × {count}</option>)}
     </select></label>
@@ -333,7 +334,7 @@ export function Properties({graph,change,lang,settings,configure,view,setView,do
       <label>{T("tileSizeYL")}<select data-tile-resolution value={view.tileResolution??0}
         onChange={e=>setView({...view,tileResolution:+e.target.value})}>
         <option value={0}>Auto</option>
-        {[33,65,129,257,513,1025,2049,4097].map(n=><option key={n} value={n}>{n} × {n}</option>)}
+        {[33,65,129,257,513,1025,2049,4097].filter(n=>(n-1)*view.tiles<=32768).map(n=><option key={n} value={n}>{n} × {n}</option>)}
       </select></label>
       <small>{view.tiles**2} Terrains · {((world?.width??view.width)*intervals/((view.draft?257:settings.size)-1)/view.tiles).toFixed(2)} m · {T("packageYL")}</small>
       {grid>0&&<div className="yl-grid-summary">

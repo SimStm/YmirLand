@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEditor;
 using UnityEngine;
 
@@ -47,14 +48,6 @@ namespace YmirLand.Editor
             foreach(var tile in grid.tiles) if(tile.terrainData.heightmapResolution!=n) return;
             int w=grid.columns*quads+1, h=grid.rows*quads+1;
             float cell=side/quads;
-            var before=new float[w*h];   // metres, south to north
-            for(int z=0;z<grid.rows;z++) for(int x=0;x<grid.columns;x++)
-            {
-                var tile=grid.At(x,grid.rows-1-z);
-                var values=tile.terrainData.GetHeights(0,0,n,n);
-                float scale=tile.terrainData.size.y, y0=tile.transform.localPosition.y;
-                for(int j=0;j<n;j++) for(int i=0;i<n;i++) before[(z*quads+j)*w+x*quads+i]=y0+values[j,i]*scale;
-            }
             var lanes=new List<Lane>();
             foreach(var road in streets)
             {
@@ -68,30 +61,52 @@ namespace YmirLand.Editor
                 if(line.Count<2 || line.Count>100000) continue;
                 // The flat part reaches one cell diagonal past the pavement: every height the pavement touches is level.
                 var lane=new Lane{line=line,flat=road.width/2+.3f+1.42f*cell,pull=Array.IndexOf(Streets,road.@class)<Local?3:1};
-                lane.Reach(cell,w,h);
                 lanes.Add(lane);
             }
+            ImportJob.Tell("level",.05);
+            // Each street only reads the ground here, so they are worked out side by side; the sums below stay in order.
+            Parallel.ForEach(lanes,lane=>lane.Reach(cell,w,h));
+            // Only the ground near a street is held: a grid of 16,385 samples a side has 268 million heights.
+            var sheet=new Sheet(w,h);
+            foreach(var lane in lanes) for(int i=0;i<lane.cells.Length;i++) lane.cells[i].index=sheet.Add(lane.cells[i].index);
+            var before=new float[sheet.Length];   // metres
+            void Tiles(Action<Terrain,int,int> visit)
+            {
+                for(int z=0;z<grid.rows;z++) for(int x=0;x<grid.columns;x++)
+                    if(sheet.Touches(x*quads,z*quads,n)) visit(grid.At(x,grid.rows-1-z),x*quads,z*quads);
+            }
+            Tiles((tile,x0,z0)=>
+            {
+                var values=tile.terrainData.GetHeights(0,0,n,n);
+                float scale=tile.terrainData.size.y, y0=tile.transform.localPosition.y;
+                sheet.Each(x0,z0,n,(i,j,slot)=>before[slot]=y0+values[j,i]*scale);
+            });
 
             // Streets negotiate one surface: each smooths its own profile, the surface takes the average weighted by
             // the distance to each centre line, and the profiles are read again from it. Where streets meet they end up
             // sharing one continuous shape, with no ruling street and no lip where the pavements overlap.
             var after=(float[])before.Clone();
-            var weight=new float[w*h]; var sum=new float[w*h]; var bank=new float[w*h];
+            var weight=new float[before.Length]; var sum=new float[before.Length]; var bank=new float[before.Length];
             for(int round=0;round<10;round++)
             {
+                ImportJob.Tell("level",.15+.08*round);
                 Array.Clear(weight,0,weight.Length); Array.Clear(sum,0,sum.Length);
                 var ground=round==0?before:after;
                 float Height(Vector3 p)
                 {
-                    float u=Mathf.Clamp(p.x/cell,0,w-1.001f), v=Mathf.Clamp(p.z/cell,0,h-1.001f);
-                    int i=(int)u, j=(int)v; u-=i; v-=j; int k=j*w+i;
-                    return Mathf.Lerp(Mathf.Lerp(ground[k],ground[k+1],u),Mathf.Lerp(ground[k+w],ground[k+w+1],u),v);
+                    float u=Mathf.Clamp(p.x/cell,0,w-1), v=Mathf.Clamp(p.z/cell,0,h-1);
+                    int i=Mathf.Min((int)u,w-2), j=Mathf.Min((int)v,h-2); u-=i; v-=j;
+                    return Mathf.Lerp(Mathf.Lerp(ground[sheet.At(i,j)],ground[sheet.At(i+1,j)],u),
+                        Mathf.Lerp(ground[sheet.At(i,j+1)],ground[sheet.At(i+1,j+1)],u),v);
                 }
-                foreach(var lane in lanes)
+                Parallel.ForEach(lanes,lane=>
                 {
                     lane.profile=Profile(lane.line,Height,10);
                     if(round==0) lane.first=lane.profile;   // a pull to it limits how deep repeated smoothing cuts
                     else for(int i=0;i<lane.first.Length;i++) lane.profile[i]=Mathf.Lerp(lane.profile[i],lane.first[i],.1f);
+                });
+                foreach(var lane in lanes)
+                {
                     float reach=lane.flat+lane.bank, first=lane.Slope(0), last=lane.Slope(lane.line.Count-1);
                     foreach(var c in lane.cells)
                     {
@@ -104,28 +119,76 @@ namespace YmirLand.Editor
                 for(int k=0;k<after.Length;k++)
                     if(weight[k]>1e-9f) after[k]=Mathf.Lerp(before[k],sum[k]/weight[k],Mathf.SmoothStep(0,1,bank[k]));
             }
-            for(int k=0;k<before.Length;k++)
+            Tiles((tile,x0,z0)=>
             {
-                float f=1;
-                if(grid.worldMode)   // neighbouring world cells must keep identical borders
-                    f=Mathf.SmoothStep(0,1,Mathf.Min(Mathf.Min(k%w,w-1-k%w),Mathf.Min(k/w,h-1-k/w))*cell/10);
-                before[k]=Mathf.Lerp(before[k],after[k],f);
-            }
-            for(int z=0;z<grid.rows;z++) for(int x=0;x<grid.columns;x++)
-            {
-                var tile=grid.At(x,grid.rows-1-z);
                 var data=tile.terrainData;
-                Undo.RegisterCompleteObjectUndo(data,"Level terrain under roads");
                 float scale=data.size.y, y0=tile.transform.localPosition.y;
-                var values=new float[n,n];
-                for(int j=0;j<n;j++) for(int i=0;i<n;i++)
-                    values[j,i]=Mathf.Clamp01((before[(z*quads+j)*w+x*quads+i]-y0)/scale);
+                var values=data.GetHeights(0,0,n,n);
+                bool changed=false;
+                sheet.Each(x0,z0,n,(i,j,slot)=>
+                {
+                    if(bank[slot]<=0) return;
+                    int u=x0+i, v=z0+j;
+                    float f=1;
+                    if(grid.worldMode)   // neighbouring world cells must keep identical borders
+                        f=Mathf.SmoothStep(0,1,Mathf.Min(Mathf.Min(u,w-1-u),Mathf.Min(v,h-1-v))*cell/10);
+                    values[j,i]=Mathf.Clamp01((Mathf.Lerp(before[slot],after[slot],f)-y0)/scale);
+                    changed=true;
+                });
+                if(!changed) return;
+                Undo.RegisterCompleteObjectUndo(data,"Level terrain under roads");
                 data.SetHeights(0,0,values);
                 EditorUtility.SetDirty(data);
-            }
+            });
             Undo.RecordObject(grid,"Level terrain under roads");
             grid.roadsLevelled=true;
             EditorUtility.SetDirty(grid);
+        }
+
+        /// <summary>The samples of a large grid that are in use, in blocks of 64 by 64.</summary>
+        sealed class Sheet
+        {
+            const int Bits=6, Block=1<<Bits;
+            readonly int w, across, down;
+            readonly int[] blocks;   // one more than the place of each block in the arrays; zero when it is not held
+            int held;
+
+            public Sheet(int w,int h)
+            {
+                this.w=w;
+                across=(w-1>>Bits)+1; down=(h-1>>Bits)+1;
+                blocks=new int[across*down];
+            }
+
+            public int Length => held*Block*Block;
+
+            /// <summary>Holds the block of a sample, given by its place in the whole grid. Returns its place in the arrays.</summary>
+            public int Add(int index)
+            {
+                int i=index%w, j=index/w, b=(j>>Bits)*across+(i>>Bits);
+                if(blocks[b]==0) blocks[b]=++held;
+                return At(i,j);
+            }
+
+            public int At(int i,int j) =>
+                (blocks[(j>>Bits)*across+(i>>Bits)]-1)*Block*Block+(j&Block-1)*Block+(i&Block-1);
+
+            public bool Touches(int x0,int z0,int n)
+            {
+                for(int j=z0>>Bits;j<=z0+n-1>>Bits;j++) for(int i=x0>>Bits;i<=x0+n-1>>Bits;i++) if(blocks[j*across+i]>0) return true;
+                return false;
+            }
+
+            /// <summary>Every held sample of a tile: its column and row in the tile, and its place in the arrays.</summary>
+            public void Each(int x0,int z0,int n,Action<int,int,int> visit)
+            {
+                for(int bj=z0>>Bits;bj<=z0+n-1>>Bits;bj++) for(int bi=x0>>Bits;bi<=x0+n-1>>Bits;bi++)
+                {
+                    if(blocks[bj*across+bi]==0) continue;
+                    int i1=Mathf.Min((bi+1)*Block,x0+n), j1=Mathf.Min((bj+1)*Block,z0+n);
+                    for(int j=Mathf.Max(bj*Block,z0);j<j1;j++) for(int i=Mathf.Max(bi*Block,x0);i<i1;i++) visit(i-x0,j-z0,At(i,j));
+                }
+            }
         }
 
         sealed class Lane
@@ -172,7 +235,7 @@ namespace YmirLand.Editor
 
         /// <summary>Road heights smoothed along the line (Gaussian, sigma in metres). Past an end the profile continues by point
         /// reflection, which keeps the end height: consecutive pieces of one street stay joined.</summary>
-        static float[] Profile(List<Vector3> line,Func<Vector3,float> height,float sigma)
+        internal static float[] Profile(List<Vector3> line,Func<Vector3,float> height,float sigma)
         {
             const float step=1;
             var along=new float[line.Count];
@@ -188,6 +251,8 @@ namespace YmirLand.Editor
             }
             int last=count-1, radius=Mathf.Min(last,Mathf.CeilToInt(3*sigma/pitch));
             var soft=new float[count];
+            var bell=new float[radius+1];
+            for(int o=0;o<=radius;o++) bell[o]=Mathf.Exp(-.5f*o*o*pitch*pitch/(sigma*sigma));
             for(int i=0;i<count;i++)
             {
                 float sum=0, all=0;
@@ -195,7 +260,7 @@ namespace YmirLand.Editor
                 {
                     int q=i+o;
                     float value=q<0?2*raw[0]-raw[-q]:q>last?2*raw[last]-raw[2*last-q]:raw[q];
-                    float g=Mathf.Exp(-.5f*o*o*pitch*pitch/(sigma*sigma));
+                    float g=bell[o<0?-o:o];
                     sum+=g*value; all+=g;
                 }
                 soft[i]=sum/all;
@@ -203,8 +268,9 @@ namespace YmirLand.Editor
             var result=new float[line.Count];
             for(int i=0;i<result.Length;i++)
             {
-                float u=Mathf.Min(along[i]/pitch,last-.001f);
-                result[i]=Mathf.Lerp(soft[(int)u],soft[(int)u+1],u-(int)u);
+                // The index is limited, not the number: on a road of 8 km a float has no room left for "a little less".
+                float u=along[i]/pitch; int at=Mathf.Min((int)u,last-1);
+                result[i]=Mathf.Lerp(soft[at],soft[at+1],u-at);
             }
             return result;
         }

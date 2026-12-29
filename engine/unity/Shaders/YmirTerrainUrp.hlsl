@@ -3,13 +3,13 @@
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl"
 CBUFFER_START(UnityPerMaterial)
-    float4 _TurnA, _TurnB, _SideA, _SideB, _ReliefA, _ReliefB; float _HeightBlend, _HeightBand, _SideFrom, _SideBand, _SideTurn, _Cells, _Seam, _Ragged, _Resize, _ReliefFar, _ReliefStep, _ReliefMost;
+    float4 _TurnA, _TurnB, _SideA, _SideB, _ReliefA, _ReliefB, _PictureArea; float _PictureFar, _PictureNear, _PictureFrom, _PictureTo, _HeightBlend, _HeightBand, _SideFrom, _SideBand, _SideTurn, _Cells, _Seam, _Ragged, _Resize, _ReliefFar, _ReliefStep, _ReliefMost;
 CBUFFER_END
 CBUFFER_START(_TerrainPatch)
     float4 _TerrainHeightmapRecipSize, _TerrainHeightmapScale;
 CBUFFER_END
 #ifdef UNITY_INSTANCING_ENABLED
-TYPED_TEXTURE2D(float4, _TerrainHeightmapTexture); Texture2D _TerrainNormalmapTexture; SamplerState sampler_TerrainNormalmapTexture;
+TEXTURE2D_FLOAT(_TerrainHeightmapTexture); Texture2D _TerrainNormalmapTexture; SamplerState sampler_TerrainNormalmapTexture;
 #endif
 UNITY_INSTANCING_BUFFER_START(Terrain)
 UNITY_DEFINE_INSTANCED_PROP(float4, _TerrainPatchInstanceData)

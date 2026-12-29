@@ -24,11 +24,14 @@ namespace YmirLand.Editor
             if (string.IsNullOrEmpty(path)) return;
             try
             {
+                var spec = JsonUtility.FromJson<GridSpec>(File.ReadAllText(path));
+                if (!ImportJob.Agreed($"Import {spec.columns} x {spec.rows} tiles of {spec.resolution} samples?", Stages(spec))) return;
                 TerrainGrid grid = Import(path);
                 Undo.RegisterCreatedObjectUndo(grid.gameObject, "Import YmirLand terrain");
                 Selection.activeGameObject = grid.gameObject;
                 if (SceneView.lastActiveSceneView) SceneView.lastActiveSceneView.FrameSelected();
             }
+            catch (OperationCanceledException) { }
             catch (Exception e)
             {
                 EditorUtility.DisplayDialog("YmirLand", e.Message, "OK");
@@ -121,7 +124,7 @@ namespace YmirLand.Editor
         {
             if (s == null || s.version != 1 || s.columns < 1 || s.columns > 16 || s.rows < 1 || s.rows > 16 ||
                 s.rowOrder != "north-to-south" || s.encoding != "uint16-le" ||
-                s.resolution < 33 || s.resolution > 2049 || !Mathf.IsPowerOfTwo(s.resolution - 1) ||
+                s.resolution < 33 || s.resolution > 4097 || !Mathf.IsPowerOfTwo(s.resolution - 1) ||
                 !Valid(s.tileSize) || s.tileSize <= 0 || !Valid(s.height) || s.height <= 0 ||
                 !Valid(s.originX) || !Valid(s.originZ) || !Valid(s.baseY) ||
                 s.colorResolution != 0 && (s.colorResolution < 2 || s.colorResolution > 4097))
@@ -151,16 +154,91 @@ namespace YmirLand.Editor
             }
         }
 
+        static ImportJob.Stage[] Stages(GridSpec spec)
+        {
+            // A tile has a fixed cost and one that grows with its samples.
+            double side = spec.colorResolution > 0 ? spec.colorResolution : spec.resolution, tiles = (double)spec.columns * spec.rows;
+            return new[] {
+                new ImportJob.Stage("Pictures", "pictures", tiles * (1 + side * side * .4e-6), .05),
+                new ImportJob.Stage("Heights", "heights", tiles * (1 + (double)spec.resolution * spec.resolution * .4e-6), .2)
+            };
+        }
+
+        const int Group = 16;   // tiles that Unity imports together. The bar moves and Cancel works between groups.
+
+        /// <summary>Work on many assets that Unity imports together at the end, instead of one by one.</summary>
+        static void Batch(Action work)
+        {
+            AssetDatabase.StartAssetEditing();
+            try { work(); }
+            finally { AssetDatabase.StopAssetEditing(); }
+        }
+
+        /// <summary>The pictures of the tiles as compressed textures with mip levels. They have no alpha: terrain shaders
+        /// read smoothness from there, and an opaque picture would make the ground a mirror.</summary>
+        static void Colours(string[] sources, string[] paths)
+        {
+            // The settings go in while the files are tiny blanks, so each real picture is compressed once.
+            var small = new Texture2D(4, 4, TextureFormat.RGB24, false);
+            byte[] blank = small.EncodeToPNG();
+            UnityEngine.Object.DestroyImmediate(small);
+            Batch(() => {
+                foreach (string path in paths)
+                {
+                    File.WriteAllBytes(path, blank);
+                    AssetDatabase.ImportAsset(path);
+                }
+            });
+            for (int first = 0; first < paths.Length; first += Group)
+            {
+                ImportJob.Tell("pictures", (first + 1.0) / (paths.Length + 1));
+                int last = Mathf.Min(paths.Length, first + Group);
+                Batch(() => {
+                for (int i = first; i < last; i++)
+                {
+                    var importer = (TextureImporter)AssetImporter.GetAtPath(paths[i]);
+                    importer.alphaSource = TextureImporterAlphaSource.None;
+                    importer.npotScale = TextureImporterNPOTScale.None;
+                    importer.wrapMode = TextureWrapMode.Clamp;
+                    importer.filterMode = FilterMode.Trilinear;
+                    importer.anisoLevel = 4;
+                    importer.maxTextureSize = 8192;
+                    importer.mipmapEnabled = true;
+                    importer.streamingMipmaps = true;
+                    File.Copy(sources[i], paths[i], true);
+                    importer.SaveAndReimport();
+                }
+                });
+            }
+        }
+
+        /// <summary>Rounds the size and the corner of the grid to steps that a float holds everywhere on it. Without this the
+        /// borders of two neighbours differ by a millimetre or two, and the sky shows through as dots.</summary>
+        static void Snap(GridSpec s)
+        {
+            if (s.worldMode) return;   // grids of a world meet each other at the numbers of the file
+            int most = Mathf.Max(s.columns, s.rows);
+            double side = (double)s.tileSize * most, far = side;
+            foreach (double corner in new double[] { s.originX, s.originZ }) far = Math.Max(far, Math.Max(Math.Abs(corner), Math.Abs(corner + side)));
+            double step = Math.Pow(2, Math.Floor(Math.Log(far, 2)) - 23);
+            float Round(float v) => (float)(Math.Round(v / step) * step);
+            float size = Round(s.tileSize);
+            if (Math.Abs((double)size - s.tileSize) * most > .05) return;   // the roads and buildings keep their own metres
+            s.tileSize = size; s.originX = Round(s.originX); s.originZ = Round(s.originZ);
+        }
+
         public static TerrainGrid Import(string path)
         {
             var spec = JsonUtility.FromJson<GridSpec>(File.ReadAllText(path));
             string folder = Path.Combine(Path.GetDirectoryName(path), "tiles");
             Check(spec, folder);
+            Snap(spec);
             string output = AssetDatabase.GenerateUniqueAssetPath("Assets/YmirLand Terrain");
             string guid = AssetDatabase.CreateFolder("Assets", Path.GetFileName(output));
             if (string.IsNullOrEmpty(guid)) throw new IOException("Could not create terrain asset folder");
             output = AssetDatabase.GUIDToAssetPath(guid);
             var root = new GameObject(Path.GetFileName(output));
+            using var job = new ImportJob("terrain", Stages(spec));
             try
             {
                 root.transform.position = new Vector3(spec.originX, spec.baseY, spec.originZ);
@@ -175,38 +253,26 @@ namespace YmirLand.Editor
                 grid.rows = spec.rows;
                 grid.tiles = new Terrain[grid.rows * grid.columns];
                 int n = spec.resolution;
-                for (int row = 0; row < grid.rows; row++)
-                for (int x = 0; x < grid.columns; x++)
+                var ids = new string[grid.tiles.Length];
+                for (int i = 0; i < ids.Length; i++) ids[i] = $"{i % grid.columns}_{i / grid.columns}";
+                job.Begin("pictures");
+                Colours(Array.ConvertAll(ids, i => Path.Combine(folder, i + ".png")),
+                    Array.ConvertAll(ids, i => $"{output}/Color_{i}.png"));
+                job.Begin("heights");
+                void Tile(int index)
                 {
-                    int index = row * grid.columns + x;
-                    string id = $"{x}_{row}";
-                    if (!Application.isBatchMode && EditorUtility.DisplayCancelableProgressBar(
-                        "YmirLand", $"Terrain {id}", (float)index / grid.tiles.Length))
-                        throw new OperationCanceledException("Import cancelled");
+                    int row = index / grid.columns, x = index % grid.columns;
+                    string id = ids[index];
+                    job.Step((double)index / grid.tiles.Length);
                     string source = Path.Combine(folder, id);
-                    byte[] bytes = File.ReadAllBytes(source + ".r16");
+                    var codes = new ushort[n * n];
+                    Buffer.BlockCopy(File.ReadAllBytes(source + ".r16"), 0, codes, 0, n * n * 2);
                     var values = new float[n, n];
                     for (int y = 0; y < n; y++)
-                    for (int u = 0; u < n; u++)
-                    {
-                        int i = (y * n + u) * 2;
-                        values[n - 1 - y, u] = (bytes[i] | bytes[i + 1] << 8) / 65535f;
-                    }
-                    var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+                    for (int u = 0; u < n; u++) values[n - 1 - y, u] = codes[y * n + u] / 65535f;
                     int m = spec.colorResolution > 0 ? spec.colorResolution : n;
-                    if (!texture.LoadImage(File.ReadAllBytes(source + ".png")) || texture.width != m || texture.height != m)
-                    {
-                        UnityEngine.Object.DestroyImmediate(texture);
-                        throw new InvalidDataException($"Invalid texture {id}");
-                    }
-                    // Terrain shaders read smoothness from the diffuse alpha: an opaque PNG would make the ground a mirror.
-                    var pixels = texture.GetPixels32();
-                    for (int k = 0; k < pixels.Length; k++) pixels[k].a = 0;
-                    texture.SetPixels32(pixels);
-                    texture.Apply(false);
-                    texture.wrapMode = TextureWrapMode.Clamp;
-                    texture.filterMode = FilterMode.Bilinear;
-                    AssetDatabase.CreateAsset(texture, $"{output}/Color_{id}.asset");
+                    var texture = AssetDatabase.LoadAssetAtPath<Texture2D>($"{output}/Color_{id}.png");
+                    if (!texture || texture.width != m || texture.height != m) throw new InvalidDataException($"Invalid texture {id}");
                     float cell = spec.tileSize / (m - 1); // colour texels sit on their own grid, shared at tile edges
                     var layer = new TerrainLayer {
                         diffuseTexture = texture, smoothness = 0,
@@ -233,9 +299,16 @@ namespace YmirLand.Editor
                     tile.transform.localPosition = new Vector3(x * spec.tileSize, 0, (grid.rows - 1 - row) * spec.tileSize);
                     grid.tiles[index] = tile.GetComponent<Terrain>();
                 }
+                for (int first = 0; first < grid.tiles.Length; first += Group)
+                {
+                    int from = first;
+                    Batch(() => { for (int i = from; i < Mathf.Min(grid.tiles.Length, from + Group); i++) Tile(i); });
+                }
+                LandMap.Import(path, output, grid.columns, grid.rows);
                 grid.Connect();
                 foreach (Terrain terrain in grid.tiles) AssetDatabase.SaveAssetIfDirty(terrain.terrainData);
                 UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(root.scene);
+                job.Finish();
                 return grid;
             }
             catch
@@ -243,10 +316,6 @@ namespace YmirLand.Editor
                 UnityEngine.Object.DestroyImmediate(root);
                 AssetDatabase.DeleteAsset(output);
                 throw;
-            }
-            finally
-            {
-                if (!Application.isBatchMode) EditorUtility.ClearProgressBar();
             }
         }
     }

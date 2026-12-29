@@ -61,6 +61,28 @@ def test_stdio_transport(ctx):
     assert answers[2]["result"]["structuredContent"]["projects"] == []
 
 
+def test_stdio_tells_the_stages_to_a_client_that_asks(ctx, monkeypatch):
+    def work(ctx, name, args):
+        ctx.task.plan("elevation", "city")
+        ctx.task.step("elevation", 2)
+        ctx.task.tick()
+        ctx.task.step("city")
+        return {}
+
+    monkeypatch.setattr(mcp_server, "run", work)
+    call = {"name": "list_projects", "arguments": {}}
+    lines = [json.dumps(req(1, "initialize", {"protocolVersion": "2025-11-25"})),
+             json.dumps(req(2, "tools/call", {**call, "_meta": {"progressToken": "p"}})),
+             json.dumps(req(3, "tools/call", call))]
+    out = io.BytesIO()
+    mcp_server.serve_stdio(ctx, io.BytesIO(("\n".join(lines) + "\n").encode()), out)
+    messages = [json.loads(x) for x in out.getvalue().decode().splitlines()]
+    told = [m["params"] for m in messages if m.get("method") == "notifications/progress"]
+    assert [t["message"].split(",")[0] for t in told] == ["elevation: done 2 of 2", "city: done"]
+    assert all(t["progressToken"] == "p" for t in told) and told[0]["progress"] < told[1]["progress"]
+    assert [m["id"] for m in messages if "id" in m] == [1, 2, 3] and messages[-1]["id"] == 3
+
+
 def post(port, body, headers=None):
     conn = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
     conn.request("POST", "/mcp", body=json.dumps(body), headers={"Content-Type": "application/json", **(headers or {})})

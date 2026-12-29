@@ -49,6 +49,16 @@ export interface TaskState {
   total: number;
   seconds: number;
   cancelled: boolean;
+  /** Every planned stage, in order. */
+  checklist: Check[];
+}
+export interface Check {
+  stage: string;
+  state: "waiting" | "running" | "done" | "failed" | "skipped";
+  done: number;
+  total: number;
+  seconds: number;
+  error: string;
 }
 /** Run a feature under a name, so it can be followed (`api.task`) and cancelled (`api.cancelTask`). */
 export const featureTask = <T>(id: string, name: string, args: Record<string, unknown>) =>

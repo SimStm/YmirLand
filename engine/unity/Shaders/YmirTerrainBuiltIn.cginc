@@ -12,7 +12,7 @@ UNITY_INSTANCING_BUFFER_END(Terrain)
 sampler2D _TerrainHolesTexture;
 #endif
 #ifndef SHADER_TARGET_SURFACE_ANALYSIS
-float4 _TurnA, _TurnB, _SideA, _SideB, _ReliefA, _ReliefB; float _HeightBlend, _HeightBand, _SideFrom, _SideBand, _SideTurn, _Cells, _Seam, _Ragged, _Resize, _ReliefFar, _ReliefStep, _ReliefMost;
+float4 _TurnA, _TurnB, _SideA, _SideB, _ReliefA, _ReliefB, _PictureArea; float _PictureFar, _PictureNear, _PictureFrom, _PictureTo, _HeightBlend, _HeightBand, _SideFrom, _SideBand, _SideTurn, _Cells, _Seam, _Ragged, _Resize, _ReliefFar, _ReliefStep, _ReliefMost;
 #define YMIR_NORMAL(texel, scale) UnpackNormalWithScale(texel, scale)
 #include "YmirTerrainCore.hlsl"
 #endif

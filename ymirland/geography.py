@@ -244,6 +244,75 @@ def shrink(heights, side=256):
     return np.asarray(Image.fromarray(heights.astype(np.float32)).resize((side, side), Image.BOX), dtype=np.float32)
 
 
+def absent_blocks(tags, shape):
+    """The blocks a TIFF leaves out, offset and byte count 0, as ``(blocks, rows, columns)``: a map of blocks and their
+    size. A server writes them where it has nothing. Pillow reads such a block from the start of the file, so the header
+    would become heights. None without any."""
+    offsets, counts = (tags.get(324), tags.get(325)) if tags.get(324) else (tags.get(273), tags.get(279))
+    if not offsets or 0 not in offsets:
+        return None
+    height, width = shape
+    across = int(tags.get(322) or width)
+    down = int(tags.get(323) or tags.get(278) or height)
+    grid = -(-height//down), -(-width//across)
+    empty = np.array([offset == 0 and (not counts or counts[i] == 0) for i, offset in enumerate(offsets)][:grid[0]*grid[1]])
+    return empty.reshape(grid), down, across
+
+
+def spread(blocks, down, across, shape):
+    """A map of blocks as a map of samples."""
+    return np.repeat(np.repeat(blocks, down, axis=0), across, axis=1)[:shape[0], :shape[1]]
+
+
+def at_sea(heights, absent, bad):
+    """The samples of ``absent`` that are open water: most of the measured ground around each group of empty blocks lies
+    at sea level. The rest was not measured, such as the far side of a border."""
+    blocks, down, across = absent
+    water = np.zeros_like(blocks)
+    left = blocks.copy()
+    level = np.abs(np.where(bad, np.inf, heights)) < 1
+    while left.any():
+        group = np.zeros_like(blocks)
+        group[tuple(np.argwhere(left)[0])] = True
+        while True:
+            grown = group.copy()
+            grown[1:] |= group[:-1]
+            grown[:-1] |= group[1:]
+            grown[:, 1:] |= group[:, :-1]
+            grown[:, :-1] |= group[:, 1:]
+            grown &= blocks
+            if (grown == group).all():
+                break
+            group = grown
+        left &= ~group
+        inside = spread(group, down, across, heights.shape)
+        rim = np.zeros_like(inside)
+        rim[1:] |= inside[:-1]
+        rim[:-1] |= inside[1:]
+        rim[:, 1:] |= inside[:, :-1]
+        rim[:, :-1] |= inside[:, 1:]
+        rim &= ~bad
+        water |= group & bool(rim.any() and level[rim].mean() > .5)
+    return spread(water, down, across, heights.shape)
+
+
+def near(mask, reach):
+    """The samples within ``reach`` of ``mask``, itself included."""
+    return box_blur(mask.astype(np.float32), reach) > 1e-6
+
+
+def mixed_with_marker(heights, bad):
+    """Shore samples that a server blended with its no-data marker (-99999 beside 1 m gives -9000, or -40 m): within two
+    samples of a hole, below zero, and well under the measured ground next to them."""
+    rim = near(bad, 2) & ~bad
+    ground = ~bad & ~rim
+    if not ground.any():
+        return np.zeros_like(bad)
+    weight = box_blur(ground.astype(np.float32), 3)
+    around = np.where(weight > 1e-6, box_blur(np.where(ground, heights, 0), 3)/np.maximum(weight, 1e-6), 0)
+    return rim & (heights < -1) & (around - heights > 5)
+
+
 def geotiff_grid(data, fill=True):
     """Heights and the geographic box of a north-up GeoTIFF in EPSG:4326: ``(heights, west, north, dx, dy)``.
 
@@ -252,26 +321,39 @@ def geotiff_grid(data, fill=True):
     around it (``fill_holes``). With ``fill=False`` it stays NaN, for a caller that mosaics several sources."""
     try:
         with Image.open(BytesIO(data)) as tif:
-            heights = np.asarray(tif).astype(np.float32)
             tags = tif.tag_v2
+            absent = absent_blocks(tags, (tif.height, tif.width))
+            if absent and absent[0].all():
+                raise FeatureError("The elevation source has no data for this area.")
+            with np.errstate(invalid="ignore"):  # the header read as heights, taken out below
+                heights = np.asarray(tif).astype(np.float32)
             tie, scale = tags.get(33922), tags.get(33550)
             nodata = tags.get(42113)
     except (OSError, ValueError, SyntaxError) as e:
         raise FeatureError(f"Could not read the elevation GeoTIFF ({e}).") from None
     if not tie or not scale or len(tie) < 6 or len(scale) < 2:
         raise FeatureError("The elevation GeoTIFF has no georeference.")
+    if absent is not None:
+        heights[spread(*absent, heights.shape)] = np.nan
     bad = ~((heights > -11000) & (heights < 9000))
     try:  # GDAL_NODATA, such as -9999
         bad |= heights == np.float32(str(nodata).strip("\x00 "))
     except (TypeError, ValueError):
         pass
+    with np.errstate(invalid="ignore"):
+        if (heights < -11000).any():
+            bad |= mixed_with_marker(np.where(bad, 0, heights), bad)
     if bad.mean() > .98:
         raise FeatureError("The elevation source has no data for this area.")
+    if absent is not None and fill:
+        sea = at_sea(heights, absent, bad)
+        heights[sea], bad[sea] = 0, False
     if not fill:
         heights[bad] = np.nan
     else:
         if bad.any():
-            heights = relax(fill_holes(heights, ~bad), bad)
+            # From the rim of each hole alone: hills inland must not lift the sea off their coast.
+            heights = np.where(bad, relax(fill_holes(heights, near(bad, 2) & ~bad), bad), heights)
         heights = destair(heights)
     west, north = float(tie[3]) - float(tie[0])*float(scale[0]), float(tie[4]) + float(tie[1])*float(scale[1])
     return heights, west, north, float(scale[0]), float(scale[1])
@@ -441,20 +523,41 @@ def fill_holes(heights, valid):
     return np.where(valid, heights, up).astype(heights.dtype)
 
 
+MOST_ENLARGED = 16  # times: the coarsest model ``destair`` undoes
+
+
+def plateaus(heights):
+    """Samples on level ground wider than any enlarged sample could be: sea, lakes, and no-data painted flat."""
+    level = np.zeros(heights.shape, np.float32)
+    level[:-1, :-1] = (np.diff(heights, axis=0)[:, :-1] == 0) & (np.diff(heights, axis=1)[:-1] == 0)
+    level[-1], level[:, -1] = level[-2], level[:, -2]
+    radius = MOST_ENLARGED//2 + 1
+    core = box_blur(level, radius) > 1 - 1e-6
+    return box_blur(core.astype(np.float32), radius+1) > 1e-6
+
+
 def destair(heights):
     """Undo repeated lines from a server's nearest-neighbour reprojection or enlargement: a row or column that mostly
     repeats the previous one renders as a terrace. Such lines are dropped, each kept line moves to the centre of its
-    run, and the grid is rebuilt by linear interpolation between them. Grids without repeats are left alone."""
+    run, and the grid is rebuilt by linear interpolation between them. Grids without repeats are left alone.
+
+    Level water repeats too, without being an enlargement: repeats count only on ground with relief."""
+    if min(heights.shape) < 8:
+        return heights
+    relief = ~plateaus(heights)
+    if relief.mean() < .001:
+        return heights
     enlarged = []
     for axis in (0, 1):
-        same = np.mean(np.diff(heights, axis=axis) == 0)
-        if heights.shape[axis] >= 8 and .3 < same < .97:
-            enlarged.append((axis, min(1/(1-same), 16)))
+        pairs = np.moveaxis(relief, axis, 0)
+        pairs = pairs[1:] & pairs[:-1]
+        same = np.mean(np.diff(np.moveaxis(heights, axis, 0), axis=0)[pairs] == 0) if pairs.any() else 0
+        if .3 < same < .97:
+            enlarged.append((axis, min(1/(1-same), MOST_ENLARGED)))
     for axis in (0, 1):
-        lines = np.moveaxis(heights, axis, 0)
-        if len(lines) < 8:
-            continue
-        repeated = np.mean(lines[1:] == lines[:-1], axis=1) > .6
+        lines, ground = np.moveaxis(heights, axis, 0), np.moveaxis(relief, axis, 0)
+        pairs = ground[1:] & ground[:-1]
+        repeated = ((lines[1:] == lines[:-1]) & pairs).sum(axis=1) > .6*np.maximum(pairs.sum(axis=1), 1)
         flat = np.ptp(lines, axis=0).max() == 0  # constant along this axis: nothing to undo
         if flat or repeated.mean() < .02:
             continue
@@ -544,6 +647,58 @@ def eox_tile(ctx, zoom, x, y, side):
     return out
 
 
+def cut_spikes(field, spacing):
+    """Terrarium also has single samples up to 32,767 m high at a few shores. One or two samples in a row that stand far above all
+    around them, steeper than any mountain, take the height beside them. ``spacing``: metres between samples."""
+    if field.max() < 500:
+        return field
+    def window(h, best):  # three samples, one axis at a time
+        h = best(best(h, np.pad(h, ((1, 0), (0, 0)), mode="edge")[:-1]), np.pad(h, ((0, 1), (0, 0)), mode="edge")[1:])
+        return best(best(h, np.pad(h, ((0, 0), (1, 0)), mode="edge")[:, :-1]), np.pad(h, ((0, 0), (0, 1)), mode="edge")[:, 1:])
+    level = window(window(field, np.minimum), np.maximum)
+    false = field-level > max(500, 2*spacing)
+    return np.where(false, level, field) if false.any() else field
+
+
+def mend_tears(field, reach=5):
+    """Terrarium has threads of samples thousands of metres deep where two surveys meet, mostly along a coast: the marker of
+    "no data" of one of them, blended with the other. A pit narrower than ``2*reach`` samples and far below everything
+    around it takes the height of its rim. Real ground below -100 m is wide: it stays."""
+    if not (field < -100).any():
+        return field
+    def widest(h, best):  # over a square window, one axis at a time
+        for axis in (0, 1):
+            pad = [(reach, reach) if a == axis else (0, 0) for a in (0, 1)]
+            line = np.pad(h, pad, mode="edge")
+            h = line.take(range(field.shape[axis]), axis)
+            for k in range(1, 2*reach+1):
+                h = best(h, line.take(range(k, k+field.shape[axis]), axis))
+        return h
+    rim = widest(widest(field, np.maximum), np.minimum)
+    torn = (field < -100) & (rim-field > np.maximum(100, np.abs(rim)/2))
+    return np.where(torn, rim, field) if torn.any() else field
+
+
+def clear_sea(ctx, field, zoom, left, top, width, height):
+    """``(heights, credits)`` of a Terrarium block without the false land in its sea. Off a steep coast Terrarium
+    changes to a sea floor of about 2 km a sample, and the land spreads into the water in square steps, over a hundred
+    metres high at times. Copernicus has the sea at exactly 0: what Terrarium has above it there goes down to 0. Asked
+    only where the block reaches the level of the sea."""
+    if not (field.min() < 5 and field.max() > 5):
+        return field, []
+    from . import copernicus
+    scale = 2**zoom*256
+    rows = np.arange(height*256) + top*256 + .5
+    lats = np.degrees(np.arctan(np.sinh(np.pi*(1-2*rows/scale))))
+    lons = (np.arange(width*256) + left*256 + .5)/scale*360 - 180
+    try:
+        level, info = copernicus.heights(ctx, lats, lons)
+    except (OSError, ValueError, FeatureError):
+        return field, []  # the relief is still usable
+    wrong = (np.abs(level) < .01) & (field > 0)
+    return (np.where(wrong, 0, field), copernicus.credits(info)) if wrong.any() else (field, [])
+
+
 def terrain_tiles(ctx, zoom, left, top, width, height, secret="", load=None, limit=None):
     """Terrarium (or MapTiler Terrain RGB with a key) heights for a block of Web Mercator tiles. Above Terrarium's
     zoom 15 the parent tiles are enlarged, for sources that fall back to it outside their coverage.
@@ -578,7 +733,10 @@ def terrain_tiles(ctx, zoom, left, top, width, height, secret="", load=None, lim
             px, py = x >> shift, y >> shift
             ox, oy = (x - (px << shift))*256, (y - (py << shift))*256
             out[(y-top)*256:(y-top+1)*256, (x-left)*256:(x-left+1)*256] = cache[px, py][oy:oy+256, ox:ox+256]
-    return out
+    if load:
+        return out
+    middle = math.atan(math.sinh(math.pi*(1-2*(top+height/2)/2**zoom)))
+    return mend_tears(cut_spikes(out, 156543*math.cos(middle)/2**zoom))
 
 
 # (south, west, north, east) boxes around each country or state: outside all of them a source has nothing; inside one it
@@ -762,6 +920,9 @@ def _elevation(ctx, elevation, zoom, left, top, width, height):
         secret = keys.get(ctx, "maptiler") if elevation == "maptiler" else ""
         mosaic[:] = terrain_tiles(ctx, zoom, left, top, width, height, secret)
         credits.append(keys.PROVIDERS["maptiler"]["credit"] if secret else ELEVATION["terrarium"])
+        if not secret:
+            mosaic[:], more = clear_sea(ctx, mosaic, zoom, left, top, width, height)
+            credits.extend(more)
     return mosaic, credits
 
 
@@ -937,6 +1098,42 @@ def _limit(ctx, kind, name):
     return zooms[name]
 
 
+def relief_check(ctx, mosaic, zoom, left, top, width, height):
+    """How the heights of a source compare with Terrarium over the same area, at a coarse zoom that needs at most four
+    tiles. ``differs`` is for a person to read before trusting the relief: a blurred or broken answer looks fine alone."""
+    shift = max(0, zoom - ELEVATION_ZOOM["terrarium"])
+    while ((left+width-1 >> shift) - (left >> shift) + 1)*((top+height-1 >> shift) - (top >> shift) + 1) > 4:
+        shift += 1
+    if shift > 6:
+        return None
+    x0, y0 = left >> shift, top >> shift
+    reference = terrain_tiles(ctx, zoom-shift, x0, y0, (left+width-1 >> shift)-x0+1, (top+height-1 >> shift)-y0+1)
+    side = 2**shift
+    own = mosaic.reshape(mosaic.shape[0]//side, side, mosaic.shape[1]//side, side).mean(axis=(1, 3))
+    x, y = (left - (x0 << shift))*256 >> shift, (top - (y0 << shift))*256 >> shift
+    reference = reference[y:y+own.shape[0], x:x+own.shape[1]]
+    # The sea says nothing about the relief: Terrarium has its floor there, other sources its surface.
+    ground = (reference > 2) | (np.abs(own) > 2)
+    reference = np.where((reference < 0) & (own > -2) & (own < 2), own, reference)
+    if min(own.shape) < 16 or ground.sum() < 256:
+        return None
+    metres = 156543.03392*math.cos(math.radians(tile_lat(top+height/2, zoom)))/2**(zoom-shift)
+
+    def slope(field):
+        return float(np.degrees(np.arctan(np.hypot(*np.gradient(field, metres))))[ground].mean())
+
+    peaks = [float(np.percentile(field[ground], 99.9)) for field in (own, reference)]
+    slopes = [slope(own), slope(reference)]
+    span = float(np.ptp(np.percentile(reference[ground], (.1, 99.9))))
+    apart = float(np.percentile(np.abs(own-reference)[ground], 95))
+    smooth = slopes[0]/max(slopes[1], 1e-6)
+    differs = (abs(peaks[0]-peaks[1]) > max(80, .15*span) or apart > max(40, .15*span)
+               or slopes[1] > 3 and not .65 < smooth < 1.6)
+    return {"reference": "terrarium", "differs": bool(differs), "top_m": round(peaks[0], 1),
+            "reference_top_m": round(peaks[1], 1), "slope_deg": round(slopes[0], 2),
+            "reference_slope_deg": round(slopes[1], 2), "apart_p95_m": round(apart, 1)}
+
+
 def without_buildings(ctx, elevation, tiles, field, data, unit, result):
     """``field`` with the hills made by tall buildings taken off, and ``result`` brought in line with it."""
     from . import bare_ground
@@ -955,12 +1152,34 @@ def without_buildings(ctx, elevation, tiles, field, data, unit, result):
     return field
 
 
+def length(xyz):
+    """Metres of a line of ``[x, y, z, x, y, z, ...]``, seen from above."""
+    points = np.asarray(xyz, float).reshape(-1, 3)
+    return float(np.hypot(*np.diff(points[:, [0, 2]], axis=0).T).sum())
+
+
+def land_into(ctx, result, field, photo, unit, most=2049):
+    """The land classes of a square area, as ``result["land"]`` (PNG) and ``metadata["land"]``."""
+    from . import landcover
+    if field.shape[0] != field.shape[1]:
+        raise FeatureError("The land classes need a square area.")
+    meta = result["metadata"]
+    found = landcover.classes(ctx, meta["zoom"], *meta["pixel_origin"], field, photo, unit,
+                              landcover.side_for(len(field)*unit, most))
+    buffer = BytesIO()
+    Image.fromarray(landcover.picture(found)).save(buffer, format="PNG", optimize=True)
+    result["land"] = base64.b64encode(buffer.getvalue()).decode("ascii")
+    meta["land"] = landcover.legend(len(found)) | {"percent": landcover.shares(found)}
+
+
 def extract(ctx, south, west, north, east, zoom=12, vectors=False, fallback=True, forest_spacing=0,
             elevation="terrarium", imagery="eox", imagery_detail=0, buildings="osm", overture_read=None,
             vector_sources=("osm", "overture"), photo_trees=False, elevation_fallbacks=(), imagery_fallbacks=(),
-            bare_ground=True):
+            bare_ground=True, compare_relief=False, land=False):
     """``elevation_fallbacks``, ``imagery_fallbacks``: sources asked in order when the main one fails. Empty here, so a
-    script that measures one source never gets another; the ``extract_area`` feature has its own defaults."""
+    script that measures one source never gets another; the ``extract_area`` feature has its own defaults.
+    ``compare_relief``: another source than Terrarium is compared with it (``relief_check`` in the metadata).
+    ``land``: also a picture of what covers the ground (``landcover``)."""
     if not (-85.051128 <= south < north <= 85.051128 and -180 <= west < east <= 180):
         raise FeatureError("Invalid bounds. Split areas crossing the antimeridian.")
     if vectors and max(north-south, east-west) > 0.1:
@@ -992,11 +1211,17 @@ def extract(ctx, south, west, north, east, zoom=12, vectors=False, fallback=True
     if zoom + imagery_detail > deepest and not custom_sources.is_custom(imagery):
         raise FeatureError(f"Image zoom {zoom+imagery_detail} is above {deepest} for {imagery}. Lower the detail.")
     task = ctx.task
-    task.plan("elevation", "imagery", *(["vectors", "city"] if vectors else []), "package")
+    task.plan("elevation", "imagery", *(["vectors", "city"] if vectors else []), *(["land"] if land else []), "package")
     frame = (zoom, left, top, width, height)
     # Elevation: one float mosaic over the tile frame, 256 samples per tile at ``zoom``.
     elevation, (mosaic, credits), relief_failures = first_answer(
         "elevation", [elevation, *elevation_fallbacks], lambda name: _elevation(ctx, name, *frame))
+    compared = None
+    if compare_relief and elevation != "terrarium":
+        try:
+            compared = relief_check(ctx, mosaic, *frame)
+        except SOURCE_ERRORS:  # a second opinion that did not come is no reason to lose the area
+            pass
     # Imagery: 256 * 2**imagery_detail pixels per elevation tile, from tiles at the zoom that gives at least that.
     asked = imagery
     imagery, (photo, photo_credits), photo_failures = first_answer(
@@ -1020,6 +1245,8 @@ def extract(ctx, south, west, north, east, zoom=12, vectors=False, fallback=True
     tiles, unit = frame, 156543.03392*math.cos(math.radians((north+south)/2))/2**zoom
     if own:
         result["metadata"]["custom_sources"] = [custom_sources.summary(source) for source in own]
+    if compared:
+        result["metadata"]["relief_check"] = compared
     if relief_failures:
         result["metadata"]["elevation_failures"] = relief_failures
     if photo_failures:
@@ -1061,6 +1288,19 @@ def extract(ctx, south, west, north, east, zoom=12, vectors=False, fallback=True
             result["metadata"]["vectors_unavailable"] = True
         if failures:
             result["metadata"]["vector_failures"] = failures
+    if land:
+        task.step("land")
+        try:
+            land_into(ctx, result, field, np.asarray(photo.convert("RGB")), unit)
+            if "city" in result:
+                from .landcover import gaps
+                city, side = result["city"], len(field)*unit/1000
+                missing = gaps(result["metadata"]["land"]["percent"], side*side, sum(length(r["xyz"]) for r in city["roads"])/1000,
+                               trees=len(city["vegetation"]["instances"]))
+                if missing:
+                    result["metadata"]["map_gaps"] = missing
+        except SOURCE_ERRORS as e:
+            result["metadata"]["land_unavailable"] = (str(e) or type(e).__name__)[:200]
     task.step("package")
     package = BytesIO()
     with zipfile.ZipFile(package, "w") as archive:
@@ -1070,5 +1310,7 @@ def extract(ctx, south, west, north, east, zoom=12, vectors=False, fallback=True
         if "vectors" in result:
             archive.writestr("city.json",json.dumps(result["city"],ensure_ascii=False,separators=(",",":"),allow_nan=False))
             archive.writestr("osm.json", json.dumps(result["vectors"], ensure_ascii=False))
+        if "land" in result:
+            archive.writestr("land.png", base64.b64decode(result["land"]))
     result["bundle"] = base64.b64encode(package.getvalue()).decode("ascii")
     return result

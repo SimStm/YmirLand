@@ -10,6 +10,8 @@ Exporte o terreno como Terrains nativos da Unity que se encaixam, já com cores,
 4. Escolha **Tools → YmirLand → Import Terrain Grid** e abra `unity/terrain.json`.
 5. Salve a cena. O terreno deve aparecer com as cores.
 
+É preciso a Unity 6 (6000.0) ou mais nova. Uma grade grande diz quanto vai demorar antes de começar, e a barra mostra a etapa e o tempo que falta.
+
 ## Conectar vários Terrains na Unity {#unity-grid}
 
 Um terreno grande funciona melhor na Unity como uma grade de blocos.
@@ -50,7 +52,8 @@ Nesta imagem os blocos foram afastados à mão. Vizinhos têm as mesmas alturas 
 - **Detalhe procedural** aparece quando os blocos têm pelo menos o dobro das amostras do terreno.
 - A mesma semente dá o mesmo detalhe.
 - Só os blocos da Unity ficam mais finos. Os outros arquivos do ZIP mantêm a resolução do projeto.
-- A maior grade tem 32.769 amostras por lado. Teste uma pequena antes: a Unity precisa de memória para todos os blocos.
+- A maior grade tem 32.769 amostras por lado. Teste uma pequena antes: a Unity precisa de memória para todos os blocos. Uma grade de 16.385 por lado, em 4 × 4 blocos de 4097, levou 49 segundos para importar e 655 MB no projeto.
+- Um lugar real maior que um bairro vem com o detalhe próprio dele: veja [Regiões grandes](../maps/regions.md).
 
 ## Conectar regiões exportadas separadamente {#world}
 
@@ -74,7 +77,7 @@ Faça um mundo maior que um terreno exportando células que se encaixam.
 - Para acrescentar uma célula depois, selecione também as raízes que já estão unidas.
 - O pacote confere se as bordas combinam antes de mover qualquer coisa. Se um filtro ou uma erosão mudou as bordas, exporte o terreno inteiro como uma grade só.
 - Uma linha ao sul é o Z negativo na Unity.
-- Células distantes não carregam sozinhas. Mantenha perto da origem as que você usa.
+- Células unidas não carregam por distância. Para isso, use uma grade só e [divida em cenas](unity-streaming.md).
 
 Para um lugar real, use [Mapa real](../guide/first-map.md): estas colunas e linhas não são coordenadas da Terra.
 
@@ -100,6 +103,8 @@ A foto do terreno fica boa de longe e borrada debaixo dos pés do jogador. O pac
 - O HDRP desenha no máximo oito camadas. Esta ferramenta usa até seis.
 - Pedras e rocha podem ter profundidade real: ligue o [relevo](unity-surfaces.md#terrain) no material.
 
+Para escolher você mesmo a textura de cada tipo de chão, use o [Terrain Builder](unity-builder.md#textures).
+
 Em um script de editor: `Ground.Dress(grid, Ground.Kind.Landscape)` e `Ground.Restore(grid)`, em `YmirLand.Editor`.
 
 ## Solução de problemas
@@ -114,6 +119,7 @@ Em um script de editor: `Ground.Dress(grid, Ground.Kind.Landscape)` e `Ground.Re
 
 ## Relacionados
 
+- [Terrain Builder: alturas, texturas e conferência](unity-builder.md)
 - [Ruas, prédios e árvores na Unity](unity-city.md)
 - [Terrenos grandes e a placa de vídeo](../terrain/large-terrains.md)
 - [Rocha: paredões com saliência](../terrain/rock.md#cliff)

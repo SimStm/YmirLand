@@ -312,7 +312,7 @@ export default function Editor(p: EditorProps) {
           )}
         </Card>
         <Card label={T("displayCard")} hook="display" icon={<SlidersHorizontal size={14} />} text>
-          <Display lang={lang} view={view} setView={p.setView} flat={flat} pose={() => stage.current?.pose() ?? null} setPose={(q) => stage.current?.setPose(q)} />
+          <Display lang={lang} view={view} setView={p.setView} flat={flat} pose={() => stage.current?.pose() ?? null} setPose={(q) => stage.current?.setPose(q)} relief={data ? (data.max_m - data.min_m) / spanMetres(data, widthM) : 0} />
         </Card>
       </div>
     </div>

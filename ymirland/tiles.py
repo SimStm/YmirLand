@@ -1,6 +1,8 @@
 """Unity terrain grid split in sample space, columns east and rows south."""
+import functools
 import io
 import json
+import math
 from pathlib import Path
 
 import numpy as np
@@ -9,14 +11,40 @@ from PIL import Image
 from .features import FeatureError
 
 
+LARGEST=32768  # intervals along one side of the whole grid
+
+
 def tile_quads(intervals,count):
     return min((32,64,128,256,512,1024,2048,4096),key=lambda q:abs(q*count-intervals))
+
+
+def unity_package():
+    """The files of the Unity package that go into an export: (name, path)."""
+    root=Path(__file__).resolve().parents[1]/"engine"/"unity"
+    for path in sorted(root.rglob("*")):
+        # Everything but the tests: a list of extensions once left the shaders and the ground textures out.
+        name=path.relative_to(root).as_posix()
+        if path.is_file() and name.split("/")[0] not in ("Tests","Tests.meta"):
+            yield name,path
+
+
+@functools.cache
+def unity_package_bytes():
+    return sum(path.stat().st_size for _,path in unity_package())
 
 
 def resolution(intervals,count,requested):
     if type(requested) is not int or requested and (not count or requested not in (33,65,129,257,513,1025,2049,4097)):
         raise FeatureError("Choose a Unity grid and a supported tile resolution")
+    if count*((requested or 1)-1)>LARGEST:
+        raise FeatureError(f"{count} x {count} tiles of {requested} make a grid of {count*(requested-1)+1} samples a side. "
+                           f"The largest is {LARGEST+1}: choose fewer tiles or fewer samples.")
     return requested or tile_quads(intervals,count)+1
+
+
+def colour_side(samples):
+    """Picture side of a tile: the power of two nearest to its samples. Engines compress no other size with mip levels."""
+    return min(4096,2**round(math.log2(max(samples,32))))
 
 
 def interpolate(source,x,y):
@@ -92,7 +120,9 @@ def window(field,albedo,info,row,col,amplitude=None):
     return codes,colors
 
 
-def write_tiles(archive,manifest,field,albedo,count,requested=0,detail=0,seed=42):
+def write_tiles(archive,manifest,field,albedo,count,requested=0,detail=0,seed=42,written=lambda:None):
+    """``field`` and ``albedo`` are read a strip at a time, so they may be files on disk larger than the memory.
+    ``written`` is called after each tile."""
     quads=resolution(len(field)-1,count,requested)-1
     side=quads*count+1
     width=(len(field)-1)*manifest["pixel_m"]
@@ -107,8 +137,7 @@ def write_tiles(archive,manifest,field,albedo,count,requested=0,detail=0,seed=42
           "spacing":spacing,"sourceSide":len(field),"side":side,"rowOrder":"north-to-south",
           "seed":seed,"detail":detail,"encoding":"uint16-le","credits":manifest["source_metadata"]}
     info["frameId"]=manifest.get("frame_id","")
-    if len(albedo)>len(field):
-        info["colorResolution"]=min(4097,(len(albedo)-1)//count+1)
+    info["colorResolution"]=colour_side((len(albedo)-1)//count+1 if len(albedo)>len(field) else quads+1)
     info.update(offsetX=round(x/manifest["pixel_m"]),offsetY=round(south/manifest["pixel_m"]))
     if "world" in manifest:
         world=manifest["world"]
@@ -135,11 +164,8 @@ def write_tiles(archive,manifest,field,albedo,count,requested=0,detail=0,seed=42
             Image.fromarray(colors).save(stream,format="PNG")
             archive.writestr(prefix+".png",stream.getvalue())
             del codes,colors,stream
+            written()
     manifest["unity"]=info
     archive.writestr("unity/terrain.json",json.dumps(info,indent=2,ensure_ascii=False))
-    root=Path(__file__).resolve().parents[1]/"engine"/"unity"
-    for path in sorted(root.rglob("*")):
-        # Everything but the tests: a list of extensions once left the shaders and the ground textures out.
-        name=path.relative_to(root).as_posix()
-        if path.is_file() and name.split("/")[0] not in ("Tests","Tests.meta"):
-            archive.write(path,"unity/Package/"+name)
+    for name,path in unity_package():
+        archive.write(path,"unity/Package/"+name)

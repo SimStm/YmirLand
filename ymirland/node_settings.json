@@ -48,6 +48,13 @@
    "spread": {"default": 180, "min": 1, "max": 180},
    "scale": {"default": 50, "min": 0, "max": 100}
   },
+  "landYL": {
+   "from": {"default": "any", "choices": ["any", "water", "sand", "soil", "rock", "snow", "grass", "shrub", "tree", "crop", "built", "wetland"]},
+   "to": {"default": "keep", "choices": ["keep", "water", "sand", "soil", "rock", "snow", "grass", "shrub", "tree", "crop", "built", "wetland"]}
+  },
+  "landMaskYL": {
+   "class": {"default": "tree", "choices": ["water", "sand", "soil", "rock", "snow", "grass", "shrub", "tree", "crop", "built", "wetland"]}
+  },
   "weatherYL": {
    "dirt": {"default": 50, "min": 0, "max": 100},
    "edges": {"default": 35, "min": 0, "max": 100},

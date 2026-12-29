@@ -15,7 +15,7 @@ In YmirLand enable World grid and export a full Ridges or Noise cell. Step one c
 
 Import each terrain.json with the same installed package. Roots initially overlap at the local origin. In the Hierarchy select all the grid roots, selecting the desired anchor last. Choose Tools → YmirLand → Join Selected World Cells. The selected region must connect through shared edges. The importer checks the touching heights and grid dimensions before moving the roots. Save the scene. To extend a joined region, include all previously linked roots in the selection.
 
-Cell indices increase east and south. Local Unity Z increases north. The importer subtracts integer cell indices before converting offsets to float. The active root stays in place. Keep the loaded region small and near the local origin. This feature does not stream or automatically rebase a running scene. Avoid rotating or scaling the grids. Filtered graphs and separate erosion passes can change edge heights. Export them together as a single multi-tile grid if edges differ.
+Cell indices increase east and south. Local Unity Z increases north. The importer subtracts integer cell indices before converting offsets to float. The active root stays in place. Keep the loaded region small and near the local origin. Joined cells are not streamed. Avoid rotating or scaling the grids. Filtered graphs and separate erosion passes can change edge heights. Export them together as a single multi-tile grid if edges differ.
 
 ## Ground textures
 
@@ -24,6 +24,16 @@ Select the grid root and choose Tools → YmirLand → Ground Textures → Lands
 ### Relief
 
 Ground.mat has Show Relief, off at first: stones and rock get depth near the camera, read from the blue of the mask maps. Depth in Meters is set per layer.
+
+## Terrain Builder
+
+Tools → YmirLand → Terrain Builder has one window for a whole grid: import a terrain or a heightmap of any program, change heights without opening seams, weld tiles that do not meet, paint textures by land class, colour, height and slope, split the grid into scenes and check the result. Click tiles on its map to work on some of them. Undo covers heights and paint, kept in Temp/YmirLandUndo until the Editor closes. From scripts: HeightmapImporter, GridHeights, GroundPainter, GroundSet, GridReport and Streaming, in YmirLand.Editor.
+
+An export with land classes brings unity/land.json and one land.png for each tile. The importer keeps them in Land classes.asset, beside the terrain. Source: ESA WorldCover 2021, CC BY 4.0. Keep its credit in your game.
+
+## Tiles that load by distance
+
+Select the grid root, with its scene saved, and choose Tools → YmirLand → Stream Terrain Grid. Each tile becomes a scene, and a TerrainStreamer takes the place of the grid. The whole grid stays in Source.unity: Open Streamed Grid to Edit brings it back, and Stream Terrain Grid builds the tiles again. Players need the scenes in the build; the tool adds them to the list. Terrains shaped by a road network of Arcade Road Builder cannot be split yet.
 
 ## Surfaces without a visible repeat
 

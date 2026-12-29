@@ -38,28 +38,61 @@ def test_grid(count,extent):
         assert spec["originX"]==left*1024
         assert spec["originZ"]==-top*1024-spec["tileSize"]*count
         full=np.empty((spec["side"],)*2,dtype=np.uint16)
-        rgb=np.empty(full.shape+(3,),dtype=np.uint8)
+        m=spec["colorResolution"]
+        assert m==n-1  # a power of two: engines compress no other size with mip levels
+        colors={}
         for y in range(count):
             for x in range(count):
                 key=f"unity/tiles/{x}_{y}"
                 h=np.frombuffer(archive.read(key+".r16"),"<u2").reshape(n,n)
                 color=np.asarray(Image.open(io.BytesIO(archive.read(key+".png"))))
                 r,c=y*(n-1),x*(n-1)
-                for result,tile in ((full,h),(rgb,color)):
-                    if y:
-                        np.testing.assert_array_equal(result[r,c:c+n],tile[0])
-                    if x:
-                        np.testing.assert_array_equal(result[r:r+n,c],tile[:,0])
-                    result[r:r+n,c:c+n]=tile
+                assert color.shape==(m,m,3)
+                colors[x,y]=color
+                if y:
+                    np.testing.assert_array_equal(full[r,c:c+n],h[0])
+                    np.testing.assert_array_equal(colors[x,y-1][-1],color[0])
+                if x:
+                    np.testing.assert_array_equal(full[r:r+n,c],h[:,0])
+                    np.testing.assert_array_equal(colors[x-1,y][:,-1],color[:,0])
+                full[r:r+n,c:c+n]=h
         source=np.load(io.BytesIO(archive.read("height.npy")))
         decoded=full.astype(float)/65535*spec["height"]+spec["baseY"]
         tolerance=spec["height"]/65535+.0001
         if source.shape==full.shape:
             np.testing.assert_allclose(decoded,source,atol=tolerance)
-            np.testing.assert_array_equal(rgb,np.asarray(Image.open(io.BytesIO(archive.read("base-color.png")))))
+            base=np.asarray(Image.open(io.BytesIO(archive.read("base-color.png"))))
+            for (x,y),color in colors.items():
+                window=base[y*(n-1):y*(n-1)+n,x*(n-1):x*(n-1)+n]
+                np.testing.assert_array_equal(color[[0,0,-1,-1],[0,-1,0,-1]],window[[0,0,-1,-1],[0,-1,0,-1]])
+                assert np.abs(color.mean((0,1))-window.mean((0,1))).max()<3
         else:
             np.testing.assert_allclose(decoded[::len(full)-1,::len(full)-1],
                                        source[::len(source)-1,::len(source)-1],atol=tolerance)
+
+
+@pytest.mark.parametrize("samples,side",[(9,32),(33,32),(129,128),(700,512),(800,1024),(4097,4096),(8193,4096)])
+def test_colour_side_is_a_power_of_two(samples,side):
+    from ymirland.tiles import colour_side
+    assert colour_side(samples)==side
+
+
+@pytest.mark.parametrize("count,samples",[(1,0),(2,513),(4,257)])
+def test_the_disk_estimate_covers_the_package(count,samples):
+    options={"tiles":count,"tile_resolution":samples}
+    said=estimate(SOURCE,options)
+    package=files(SOURCE,**options)
+    assert len(package)<said["zip_bytes"]<len(package)*2
+    with zipfile.ZipFile(io.BytesIO(package)) as archive:
+        tiles=sum(i.file_size for i in archive.infolist() if i.filename.startswith("unity/tiles/"))
+    assert tiles<said["unity_bytes"]<tiles*4
+    assert estimate(SOURCE,{})["unity_bytes"]==0
+
+
+def test_a_grid_larger_than_unity_takes_is_refused():
+    for call in (estimate,lambda doc,options:files(doc,**options)):
+        with pytest.raises(FeatureError,match="largest"):
+            call(SOURCE,{"tiles":16,"tile_resolution":4097})
 
 
 def test_tiles_require_height_and_valid_count():
@@ -130,7 +163,7 @@ def test_native_photo_keeps_its_resolution():
         np.testing.assert_array_equal(base,photo)
         spec=manifest["unity"]
         m=spec["colorResolution"]
-        assert m==513 and spec["resolution"]<m
+        assert m==512 and spec["resolution"]<m
         tiles={(x,y):np.asarray(Image.open(io.BytesIO(archive.read(f"unity/tiles/{x}_{y}.png")))) for x in (0,1) for y in (0,1)}
         assert all(t.shape==(m,m,3) for t in tiles.values())
         np.testing.assert_array_equal(tiles[0,0][:,-1],tiles[1,0][:,0])  # shared edge texels
@@ -140,5 +173,6 @@ def test_native_photo_keeps_its_resolution():
     # A mask or a partial blend keeps the grid-sized texture.
     doc["graph"]["nodes"][2]["amount"]=60
     with zipfile.ZipFile(io.BytesIO(files(doc,tiles=2,width=1024))) as archive:
-        assert "colorResolution" not in json.loads(archive.read("manifest.json"))["unity"]
+        spec=json.loads(archive.read("manifest.json"))["unity"]
+        assert spec["colorResolution"]==spec["resolution"]-1
         assert Image.open(io.BytesIO(archive.read("base-color.png"))).size==(257,257)

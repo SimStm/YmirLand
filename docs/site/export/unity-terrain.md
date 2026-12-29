@@ -10,6 +10,8 @@ Export the terrain as native Unity Terrains that fit each other, with their colo
 4. Choose **Tools → YmirLand → Import Terrain Grid** and open `unity/terrain.json`.
 5. Save the scene. You should see the terrain with its colours.
 
+Unity 6 (6000.0) or later is needed. A large grid says how long it will take before it starts, and the bar shows the stage and the time left.
+
 ## Connect multiple Unity Terrains {#unity-grid}
 
 A large terrain works better in Unity as a grid of tiles.
@@ -50,7 +52,8 @@ In this picture the tiles were moved apart by hand. Neighbours share the same he
 - **Procedural detail** appears when the tiles have at least twice the samples of the terrain.
 - The same seed gives the same detail.
 - Only the Unity tiles get finer. The other files of the ZIP keep the resolution of the project.
-- The largest grid has 32,769 samples per side. Test a small one first: Unity needs memory for all the tiles.
+- The largest grid has 32,769 samples per side. Test a small one first: Unity needs memory for all the tiles. A grid of 16,385 per side, in 4 × 4 tiles of 4097, took 49 seconds to import and 655 MB in the project.
+- A real place larger than a neighbourhood comes with its own detail: see [Large regions](../maps/regions.md).
 
 ## Connect independently exported regions {#world}
 
@@ -74,7 +77,7 @@ Make a world larger than one terrain by exporting cells that fit together.
 - To add a cell later, select the roots that are already joined too.
 - The package checks that the borders match before it moves anything. If a filter or an erosion changed the borders, export the whole terrain as one grid instead.
 - One row south is negative Z in Unity.
-- Distant cells do not load by themselves. Keep the ones you use near the origin.
+- Joined cells do not load by distance. For that, use one grid and [split it into scenes](unity-streaming.md).
 
 For a real place, use [Real map](../guide/first-map.md): these columns and rows are not coordinates of the Earth.
 
@@ -100,6 +103,8 @@ The picture of the terrain looks right from far away and blurred under a player'
 - HDRP draws at most eight layers. This tool uses up to six.
 - Stones and rock can have real depth: turn on [relief](unity-surfaces.md#terrain) in the material.
 
+To choose the texture of each kind of ground yourself, use the [Terrain Builder](unity-builder.md#textures).
+
 From an editor script: `Ground.Dress(grid, Ground.Kind.Landscape)` and `Ground.Restore(grid)`, in `YmirLand.Editor`.
 
 ## Troubleshooting
@@ -114,6 +119,7 @@ From an editor script: `Ground.Dress(grid, Ground.Kind.Landscape)` and `Ground.R
 
 ## Related
 
+- [Terrain Builder: heights, textures and checks](unity-builder.md)
 - [Streets, buildings and trees in Unity](unity-city.md)
 - [Large terrains and the graphics card](../terrain/large-terrains.md)
 - [Rock: overhanging cliffs](../terrain/rock.md#cliff)

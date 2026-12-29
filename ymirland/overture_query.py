@@ -26,7 +26,7 @@ DATA_HOST = "https://overturemaps-us-west-2.s3."
 CREDIT = ("Overture Maps Foundation, © OpenStreetMap contributors and others, buildings, transportation and base "
           "themes, ODbL 1.0 https://docs.overturemaps.org/attribution/")
 KEEP = 30*86400  # seconds an area keeps its release before the catalog is asked again (releases are monthly)
-SCHEMA = 2  # bump when the cached columns change
+SCHEMA = 3  # bump when the cached columns change
 ROW_LIMIT = 200_000  # rows of one type; a 0.1 degree box of a dense city stays below it
 DEADLINE = 180  # seconds for one query before it is interrupted
 
@@ -37,7 +37,7 @@ COLUMNS = {
     "building": f"id, {_BUILDING}, class, subtype",
     "building_part": f"id, {_BUILDING}",
     "segment": ("id, names.\"primary\" AS name, subtype, class, subclass, subclass_rules, road_surface, road_flags, "
-                "width_rules, level_rules, access_restrictions, speed_limits"),
+                "width_rules, level_rules, access_restrictions, speed_limits, routes"),
     "water": f"id, {_BASE}",
     "land": f"id, {_BASE}",
     "land_use": f"id, {_BASE}",
@@ -114,28 +114,33 @@ def files(ctx, release, south, west, north, east):
     return found
 
 
-def read_type(ctx, con, kind, urls, south, west, north, east):
-    """Rows of one Overture type that meet the box, geometry as WKB hex."""
+def read_type(ctx, con, kind, urls, south, west, north, east, classes=()):
+    """Rows of one Overture type that meet the box, geometry as WKB hex. ``classes``: only these road classes."""
     if not urls:
         return []
     rows = _query(con, f"SELECT {COLUMNS[kind]}, hex(ST_AsWKB(geometry)) AS wkb FROM read_parquet(?) WHERE "
                        "bbox.xmin<=? AND bbox.xmax>=? AND bbox.ymin<=? AND bbox.ymax>=? "
-                       f"LIMIT {ROW_LIMIT+1}", [list(urls), east, west, north, south])
+                       + ("AND list_contains(?, class) " if classes else "") +
+                       f"LIMIT {ROW_LIMIT+1}", [list(urls), east, west, north, south, *([list(classes)] if classes else [])])
     if len(rows) > ROW_LIMIT:
         raise Unavailable("Area too large for Overture. Select a smaller area.")
     return rows
 
 
-def rows(ctx, south, west, north, east):
-    """``({type: [row]}, release, cached)`` for the box, from the cache when this area was read in the last 30 days."""
+def rows(ctx, south, west, north, east, kinds=None, classes=()):
+    """``({type: [row]}, release, cached)`` for the box, from the cache when this area was read in the last 30 days.
+    ``kinds``: only these types; ``classes``: only these classes of road."""
     from .geography import parallel
     box = ",".join(f"{v:.7f}" for v in (south, west, north, east))
+    if kinds or classes:
+        box += ":" + "+".join([*(kinds or ()), *classes])
+    kinds = list(kinds or COLUMNS)
     key = lambda release, kind: f"overture:{SCHEMA}:{release}:{kind}:{box}"  # noqa: E731
     pointer = f"overture-area:{SCHEMA}:{box}"
 
     def load(release):
         out = {}
-        for kind in COLUMNS:
+        for kind in kinds:
             data = region_cache.read(ctx, key(release, kind), KEEP)
             if data is None:
                 return None
@@ -158,8 +163,7 @@ def rows(ctx, south, west, north, east):
             urls = files(ctx, release, south, west, north, east)
             con = _connect(ctx, remote=any(u.startswith("https:") for group in urls.values() for u in group))
             try:
-                kinds = list(COLUMNS)
-                results = parallel(lambda kind: read_type(ctx, con, kind, urls[kind], south, west, north, east), kinds)
+                results = parallel(lambda kind: read_type(ctx, con, kind, urls[kind], south, west, north, east, classes), kinds)
             finally:
                 con.close()
             found = dict(zip(kinds, results))
@@ -234,6 +238,20 @@ def _always(rule):
             and (not modes or bool({"vehicle", "motor_vehicle", "car"} & set(modes))))
 
 
+def _references(row, at):
+    """Road numbers at a position, joined as OSM does. American routes keep only the digits there and the kind in the network:
+    1 of US:I becomes I 1."""
+    out = []
+    for route in _applies(row.get("routes"), at):
+        ref = (route.get("ref") or "").strip()
+        network = (route.get("network") or "").split(":")
+        if ref.isdigit() and network[0] == "US" and len(network) > 1:
+            ref = f"{network[1]} {ref}"
+        if ref and ref not in out:
+            out.append(ref)
+    return ";".join(out)
+
+
 def segment_tags(row, at):
     """OSM tags of a transportation segment at the position ``at`` along it. None for what OSM would not map as a way
     (ferry lines)."""
@@ -254,6 +272,8 @@ def segment_tags(row, at):
         tags["footway"] = FOOTWAY[sub]
     if row.get("name"):
         tags["name"] = row["name"]
+    if ref := _references(row, at):
+        tags["ref"] = ref
     for rule in _applies(row.get("road_surface"), at):
         if rule.get("value") not in (None, "unknown"):
             tags["surface"] = rule["value"]
@@ -286,7 +306,7 @@ def segment_pieces(row, line):
     from shapely.ops import substring
     cuts = {0.0, 1.0}
     for name in ("road_flags", "level_rules", "width_rules", "road_surface", "subclass_rules",
-                 "access_restrictions", "speed_limits"):
+                 "access_restrictions", "speed_limits", "routes"):
         for rule in row.get(name) or []:
             cuts.update(float(v) for v in rule.get("between") or [] if v is not None and 0 < v < 1)
     cuts = sorted(cuts)
@@ -374,11 +394,11 @@ def elements(found):
     return out
 
 
-def vectors(ctx, south, west, north, east):
+def vectors(ctx, south, west, north, east, kinds=None, classes=()):
     """The vectors of the box in the shape of an Overpass answer, with the release, per-type counts and timing."""
     started = time.time()
     try:
-        found, release, cached = rows(ctx, south, west, north, east)
+        found, release, cached = rows(ctx, south, west, north, east, kinds, classes)
         shapes = elements(found)
     except Unavailable:
         raise

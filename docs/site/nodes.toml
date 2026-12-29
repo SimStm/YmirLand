@@ -320,6 +320,21 @@ amount = ["How irregular the edge of the selection is.", "O quanto a borda da se
 mask = ["optional: another mask that limits this one", "opcional: outra máscara que limita esta"]
 see = ["terrain/colour#surface"]
 
+[landYL]
+en = ["Holds the map of what covers the ground, one colour for each class, and corrects it.", "Comes with a real area. To correct a place, paint a **Mask**, connect it, and choose what the class there becomes in **Change to**.", "The corrected map. An export with Unity tiles takes it along, one file per tile, even when nothing is connected to it."]
+pt = ["Guarda o mapa do que cobre o chão, uma cor para cada classe, e o corrige.", "Vem junto com uma área real. Para corrigir um lugar, pinte uma **Máscara**, ligue-a e escolha em **Trocar por** o que a classe dali vira.", "O mapa corrigido. A exportação com blocos da Unity o leva junto, um arquivo por bloco, mesmo sem nada ligado a ele."]
+amount = ["Takes the most common class around each point: specks go and borders get smooth. 0 changes nothing.", "Usa a classe mais comum em volta de cada ponto: some a mancha pequena e a borda fica lisa. 0 não muda nada."]
+a = ["the picture of the map", "a imagem do mapa"]
+mask = ["optional: where the change happens", "opcional: onde a troca acontece"]
+see = ["maps/land-classes"]
+
+[landMaskYL]
+en = ["Picks one class of the map of the ground, such as trees or water, as a mask.", "Connect **Land classes** and choose the **Class**.", "White where the ground has that class."]
+pt = ["Escolhe uma classe do mapa do chão, como árvores ou água, e faz dela uma máscara.", "Ligue as **Classes do chão** e escolha a **Classe**.", "Branco onde o chão tem aquela classe."]
+amount = ["How far the edge fades. 0 is a sharp edge.", "Até onde a borda some aos poucos. 0 é uma borda seca."]
+a = ["the map of the ground", "o mapa do chão"]
+see = ["maps/land-classes"]
+
 [curvatureYL]
 en = ["Separates hollows from ridges, to put dirt in one and light on the other.", "Raise **Threshold** for more contrast.", "White in the hollows, black on the ridges and grey on even ground."]
 pt = ["Separa os vãos das cristas, para pôr sujeira em um e luz na outra.", "Aumente **Limiar** para ter mais contraste.", "Branco nos vãos, preto nas cristas e cinza no chão uniforme."]
@@ -689,6 +704,9 @@ see = ["terrain/erosion#rain"]
 # ---- What each setting does. "node.setting" wins over "setting".
 
 [settings]
+from = ["Only this class changes. **Any** changes all of them.", "Só esta classe muda. **Qualquer uma** muda todas."]
+to = ["What the class becomes. **Keep** leaves the map as it is.", "O que a classe vira. **Não trocar** deixa o mapa como está."]
+class = ["The class that turns white in the mask.", "A classe que fica branca na máscara."]
 iterations = ["How long the simulation runs. More steps take longer.", "Por quanto tempo a simulação roda. Mais passos demoram mais."]
 "plantsYL.iterations" = ["Time for the plants to grow.", "Tempo para as plantas crescerem."]
 "mountain.style" = ["**Natural** has ridges and connected valleys. **Classic** is a simpler shape, always used in a world grid.", "**Natural** tem cristas e vales ligados. **Clássico** é uma forma mais simples, sempre usada em uma grade de mundo."]

@@ -624,6 +624,8 @@ def source_id(ids, en, pt, **kw):
                            "Zoom dos blocos (Terrarium até 15, MapTiler e OpenTopography 14, Copernicus 14, USGS 3DEP, AHN, IGN, NRW e Baviera 17).",
                            minimum=1, maximum=17, default=12),
                  "vectors": b("Include OSM geometry and city.json in local metres.", "Incluir geometria do OSM e city.json em metros locais.", False),
+                 "land": b("Also what covers the ground (water, sand, soil, rock, snow, grass, shrubs, trees, crops, buildings, wetland), from ESA WorldCover.",
+                          "Também o que cobre o chão (água, areia, solo, rocha, neve, grama, arbustos, árvores, plantação, construções, área alagada), do ESA WorldCover.", False),
                  "forest_spacing": i("Forest grid in metres (0 off, minimum 8).", "Grade florestal em metros (0 desliga, mínimo 8).", minimum=0, maximum=100, default=0),
                  "photo_trees": b("With vectors and an aerial photo: also place the trees seen in the photo (an estimate, up to 4000).",
                                   "Com vetores e foto aérea: também colocar as árvores vistas na foto (estimativa, até 4000).", False),
@@ -631,6 +633,10 @@ def source_id(ids, en, pt, **kw):
                                   "(Copernicus, and Terrarium where its survey saw the roofs). Bare-ground models are not touched.",
                                   "Com vetores: tirar os morros falsos que prédios altos deixam no relevo medido de cima "
                                   "(Copernicus, e Terrarium onde a medição pegou os telhados). Modelos do solo limpo não mudam.", True),
+                 "compare_relief": b("Compare another elevation source with Terrarium over the same area. relief_check in the "
+                                     "metadata says whether they differ.",
+                                     "Comparar outra fonte de relevo com o Terrarium na mesma região. relief_check nos "
+                                     "metadados diz se elas destoam.", True),
                  "fallback": b("Allow private.coffee.", "Permitir private.coffee.", True),
                  "elevation": source_id(ELEVATION_IDS,"Elevation source. terrarium (world, ~30 m), usgs3dep (United States, lidar 1-10 m) , ahn (Netherlands, lidar 0.5 m) , ign (France, RGE ALTI 1-5 m), nrw (North Rhine-Westphalia, DGM1 1 m), bavaria (Bavaria, DGM1 1 m, Terrarium past the border) and copernicus (world, Copernicus DEM GLO-30, a surface model with tree crowns and buildings) need no key; the others use a saved key (see list_keys).",
                                 "Fonte do relevo. terrarium (mundo, ~30 m), usgs3dep (Estados Unidos, lidar de 1 a 10 m) , ahn (Países Baixos, lidar de 0,5 m) , ign (França, RGE ALTI de 1 a 5 m), nrw (Renânia do Norte-Vestfália, DGM1 de 1 m), bavaria (Baviera, DGM1 de 1 m, Terrarium além da fronteira) e copernicus (mundo, Copernicus DEM GLO-30, modelo de superfície, com copas e prédios) não precisam de chave; as outras usam uma chave salva (veja list_keys).",
@@ -669,7 +675,113 @@ def source_id(ids, en, pt, **kw):
                                        minItems=1,default=VECTOR_DEFAULT)})
 def extract_area(ctx, args):
     from .geography import extract
-    return extract(ctx, **{"elevation_fallbacks": ELEVATION_RESERVE, "imagery_fallbacks": IMAGERY_RESERVE, **args})
+    return extract(ctx, **{"elevation_fallbacks": ELEVATION_RESERVE, "imagery_fallbacks": IMAGERY_RESERVE,
+                          "compare_relief": True, **args})
+
+
+G_REGION_AREA = {key: n(key + " in degrees.", label + " em graus.") for key, label in
+                 zip(("south","west","north","east"), ("Sul","Oeste","Norte","Leste"))}
+REGION = s("Region id from list_regions.", "Id da região em list_regions.", pattern="^[a-z0-9-]{1,80}$")
+REGION_PARAMS = {**G_REGION_AREA,
+                 "spacing": n("Metres between samples, at most. The map zoom that gives this or finer is used.",
+                              "Metros entre as amostras, no máximo. É usado o zoom do mapa que dá isso ou mais fino.",
+                              minimum=.25, maximum=1000, default=20),
+                 "elevation": source_id(ELEVATION_IDS,"Elevation source, as in extract_area. Terrarium fills the pieces it does not reach.",
+                                        "Fonte do relevo, como em extract_area. O Terrarium completa os pedaços que ela não alcança.",
+                                        default="terrarium"),
+                 "imagery": source_id(IMAGERY_IDS,"Image source, as in extract_area. eox fills the pieces it does not reach.",
+                                      "Fonte da imagem, como em extract_area. O eox completa os pedaços que ela não alcança.",default="eox"),
+                 "imagery_detail": FEATURES["extract_area"].params["imagery_detail"],
+                 "content": s("What comes over the relief: none; main_roads (motorway to tertiary); roads (every street); "
+                              "everything (also buildings, water and land use).",
+                              "O que vem sobre o relevo: none (nada); main_roads (de rodovia a terciária); roads (todas as "
+                              "ruas); everything (também prédios, água e uso do solo).",
+                              enum=["none","main_roads","roads","everything"], default="main_roads")}
+
+
+@feature("plan_region", group=G_TERRAIN, read_only=True, required=("south","west","north","east"),
+         example="plan-region --south 21.2 --west -158.32 --north 21.75 --east -157.62 --spacing 20 --elevation usgs3dep",
+         title=("Plan a large region", "Planejar região grande"),
+         summary=("What a large area will take before it starts: samples, pieces, download, disk and time, and the Unity "
+                  "tiles that suit it. Nothing is downloaded.",
+                  "O que uma área grande vai exigir antes de começar: amostras, pedaços, download, disco e tempo, e os blocos "
+                  "da Unity que combinam com ela. Nada é baixado."),
+         params=REGION_PARAMS)
+def plan_region(ctx, args):
+    from .region import plan
+    return plan(ctx, **args)
+
+
+@feature("import_region", group=G_TERRAIN, cancellable=True, required=("south","west","north","east"),
+         example='import-region --south 21.2 --west -158.32 --north 21.75 --east -157.62 --spacing 20 --elevation usgs3dep --name Oahu',
+         title=("Import a large region", "Importar região grande"),
+         summary=("Bring an area of tens of kilometres in pieces, up to 16,385 measured samples a side, and keep it in the app "
+                  "folder. After a failure or a cancel, the same request continues where it stopped.",
+                  "Traz uma área de dezenas de quilômetros em pedaços, com até 16.385 amostras medidas por lado, e guarda na "
+                  "pasta do app. Depois de uma falha ou de um cancelamento, o mesmo pedido continua de onde parou."),
+         params={**REGION_PARAMS, "name": s("Name of the region.", "Nome da região.", minLength=1, maxLength=60, default="Region"),
+                 "vector_sources": arr({"type":"string","enum":["overture","osm"]},
+                                       "Sources of roads and buildings, in order. osm is asked only for everything in up to 4 "
+                                       "cells of 0.1 degree: its public servers are not for long lists.",
+                                       "Fontes de ruas e prédios, em ordem. osm só é consultado para everything em até 4 células "
+                                       "de 0,1 grau: os servidores públicos dele não são para listas longas.",
+                                       minItems=1, default=["overture","osm"])})
+def import_region(ctx, args):
+    from .region import imported
+    return imported(ctx, **args)
+
+
+@feature("list_regions", group=G_TERRAIN, read_only=True, example="list-regions",
+         title=("Large regions", "Regiões grandes"),
+         summary=("Regions in the app folder: size on disk, progress, and what failed.",
+                  "Regiões na pasta do app: tamanho em disco, progresso e o que falhou."))
+def list_regions(ctx, args):
+    from .region import listing
+    return {"regions": listing(ctx)}
+
+
+@feature("read_region", group=G_TERRAIN, read_only=True, required=("region",), positional=("region",),
+         example="read-region oahu-1a2b3c4d5e",
+         title=("Read a region", "Ler região"),
+         summary=("A complete region reduced to a picture of heights and a photo, for a height node or a preview.",
+                  "Uma região completa reduzida a uma imagem de alturas e uma foto, para um node de altura ou uma prévia."),
+         params={"region": REGION, "side": i("Samples a side.", "Amostras por lado.", enum=[257,513,1025,2049], default=1025),
+                 "land": b("Also what covers the ground (water, sand, soil, rock, snow, grass, shrubs, trees, crops, buildings, wetland), from ESA WorldCover.",
+                          "Também o que cobre o chão (água, areia, solo, rocha, neve, grama, arbustos, árvores, plantação, construções, área alagada), do ESA WorldCover.", False)})
+def read_region(ctx, args):
+    from .region import preview
+    return preview(ctx, args["region"], args.get("side", 1025), args.get("land", False))
+
+
+@feature("export_region", group=G_TERRAIN, cancellable=True, required=("region",), positional=("region",),
+         example="export-region oahu-1a2b3c4d5e --tiles 16 --tile-resolution 513",
+         title=("Export a region to Unity", "Exportar região para a Unity"),
+         summary=("Unity tiles straight from the measured samples of a region, with its roads, one tile in memory at a time.",
+                  "Blocos da Unity direto das amostras medidas de uma região, com as ruas dela, um bloco por vez na memória."),
+         params={"region": REGION,
+                 "tiles": i("Unity tiles per axis. Zero uses the suggestion.", "Blocos Unity por eixo. Zero usa a sugestão.",
+                            enum=[0,1,2,4,8,16], default=0),
+                 "tile_resolution": i("Samples per Unity tile side. Zero selects automatically.",
+                                      "Amostras por lado de cada bloco Unity. Zero seleciona automaticamente.",
+                                      enum=[0,33,65,129,257,513,1025,2049,4097], default=0),
+                 "packed": b("One ZIP. Off: a folder, which needs no unpacking.", "Um ZIP. Desligado: uma pasta, que não precisa ser descompactada.", True),
+                 "land": b("Also what covers the ground (water, sand, soil, rock, snow, grass, shrubs, trees, crops, buildings, wetland), from ESA WorldCover.",
+                          "Também o que cobre o chão (água, areia, solo, rocha, neve, grama, arbustos, árvores, plantação, construções, área alagada), do ESA WorldCover.", True),
+                 "out": s("Folder for the package. Default: exports, inside the region.", "Pasta do pacote. Padrão: exports, dentro da região.")})
+def export_region(ctx, args):
+    from .region import export
+    return export(ctx, args["region"], **{k: v for k, v in args.items() if k != "region"})
+
+
+@feature("delete_region", group=G_TERRAIN, destructive=True, required=("region",), positional=("region",),
+         example="delete-region oahu-1a2b3c4d5e",
+         title=("Delete a region", "Apagar região"),
+         summary=("Delete a region and its packages from the app folder. Projects made from it stay.",
+                  "Apaga uma região e os pacotes dela da pasta do app. Os projetos feitos com ela continuam."),
+         params={"region": REGION})
+def delete_region(ctx, args):
+    from .region import delete
+    return delete(ctx, args["region"])
 
 
 @feature("area_sources", group=G_TERRAIN, read_only=True, required=("south", "west", "north", "east"),
