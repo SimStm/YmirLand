@@ -54,7 +54,7 @@ namespace YmirLand
             var c = v.camera; int w = v.width, h = v.height; float near = c.nearClipPlane, far = c.farClipPlane;
             var look = c.worldToCameraMatrix; Vector3 eye = look.inverse.GetColumn(3); look.SetColumn(3, new Vector4(0, 0, 0, 1)); var forward = v.projection * look; // Positions are kept relative to the camera: exact also far from the origin.
             float most = Mathf.Min(h * .35f, 800); int first = 1; while (2 * first - 1 < most / 4) first *= 2;                                                     // The longest reach in pixels; the steps of the spread halve from there.
-            var set = new Vector4(YmirSeam.Uneven, 0, most, 0); int points = (w + 15) / 16 * ((h + 15) / 16) * 6;
+            var set = new Vector4(YmirSeam.Uneven, Mathf.Max(YmirSeam.Floor - eye.y, -1e6f), most, 0); int points = (w + 15) / 16 * ((h + 15) / 16) * 6;
             cmd.SetKeyword(mat, many, v.depthSamples > 1); cmd.SetKeyword(mat, array, v.array); cmd.SetKeyword(mat, sourceMany, v.colorSamples > 1);
             cmd.SetGlobalMatrix(Forward, forward); cmd.SetGlobalVector(Eye, eye); cmd.SetGlobalVector(Size, new Vector4(w, h, Mathf.Abs(v.projection.m11) * h * .5f, 0));
             cmd.SetGlobalVector(Z, SystemInfo.usesReversedZBuffer ? new Vector4(1 / near - 1 / far, 1 / far) : new Vector4(1 / far - 1 / near, 1 / near));

@@ -17,6 +17,8 @@ namespace YmirLand
         public static bool Show = true;
         /// How uneven the edge of the blend is, from 0 to 1.
         public static float Uneven = .7f;
+        /// Contacts below this height of the world are left alone. Set it to the level of the water: a blend under it would show through as a blur along the shore.
+        public static float Floor = float.NegativeInfinity;
         /// True when the first object appears, false when the last one goes. The parts for URP and HDRP listen to it.
         public static event Action<bool> Used;
         public static bool Any => All.Count > 0;

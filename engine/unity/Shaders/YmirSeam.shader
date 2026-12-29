@@ -27,7 +27,7 @@ Shader "Hidden/YmirLand/Seam"
         Texture2D<float2> _SeamIds;
         float2 Id(float2 p) { return _SeamIds.Load(int3(clamp(p, 0, _SeamSize.xy - 1), 0)); }
         #endif
-        Texture2D<float> _SeamTiles; Texture2D<uint4> _SeamNear; Texture2D _SeamCopy; float4 _SeamSet; // Unevenness, free, longest reach in pixels, step.
+        Texture2D<float> _SeamTiles; Texture2D<uint4> _SeamNear; Texture2D _SeamCopy; float4 _SeamSet; // Unevenness, the height below which no contact counts (from the camera), longest reach in pixels, step.
         uint Number(float2 id) { return (uint)(id.x * 255 + .5); }
         // Depth is kept as 1 / metres: straight on the screen, as exact far away as near, and the same in every graphics API.
         float Inverse(float2 p) { return Deep(clamp(p, 0, _SeamSize.xy - 1)) * _SeamZ.x + _SeamZ.y; }
@@ -111,7 +111,7 @@ Shader "Hidden/YmirLand/Seam"
                 [loop] for (int i = 0; i < 8; i++) if (ids[i].x != ids[i].z)
                 {
                     Seam s; s.at = p + from[i].xy; s.way = from[i].zw; if (any(s.at + s.way >= _SeamSize.xy)) continue; s.touch = Touch(s.at, s.way, ids[i].xy, ids[i].zw, Width(ids[i].xy, ids[i].zw)); if (s.touch <= 0) continue;
-                    s.inverse = Inverse(s.at); s.before = Number(ids[i].xy); s.after = Number(ids[i].zw); return Pack(s);
+                    s.inverse = Inverse(s.at); s.touch *= saturate((World(s.at + .5 * s.way, s.inverse).y - _SeamSet.y) / (.5 * Width(ids[i].xy, ids[i].zw))); if (s.touch <= 0) continue; s.before = Number(ids[i].xy); s.after = Number(ids[i].zw); return Pack(s);
                 }
                 return 0;
             }
@@ -198,7 +198,7 @@ Shader "Hidden/YmirLand/Seam"
             }
             ENDHLSL
         }
-        // Back to half size: the contact of the pixel itself, or the best that the nine places around know.
+        // Back to half size: the best that the nine places around know. The quarter size kept one contact of four, so the nearest is then looked for among those beside it: without this step the ends of a contact blink.
         Pass
         {
             Name "Settle"
@@ -214,7 +214,10 @@ Shader "Hidden/YmirLand/Seam"
             {
                 int2 h = i.at.xy; float2 p = h * 2 + .5; uint me = Number(Id(p)); float3 here = World(p, Inverse(p)); float least = 1e9; uint4 best = 0; uint k;
                 [loop] for (k = 0; k < 9; k++) { uint4 o = _SeamFar.Load(int3((h >> 1) + int2(k % 3, k / 3) - 1, 0)); if (!Has(o, me)) continue; float3 v = Place(o) - here; float d = dot(v, v); if (d < least) { least = d; best = o; } }
-                [loop] for (k = 0; k < 9; k++) { uint4 o = _SeamNear.Load(int3(h + int2(k % 3, k / 3) - 1, 0)); if (!Has(o, me)) continue; float3 v = Place(o) - here; float d = dot(v, v); if (d < least) { least = d; best = o; } }
+                uint4 own = _SeamNear.Load(int3(h, 0)); if (Has(own, me)) { float3 v = Place(own) - here; float d = dot(v, v); if (d < least) best = own; }
+                if (best.w == 0) return 0;
+                int2 at = int2(best.xy & 0x1fffu) >> 1; least = 1e9;
+                [loop] for (k = 0; k < 9; k++) { uint4 o = _SeamNear.Load(int3(at + int2(k % 3, k / 3) - 1, 0)); if (!Has(o, me)) continue; float3 v = Place(o) - here; float d = dot(v, v); if (d < least) { least = d; best = o; } }
                 return best;
             }
             ENDHLSL
@@ -254,8 +257,8 @@ Shader "Hidden/YmirLand/Seam"
             #pragma fragment F
             #pragma multi_compile_fragment _ SEAM_MS
             #pragma multi_compile_fragment _ SEAM_ARRAY
-            float Hash(float3 p) { p = frac(p * .1031); p += dot(p, p.zyx + 31.32); return frac((p.x + p.y) * p.z); }
-            float Noise(float3 p) { float3 i = floor(p), f = frac(p); f = f * f * (3 - 2 * f); float4 a = float4(Hash(i), Hash(i + float3(1, 0, 0)), Hash(i + float3(0, 1, 0)), Hash(i + float3(1, 1, 0))), b = float4(Hash(i + float3(0, 0, 1)), Hash(i + float3(1, 0, 1)), Hash(i + float3(0, 1, 1)), Hash(i + 1)); a = lerp(a, b, f.z); a.xy = lerp(a.xy, a.zw, f.y); return lerp(a.x, a.y, f.x); }
+            // Waves bent by waves: uneven enough for an edge, and a third of the work of a true noise.
+            float Noise(float3 p) { float3 q = sin(p * 2.3 + 1.7 * sin(p.zxy * 1.9 + float3(0, 1.3, 2.1))); return saturate(.5 + .45 * (q.x * q.y + q.z * .6)); }
             // Colours are mixed in this scale, near to what the eye sees. In plain light the brighter mesh would win.
             #ifdef UNITY_COLORSPACE_GAMMA
             float3 Soft(float3 c) { return c; } float3 Hard(float3 c) { return c; }
