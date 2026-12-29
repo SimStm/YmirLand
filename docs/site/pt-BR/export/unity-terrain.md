@@ -98,6 +98,7 @@ A foto do terreno fica boa de longe e borrada debaixo dos pés do jogador. O pac
 - O resultado é um terreno comum da Unity: pinte por cima com a ferramenta **Paint Texture**. O material é o `Ground.mat`, na pasta do terreno.
 - Um terreno que você pintou com camadas suas não é alterado.
 - O HDRP desenha no máximo oito camadas. Esta ferramenta usa até seis.
+- Pedras e rocha podem ter profundidade real: ligue o [relevo](unity-surfaces.md#terrain) no material.
 
 Em um script de editor: `Ground.Dress(grid, Ground.Kind.Landscape)` e `Ground.Restore(grid)`, em `YmirLand.Editor`.
 
@@ -108,6 +109,7 @@ Em um script de editor: `Ground.Dress(grid, Ground.Kind.Landscape)` e `Ground.Re
 | **Tools → YmirLand** não aparece | o pacote não está instalado, ou o projeto tem erro de compilação | instale pelo disco e confira o Console |
 | Linhas entre os blocos | os blocos perderam os vizinhos | clique em **Reconnect Terrains** na grade |
 | "The roads already shaped and painted this terrain" | as texturas de solo vêm antes das ruas | desfaça ou apague as ruas, escolha as texturas e importe as ruas de novo |
+| "Missing texture in the package", ou falta o shader **Ymir/Terrain** | as exportações do YmirLand 1.0.0 deixaram os shaders e as texturas de solo fora do pacote | instale o pacote de uma exportação mais nova ou da página de releases |
 | O pacote sumiu | a pasta extraída foi movida ou apagada | mantenha em um lugar fixo fora de `Assets` |
 
 ## Relacionados

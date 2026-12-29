@@ -23,6 +23,13 @@ Shader "Hidden/Ymir/Terrain (Base Map)"
         _TurnB ("Turn, Layers 5 to 8", Vector) = (1,1,1,1)
         _SideA ("From the Side, Layers 1 to 4 (0 or 1)", Vector) = (1,1,1,1)
         _SideB ("From the Side, Layers 5 to 8 (0 or 1)", Vector) = (1,1,1,1)
+        [Header(Relief)]
+        [Toggle(_RELIEF)] _UseRelief ("Show Relief (Blue of the Mask)", Float) = 0
+        _ReliefA ("Depth in Meters, Layers 1 to 4", Vector) = (.05,.05,.05,.05)
+        _ReliefB ("Depth in Meters, Layers 5 to 8", Vector) = (.05,.05,.05,.05)
+        _ReliefFar ("Gone at This Distance", Range(2, 200)) = 30
+        _ReliefStep ("Texels per Step (Low Is Finer)", Range(1, 8)) = 3
+        _ReliefMost ("Most Steps", Range(4, 64)) = 24
 
         // Set by the terrain.
         [HideInInspector] _Control0 ("Control 0", 2D) = "red" {}

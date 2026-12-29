@@ -12,7 +12,7 @@ UNITY_INSTANCING_BUFFER_END(Terrain)
 sampler2D _TerrainHolesTexture;
 #endif
 #ifndef SHADER_TARGET_SURFACE_ANALYSIS
-float4 _TurnA, _TurnB, _SideA, _SideB; float _HeightBlend, _HeightBand, _SideFrom, _SideBand, _SideTurn, _Cells, _Seam, _Ragged, _Resize;
+float4 _TurnA, _TurnB, _SideA, _SideB, _ReliefA, _ReliefB; float _HeightBlend, _HeightBand, _SideFrom, _SideBand, _SideTurn, _Cells, _Seam, _Ragged, _Resize, _ReliefFar, _ReliefStep, _ReliefMost;
 #define YMIR_NORMAL(texel, scale) UnpackNormalWithScale(texel, scale)
 #include "YmirTerrainCore.hlsl"
 #endif
@@ -43,7 +43,7 @@ void Surf(Input i, inout SurfaceOutputStandard o)
     #else
     float3 up = normalize(n);
     #endif
-    YmirLook look = YmirSample(i.place, i.ground, up); o.Albedo = look.albedo; o.Metallic = look.metallic; o.Smoothness = look.smoothness; o.Occlusion = look.occlusion; o.Alpha = look.share;
+    YmirLook look = YmirSample(i.place, i.ground, up, mul(unity_WorldToObject, float4(_WorldSpaceCameraPos, 1)).xyz - i.ground); o.Albedo = look.albedo; o.Metallic = look.metallic; o.Smoothness = look.smoothness; o.Occlusion = look.occlusion; o.Alpha = look.share;
     o.Normal = normalize(float3(dot(t, look.normal), dot(b, look.normal), dot(n, look.normal)));
 #endif
 }

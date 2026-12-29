@@ -3,7 +3,7 @@
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl"
 CBUFFER_START(UnityPerMaterial)
-    float4 _TurnA, _TurnB, _SideA, _SideB; float _HeightBlend, _HeightBand, _SideFrom, _SideBand, _SideTurn, _Cells, _Seam, _Ragged, _Resize;
+    float4 _TurnA, _TurnB, _SideA, _SideB, _ReliefA, _ReliefB; float _HeightBlend, _HeightBand, _SideFrom, _SideBand, _SideTurn, _Cells, _Seam, _Ragged, _Resize, _ReliefFar, _ReliefStep, _ReliefMost;
 CBUFFER_END
 CBUFFER_START(_TerrainPatch)
     float4 _TerrainHeightmapRecipSize, _TerrainHeightmapScale;
@@ -78,7 +78,7 @@ Varyings Vert(Attributes v)
 YMIR_OUT Frag(Varyings i) YMIR_TARGET
 {
     UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i); YmirHole(i.placeAndLightmap.xy);
-    YmirLook look = YmirSample(i.placeAndLightmap.xy, i.ground, YmirUp(i.placeAndLightmap.xy, i.normal));
+    YmirLook look = YmirSample(i.placeAndLightmap.xy, i.ground, YmirUp(i.placeAndLightmap.xy, i.normal), GetCameraPositionWS() - i.world);
     InputData light = (InputData)0; light.positionWS = i.world; light.positionCS = i.position; light.viewDirectionWS = GetWorldSpaceNormalizeViewDir(i.world);
     light.normalWS = look.normal; light.shadowCoord = TransformWorldToShadowCoord(i.world); light.fogCoord = InitializeInputDataFog(float4(i.world, 1), i.fogAndLight.x); light.vertexLighting = i.fogAndLight.yzw; light.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.position);
 #if !defined(LIGHTMAP_ON) && (defined(PROBE_VOLUMES_L1) || defined(PROBE_VOLUMES_L2))

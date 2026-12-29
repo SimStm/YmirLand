@@ -14,12 +14,13 @@ namespace YmirLand.Editor
 
         sealed class Soil
         {
-            public string file; public float size, turn=1; public Color like, tint=Color.white;
+            public string file; public float size, turn=1, relief=.02f; public Color like, tint=Color.white;
             public Soil(string file,float size,float r,float g,float b) { this.file=file; this.size=size; like=new Color(r,g,b); }
         }
         // like: the colour in the picture that asks for this layer. Rock has none, slopes ask for it.
-        static readonly Soil Grass=new Soil("grass",5,.28f,.33f,.21f), Dry=new Soil("grass_dry",6,.6f,.54f,.4f), Earth=new Soil("soil",4,.42f,.33f,.25f),
-            Scree=new Soil("scree",8,.48f,.49f,.5f), Snow=new Soil("snow",10,.92f,.94f,.96f), Rock=new Soil("rock",16,0,0,0){turn=0}, Concrete=new Soil("concrete",4,0,0,0){tint=new Color(.55f,.58f,.62f)};
+        // relief: depth in meters, for whoever turns Show Relief on in the material.
+        static readonly Soil Grass=new Soil("grass",5,.28f,.33f,.21f), Dry=new Soil("grass_dry",6,.6f,.54f,.4f), Earth=new Soil("soil",4,.42f,.33f,.25f){relief=.03f},
+            Scree=new Soil("scree",8,.48f,.49f,.5f){relief=.08f}, Snow=new Soil("snow",10,.92f,.94f,.96f){relief=.03f}, Rock=new Soil("rock",16,0,0,0){turn=0,relief=.12f}, Concrete=new Soil("concrete",4,0,0,0){tint=new Color(.55f,.58f,.62f),relief=.01f};
         const string Menus="Tools/YmirLand/Ground Textures/", Textures="Packages/com.simsdev.ymirland/Ground/";
 
         [MenuItem(Menus+"Landscape",false,60)] static void Landscape() => Selected(g=>Dress(g,Kind.Landscape));
@@ -140,9 +141,12 @@ namespace YmirLand.Editor
                 string path=folder+"/Ground.mat";
                 material=AssetDatabase.LoadAssetAtPath<Material>(path);
                 if(!material) AssetDatabase.CreateAsset(material=new Material(Shader.Find("Ymir/Terrain")),path);
-                Vector4 a=Vector4.one, b=Vector4.one;
-                for(int i=0;i<keep.Count;i++) if(i<4) a[i]=soils[keep[i]].turn; else b[i-4]=soils[keep[i]].turn;
+                Vector4 a=Vector4.one, b=Vector4.one, deepA=Vector4.zero, deepB=Vector4.zero;
+                for(int i=0;i<keep.Count;i++)
+                    if(i<4) { a[i]=soils[keep[i]].turn; deepA[i]=soils[keep[i]].relief; }
+                    else { b[i-4]=soils[keep[i]].turn; deepB[i-4]=soils[keep[i]].relief; }
                 material.SetVector("_TurnA",a); material.SetVector("_TurnB",b);
+                material.SetVector("_ReliefA",deepA); material.SetVector("_ReliefB",deepB);
                 EditorUtility.SetDirty(material);
             }
             else Debug.LogWarning("YmirLand: the terrain shader needs URP or HDRP 17 or later. The textures use the terrain shader of this pipeline, and their repeat shows.");
