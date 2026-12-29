@@ -16,4 +16,5 @@ tags: [change, unity]
 
 ## Checks
 
-- `PlacesTests.cs`: the package finds its files, and every import gets a folder of its own.
+- The package and its tests compile with the compiler of Unity 6000.6.
+- `PlacesTests.cs` (the package finds its files, and every import gets a folder of its own) and the install from GitHub: not run in the Editor yet.

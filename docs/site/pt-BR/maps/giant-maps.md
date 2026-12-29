@@ -82,8 +82,6 @@ https://github.com/SimStm/YmirLand.git?path=/engine/unity
 
 Precisa do [Git](https://git-scm.com/downloads). Sem ele, escolha **Install package from disk** e aponte `unity/Package/package.json` na pasta que você extraiu.
 
-![O pacote do YmirLand no Package Manager](/images/ui/giant-package.webp)
-
 ## 6. Importe o terreno {#terrain}
 
 1. Escolha **Tools → YmirLand → Terrain Builder**.
