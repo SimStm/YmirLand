@@ -27,6 +27,7 @@ LOCK = threading.Lock()  # guards KEY_LOCKS
 KEY_LOCKS = {}  # one lock per cache entry: the same URL is never downloaded twice at once
 POLITE = threading.Lock()  # Nominatim and Overpass: one request at a time, as their usage policies ask
 WORKERS = 6  # parallel tile downloads
+SHARE = threading.local()  # .workers: fewer of them in this thread, when many pieces come together
 CACHE_LIMIT = 2 * 1024**3  # bytes of downloads kept in <home>/cache/geography; the oldest go first past it
 PRUNE_EVERY = 64 * 1024**2  # bytes written between two size checks
 _written = [0]
@@ -52,7 +53,7 @@ def parallel(fn, items, task=None):
     if len(items) < 2:
         return [fn(item) for item in items]
     from concurrent.futures import ThreadPoolExecutor
-    with ThreadPoolExecutor(min(WORKERS, len(items))) as pool:
+    with ThreadPoolExecutor(min(WORKERS, getattr(SHARE, "workers", WORKERS), len(items))) as pool:
         return list(pool.map(fn, items))
 
 
@@ -647,6 +648,22 @@ def eox_tile(ctx, zoom, x, y, side):
     return out
 
 
+def eox_wide(ctx, zoom, left, top, width, height, detail, coarser):
+    """``(photo, credits)`` of a block of tiles from the ones ``coarser`` zoom levels above: the open sea has nothing to
+    see, and a country has thousands of tiles of it."""
+    side = 256*2**detail
+    photo = Image.new("RGB", (width*side, height*side))
+    z = min(zoom, IMAGERY_ZOOM["eox"]+coarser)-coarser
+    shift = zoom-z
+    parents = sorted({(x >> shift, y >> shift) for x in range(left, left+width) for y in range(top, top+height)})
+    found = dict(zip(parents, parallel(lambda p: fetch(ctx, eox_url(z, *p)), parents)))
+    for x in range(left, left+width):
+        for y in range(top, top+height):
+            with Image.open(BytesIO(found[x >> shift, y >> shift])) as tile:
+                photo.paste(tile_part(tile.convert("RGB"), shift, x, y, side), ((x-left)*side, (y-top)*side))
+    return photo, [CREDIT]
+
+
 def cut_spikes(field, spacing):
     """Terrarium also has single samples up to 32,767 m high at a few shores. One or two samples in a row that stand far above all
     around them, steeper than any mountain, take the height beside them. ``spacing``: metres between samples."""
@@ -926,9 +943,10 @@ def _elevation(ctx, elevation, zoom, left, top, width, height):
     return mosaic, credits
 
 
-def _imagery(ctx, imagery, zoom, left, top, width, height, imagery_detail, reserve=False):
+def _imagery(ctx, imagery, zoom, left, top, width, height, imagery_detail, reserve=False, files=None):
     """``(photo, credits)`` of one source over a block of tiles, 256 * 2**imagery_detail pixels per tile.
-    ``reserve``: it stands in for another source, so it gives less detail instead of refusing too many tiles."""
+    ``reserve``: it stands in for another source, so it gives less detail instead of refusing too many tiles.
+    ``files``: a dict that gets the JPEG files the photo is made of, by (column, row), when it is nothing but them."""
     from . import custom_sources, keys
     task = ctx.task
     credits = []
@@ -1020,7 +1038,10 @@ def _imagery(ctx, imagery, zoom, left, top, width, height, imagery_detail, reser
             return custom_sources.tile(ctx, own, z, x, y, own_secret)
         url = (f"https://api.maptiler.com/tiles/satellite-v2/{z}/{x}/{y}.jpg?key={secret}" if secret else
                eox_url(z, x, y))
-        with Image.open(BytesIO((fetch(ctx, url, secret=secret) if secret else fetch(ctx, url)))) as tile:
+        data = fetch(ctx, url, secret=secret) if secret else fetch(ctx, url)
+        with Image.open(BytesIO(data)) as tile:
+            if files is not None and not shift and tile.format == "JPEG" and tile.size == (part, part):
+                files[x-left*2**step, y-top*2**step] = data
             return tile.convert("RGB")
 
     def image_tile(index):
@@ -1165,7 +1186,7 @@ def land_into(ctx, result, field, photo, unit, most=2049):
         raise FeatureError("The land classes need a square area.")
     meta = result["metadata"]
     found = landcover.classes(ctx, meta["zoom"], *meta["pixel_origin"], field, photo, unit,
-                              landcover.side_for(len(field)*unit, most))
+                              landcover.side_for(len(field)*unit, most), on=meta.get("local"))
     buffer = BytesIO()
     Image.fromarray(landcover.picture(found)).save(buffer, format="PNG", optimize=True)
     result["land"] = base64.b64encode(buffer.getvalue()).decode("ascii")

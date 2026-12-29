@@ -16,6 +16,7 @@ import { VECTOR_SOURCES, afterMain, choicesAt, chooseVector, fallbacksFor, vecto
 import { imageUrl, jsonUrl, spanMetres } from "../viewport";
 import { Checklist } from "./Checklist";
 import { CityOverlay } from "./CityOverlay";
+import { DownloadSpeed, useSpeed } from "./DownloadSpeed";
 import { Landscape } from "./Landscape";
 import { Gaps } from "./Gaps";
 import { LargeRegion } from "./LargeRegion";
@@ -133,6 +134,7 @@ export default function MapArea({ lang, view, graph, onUse, log }: { lang: Lang;
   const [mode, setMode] = useState<"area" | "region">("area");
   const [bringing, setBringing] = useState(false); // a large region is on its way
   const large = mode === "region";
+  const [speed, setSpeed] = useSpeed();
   const running = !!task || bringing;
 
   const setBox = (b: Bounds) => {
@@ -306,6 +308,7 @@ export default function MapArea({ lang, view, graph, onUse, log }: { lang: Lang;
           ))}
         </details>
         <small>{T("areaKeys")}</small>
+        {large && <DownloadSpeed lang={lang} speed={speed} onSpeed={setSpeed} disabled={bringing} />}
       </section>
 
       <section className="yl-map-main">
@@ -642,7 +645,7 @@ export default function MapArea({ lang, view, graph, onUse, log }: { lang: Lang;
             </>
           )}
         </fieldset>
-        {large && <LargeRegion lang={lang} box={box} place={place} elevation={elevation} imagery={imagery} detail={src.imagery_detail} onRunning={setBringing} onUse={(made, called) => onUse("project", areaGraph(made, called), called)} log={log} />}
+        {large && <LargeRegion lang={lang} box={box} place={place} elevation={elevation} imagery={imagery} detail={src.imagery_detail} speed={speed} onRunning={setBringing} onUse={(made, called) => onUse("project", areaGraph(made, called), called)} log={log} />}
       </section>
       {own && (
         <OwnSources

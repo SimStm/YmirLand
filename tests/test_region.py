@@ -12,6 +12,7 @@ from ymirland import geography, landcover, overture_query, region
 from ymirland.features import Context, FeatureError, run
 from ymirland.home import Home
 from ymirland.tasks import Cancelled, Task
+from ymirland.tiles import codes_of
 
 BOX = dict(south=46.0, west=10.02, north=46.3, east=10.42)
 
@@ -44,7 +45,7 @@ def world(monkeypatch):
         asked["elevation"].append((name, *where))
         return slope(*where), ["relief credit"]
 
-    def imagery(ctx, name, zoom, left, top, width, height, detail, reserve=False):
+    def imagery(ctx, name, zoom, left, top, width, height, detail, reserve=False, files=None):
         asked["imagery"].append((name, zoom, left, top, width, height))
         side = 256*2**detail
         pixels = np.empty((height*side, width*side, 3), np.uint8)
@@ -71,8 +72,8 @@ def test_a_region_arrives_whole_from_its_pieces(ctx, world):
     field, photo = region.cropped(ctx, data)
     f = data["frame"]
     whole = slope(f["zoom"], f["left"], f["top"], f["width"], f["height"])
-    np.testing.assert_array_equal(field, whole[f["y"]:f["y"]+f["side"], f["x"]:f["x"]+f["side"]])
-    assert field.shape == photo.shape[:2] == (made["side"],)*2 and photo[..., 2].min() == 90
+    np.testing.assert_allclose(field, whole[f["y"]:f["y"]+f["side"], f["x"]:f["x"]+f["side"]], rtol=0, atol=.0006)
+    assert field.shape == photo.shape[:2] == (made["side"],)*2 and np.asarray(photo)[..., 2].min() >= 88
     assert made["spacing_m"] <= 40 and made["width_m"] == pytest.approx(made["side"]*made["spacing_m"], rel=1e-3)
     assert all(c["state"] in ("done", "skipped") for c in ctx.task.snapshot()["checklist"])
     # Asking again brings nothing: every piece is there.
@@ -111,19 +112,19 @@ def test_cancel_keeps_what_arrived(ctx, world, monkeypatch):
 
     def stop(*args):
         answer = good(*args)
-        if len(world["elevation"]) == 2:
+        if len(world["elevation"]) >= 2:
             ctx.task.cancel()
         return answer
 
     monkeypatch.setattr(geography, "_elevation", stop)
     with pytest.raises(Cancelled):
-        region.imported(ctx, **BOX, spacing=40)
-    kept = region.listing(ctx)[0]["progress"]["elevation"]
-    assert 1 <= kept["done"] <= 2
+        region.imported(ctx, **BOX, spacing=40, at_once=2)
+    kept, asked = region.listing(ctx)[0]["progress"]["elevation"], len(world["elevation"])
+    assert kept["done"] == asked in (2, 3)  # the pieces on their way end, and are kept
     monkeypatch.setattr(geography, "_elevation", good)
     ctx.task = Task()
     assert region.imported(ctx, **BOX, spacing=40)["complete"]
-    assert len(world["elevation"]) <= kept["total"]+1
+    assert len(world["elevation"]) == kept["total"]
 
 
 def test_a_piece_past_the_source_joins_without_a_step(ctx, world, monkeypatch):
@@ -178,13 +179,13 @@ def test_the_package_holds_the_measured_heights(ctx, world, packed):
     assert spec["resolution"] == 513 and spec["columns"] == 2
     assert spec["tileSize"]*2 == pytest.approx(made["width_m"], abs=.05)
     assert json.loads(read("unity/city.json"))["frame"]["frame_id"] == spec["frameId"]
-    tiles = {(x, y): np.frombuffer(read(f"unity/tiles/{x}_{y}.r16"), "<u2").reshape(513, 513) for x in (0, 1) for y in (0, 1)}
+    tiles = {(x, y): codes_of(read(f"unity/tiles/{x}_{y}.r16z"), 513) for x in (0, 1) for y in (0, 1)}
     np.testing.assert_array_equal(tiles[0, 0][:, -1], tiles[1, 0][:, 0])
     np.testing.assert_array_equal(tiles[0, 0][-1], tiles[0, 1][0])
     field, _ = region.cropped(ctx, region.load(ctx, made["id"]))
     corner = tiles[1, 1][-1, -1]/65535*spec["height"]+spec["baseY"]
     assert corner == pytest.approx(float(field[-1, -1]), abs=spec["height"]/65535+.01)
-    assert Image.open(io.BytesIO(read("unity/tiles/0_0.png"))).size == (512, 512)
+    assert Image.open(io.BytesIO(read("unity/tiles/0_0.jpg"))).size == (512, 512)
     assert [c["state"] for c in ctx.task.snapshot()["checklist"]] == ["done", "done", "done"]
     legend = json.loads(read("unity/land.json"))
     assert Image.open(io.BytesIO(read("unity/tiles/1_1.land.png"))).size == (legend["resolution"],)*2
@@ -208,14 +209,13 @@ def test_a_package_does_not_wait_for_the_land_classes(ctx, world, monkeypatch):
 def test_the_plan_says_what_it_takes_and_refuses_too_much(ctx):
     oahu = dict(south=21.2, west=-158.32, north=21.75, east=-157.62)
     plan = run(ctx, "plan_region", {**oahu, "spacing": 20, "elevation": "usgs3dep"})
-    assert plan["spacing_m"] <= 20 and plan["width_m"] > 72000 and plan["disk_bytes"] > 1e8
+    assert plan["spacing_m"] <= 20 and plan["width_m"] > 72000 and plan["disk_bytes"] > 1e7
     assert plan["suggestion"]["tiles"] == 16 and not plan["suggestion"]["smooths"]
     with pytest.raises(FeatureError, match="samples a side"):
-        run(ctx, "plan_region", {**oahu, "spacing": 2, "elevation": "usgs3dep"})
+        run(ctx, "plan_region", {**oahu, "north": 22.9, "spacing": 2, "elevation": "usgs3dep"})
     with pytest.raises(FeatureError, match="goes down to"):
         run(ctx, "plan_region", {**oahu, "spacing": 1})
-    with pytest.raises(FeatureError, match="Only the main roads|only the main roads"):
-        region.plan(ctx, 20, -158, 21, -157, spacing=100, content="everything")
+    assert not plan["ask"] and region.plan(ctx, 20, -158, 21, -157, spacing=100, content="everything")["cells"] == 100
 
 
 def test_suggested_tiles_follow_the_area_and_the_source():
@@ -246,7 +246,22 @@ def test_a_preview_keeps_the_width(ctx, world):
     assert small["max_m"] <= made["max_m"] and Image.open(io.BytesIO(__import__("base64").b64decode(small["png"]))).size == (257, 257)
 
 
-def test_the_plan_says_how_much_a_tall_area_distorts(ctx):
+def test_the_plan_says_how_much_an_area_distorts(ctx):
     box = {"west": 130.0, "east": 131.0, "spacing": 500, "content": "none"}
     assert run(ctx, "plan_region", {**box, "south": 35.0, "north": 36.0})["scale_error_percent"] < 1
-    assert 8 < run(ctx, "plan_region", {**box, "south": 31.0, "north": 45.5})["scale_error_percent"] < 14
+    assert region.stretch(31.0, 45.5) > 8 and run(ctx, "plan_region", {**box, "south": 31.0, "north": 45.5})["scale_error_percent"] < .5
+
+
+def test_a_reserve_that_answers_too_much_does_not_hide_the_first_source(ctx, monkeypatch):
+    def slow(*_, **__):
+        raise overture_query.Unavailable("Overture is unavailable: timed out")
+
+    def large():
+        raise FeatureError("Response too large. Select a smaller area.")
+
+    from ymirland import vector_sources
+    monkeypatch.setattr(overture_query, "vectors", slow)
+    monkeypatch.setattr(vector_sources, "attempts", lambda *_: [("osm", "a server", large)])
+    # A ValueError is tried again; a FeatureError would end the piece at once.
+    with pytest.raises(ValueError, match="timed out.*too large"):
+        region.vector_cell(ctx, (35.6, 139.7, 35.7, 139.8), "everything", ("overture", "osm"), 1)

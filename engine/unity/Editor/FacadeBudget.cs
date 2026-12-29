@@ -33,7 +33,7 @@ namespace YmirLand.Editor
             readonly List<(Building owner,List<Vector2[]> rings,float top)> all=new List<(Building,List<Vector2[]>,float)>();
             readonly Dictionary<(int,int),List<int>> cells=new Dictionary<(int,int),List<int>>();
 
-            public Neighbours(IEnumerable<Building> buildings,Func<float,float,Vector3> point,Func<Vector3,float> ground)
+            public Neighbours(IEnumerable<Building> buildings,Func<double,double,Vector3> point,Func<Vector3,float> ground)
             {
                 foreach(var b in buildings)
                 {

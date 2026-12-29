@@ -92,11 +92,15 @@ Successful builds record measured_peak_bytes when available, and error_percent a
 
 `formats` in `build_terrain` adds `height.exr` (one float channel, Y, ZIP), `height.tif` (float, deflate, GeoTIFF scale and origin in local metres, x east and y north), the same two for `mask` and for marked layers, and `terrain.glb` (glTF 2.0, metres, Y up, pictures inside). `manifest.json` gets `glb` with vertices, triangles and picture_side. Code: `ymirland/exchange.py`.
 
-## Unity terrain grid v1
+## Unity terrain grid v2
 
 The optional tiles parameter is 0 (disabled), 1, 2, 4, 8 or 16 tiles per axis. This supplements any engine target. Each tile has 32 to 4096 intervals per side, rounded to the nearest power of two by overall interval count. When necessary the cropped domain is bilinearly resampled once before splitting. All tiles include their last row and column. A 513-wide field divided four ways yields 129 samples per tile.
 
 unity/terrain.json describes columns, rows, resolution, tileSize, originX, originZ, baseY, height and spacing in local metres. Optional colorResolution (2–4097, a power of two since large-terrains so that engines can compress the picture with mip levels) gives the side of each tile PNG when it differs from resolution: a plain photo over the relief (surfaceYL fed by textureFile at 100%, no mask) keeps its native resolution in base-color.png (up to 8193 px, manifest base_color_side) and in the tile colours, whose edge texels are shared like the height samples. Its credits mirror the project sources. Tile files in unity/tiles are named column_row from the northwest corner, with column increasing east and row increasing south. R16 is little-endian unsigned row-major from north to south. Absolute height is baseY + code × height / 65535. PNG is the corresponding RGB base colour. Unity flips height rows on import. The root is at the southwest corner with X east and Z north. Each tile uses a TerrainLayer with half-texel offset to align the edge samples.
+
+### Version 2
+
+terrain.json has version 2 and encoding uint16-differences-deflate. unity/tiles/column_row.r16z replaces the R16: each row holds the difference to the sample at the left, the row above is subtracted from that, both modulo 65536; the signed results are folded (0, -1, 1, -2 become 0, 1, 2, 3), all low bytes come before all high bytes, and the whole is raw deflate. picture is png or jpg (jpg only for regions, quality 95, no chroma reduction). sea lists the tiles, as column_row, that are written with seaResolution samples and seaColorResolution pixels a side instead of the common ones. Version 1 has plain R16 and PNG in every tile; the importer reads both.
 
 ### Streamed refinement
 

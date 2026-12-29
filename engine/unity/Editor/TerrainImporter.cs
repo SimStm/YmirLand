@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Threading.Tasks;
 using UnityEditor;
 using UnityEngine;
 
@@ -14,7 +15,16 @@ namespace YmirLand.Editor
             public bool worldMode, fullCell;
             public int cellX, cellSouth, cellWidth;
             public float tileSize, originX, originZ, baseY, height;
-            public string rowOrder, encoding, frameId;
+            public string rowOrder, encoding, frameId, picture;
+            public string[] sea;   // tiles of open sea, as "column_row": they have fewer samples
+            public int seaResolution, seaColorResolution;
+
+            public bool Packed => version > 1;
+            public string Heights => Packed ? ".r16z" : ".r16";
+            public string Picture => version > 1 && picture == "jpg" ? ".jpg" : ".png";
+            public bool Sea(string id) => sea != null && Array.IndexOf(sea, id) >= 0;
+            public int Samples(string id) => Sea(id) ? seaResolution : resolution;
+            public int Colours(string id) => Sea(id) ? seaColorResolution : colorResolution > 0 ? colorResolution : resolution;
         }
 
         [MenuItem("Tools/YmirLand/Import Terrain Grid...")]
@@ -122,42 +132,54 @@ namespace YmirLand.Editor
 
         static void Check(GridSpec s, string folder)
         {
-            if (s == null || s.version != 1 || s.columns < 1 || s.columns > 16 || s.rows < 1 || s.rows > 16 ||
-                s.rowOrder != "north-to-south" || s.encoding != "uint16-le" ||
+            if (s == null || s.version < 1 || s.version > 2 || s.columns < 1 || s.columns > 16 || s.rows < 1 || s.rows > 16 ||
+                s.rowOrder != "north-to-south" || s.encoding != (s.Packed ? "uint16-differences-deflate" : "uint16-le") ||
                 s.resolution < 33 || s.resolution > 4097 || !Mathf.IsPowerOfTwo(s.resolution - 1) ||
                 !Valid(s.tileSize) || s.tileSize <= 0 || !Valid(s.height) || s.height <= 0 ||
                 !Valid(s.originX) || !Valid(s.originZ) || !Valid(s.baseY) ||
                 s.colorResolution != 0 && (s.colorResolution < 2 || s.colorResolution > 4097))
-                throw new InvalidDataException("Invalid YmirLand terrain.json");
-            int n = s.resolution;
-            var above = new byte[s.columns][];
+                throw new InvalidDataException(s != null && s.version > 2 ? "This export needs a newer version of the YmirLand package. It comes with one, in its Package folder." : "Invalid YmirLand terrain.json");
+            if (s.sea != null && s.sea.Length > 0 && (s.seaResolution < 33 || s.seaResolution > s.resolution || (s.resolution - 1) % (s.seaResolution - 1) != 0 || s.seaColorResolution < 2 || s.seaColorResolution > 4097))
+                throw new InvalidDataException("Invalid sea tiles in terrain.json");
+            // Every border, at the samples both sides have. A few tiles are read side by side.
+            var souths = new ushort[s.columns][];
             for (int row = 0; row < s.rows; row++)
             {
-                byte[] left = null;
-                for (int x = 0; x < s.columns; x++)
+                var norths = new ushort[s.columns][]; var wests = new ushort[s.columns][]; var easts = new ushort[s.columns][]; var ends = new ushort[s.columns][];
+                int line = row;
+                try
                 {
-                    string prefix = Path.Combine(folder, $"{x}_{row}");
-                    if (new FileInfo(prefix + ".r16").Length != n * n * 2 || !File.Exists(prefix + ".png"))
-                        throw new InvalidDataException($"Missing texture or invalid data for tile {x}, {row}");
-                    byte[] data = File.ReadAllBytes(prefix + ".r16");
-                    for (int i = 0; i < n * 2; i++)
+                    Parallel.For(0, s.columns, new ParallelOptions { MaxDegreeOfParallelism = 4 }, x =>
                     {
-                        int offset = (i / 2) * n * 2 + i % 2;
-                        if ((row > 0 && above[x][i] != data[i]) ||
-                            (x > 0 && left[offset + 2 * (n - 1)] != data[offset]))
-                            throw new InvalidDataException($"Mismatched height border at {x}, {row}");
-                    }
-                    left = data;
-                    above[x] = new byte[n * 2];
-                    Array.Copy(data, data.Length - n * 2, above[x], 0, n * 2);
+                        string id = $"{x}_{line}", prefix = Path.Combine(folder, id);
+                        if (!File.Exists(prefix + s.Heights) || !File.Exists(prefix + s.Picture))
+                            throw new InvalidDataException($"Missing texture or heights for tile {x}, {line}");
+                        int n = s.Samples(id);
+                        var codes = TileSamples.Open(prefix + s.Heights, n, s.Packed);
+                        ushort[] Take(int first, int step) { var part = new ushort[n]; for (int k = 0; k < n; k++) part[k] = codes[first + k * step]; return part; }
+                        norths[x] = Take(0, 1); ends[x] = Take((n - 1) * n, 1); wests[x] = Take(0, n); easts[x] = Take(n - 1, n);
+                    });
                 }
+                catch (AggregateException e) { throw e.InnerException is InvalidDataException ? e.InnerException : e; }
+                for (int x = 0; x < s.columns; x++)
+                    if (row > 0 && !Meet(souths[x], norths[x]) || x > 0 && !Meet(easts[x - 1], wests[x]))
+                        throw new InvalidDataException($"Mismatched height border at {x}, {row}");
+                souths = ends;
             }
+        }
+
+        static bool Meet(ushort[] one, ushort[] two)
+        {
+            int few = Mathf.Min(one.Length, two.Length) - 1, a = (one.Length - 1) / few, b = (two.Length - 1) / few;
+            for (int k = 0; k <= few; k++) if (one[k * a] != two[k * b]) return false;
+            return true;
         }
 
         static ImportJob.Stage[] Stages(GridSpec spec)
         {
             // A tile has a fixed cost and one that grows with its samples.
             double side = spec.colorResolution > 0 ? spec.colorResolution : spec.resolution, tiles = (double)spec.columns * spec.rows;
+            if (spec.sea != null) tiles -= spec.sea.Length * .9;
             return new[] {
                 new ImportJob.Stage("Pictures", "pictures", tiles * (1 + side * side * .4e-6), .05),
                 new ImportJob.Stage("Heights", "heights", tiles * (1 + (double)spec.resolution * spec.resolution * .4e-6), .2)
@@ -180,7 +202,7 @@ namespace YmirLand.Editor
         {
             // The settings go in while the files are tiny blanks, so each real picture is compressed once.
             var small = new Texture2D(4, 4, TextureFormat.RGB24, false);
-            byte[] blank = small.EncodeToPNG();
+            byte[] blank = paths.Length > 0 && paths[0].EndsWith(".jpg") ? small.EncodeToJPG() : small.EncodeToPNG();
             UnityEngine.Object.DestroyImmediate(small);
             Batch(() => {
                 foreach (string path in paths)
@@ -223,7 +245,7 @@ namespace YmirLand.Editor
             double step = Math.Pow(2, Math.Floor(Math.Log(far, 2)) - 23);
             float Round(float v) => (float)(Math.Round(v / step) * step);
             float size = Round(s.tileSize);
-            if (Math.Abs((double)size - s.tileSize) * most > .05) return;   // the roads and buildings keep their own metres
+            if (Math.Abs((double)size - s.tileSize) * most > Math.Max(.05, side * 1e-6)) return;   // the roads and buildings keep their own metres
             s.tileSize = size; s.originX = Round(s.originX); s.originZ = Round(s.originZ);
         }
 
@@ -252,12 +274,11 @@ namespace YmirLand.Editor
                 grid.columns = spec.columns;
                 grid.rows = spec.rows;
                 grid.tiles = new Terrain[grid.rows * grid.columns];
-                int n = spec.resolution;
                 var ids = new string[grid.tiles.Length];
                 for (int i = 0; i < ids.Length; i++) ids[i] = $"{i % grid.columns}_{i / grid.columns}";
                 job.Begin("pictures");
-                Colours(Array.ConvertAll(ids, i => Path.Combine(folder, i + ".png")),
-                    Array.ConvertAll(ids, i => $"{output}/Color_{i}.png"));
+                Colours(Array.ConvertAll(ids, i => Path.Combine(folder, i + spec.Picture)),
+                    Array.ConvertAll(ids, i => $"{output}/Color_{i}{spec.Picture}"));
                 job.Begin("heights");
                 void Tile(int index)
                 {
@@ -265,13 +286,13 @@ namespace YmirLand.Editor
                     string id = ids[index];
                     job.Step((double)index / grid.tiles.Length);
                     string source = Path.Combine(folder, id);
-                    var codes = new ushort[n * n];
-                    Buffer.BlockCopy(File.ReadAllBytes(source + ".r16"), 0, codes, 0, n * n * 2);
+                    int n = spec.Samples(id);
+                    var codes = TileSamples.Open(source + spec.Heights, n, spec.Packed);
                     var values = new float[n, n];
                     for (int y = 0; y < n; y++)
                     for (int u = 0; u < n; u++) values[n - 1 - y, u] = codes[y * n + u] / 65535f;
-                    int m = spec.colorResolution > 0 ? spec.colorResolution : n;
-                    var texture = AssetDatabase.LoadAssetAtPath<Texture2D>($"{output}/Color_{id}.png");
+                    int m = spec.Colours(id);
+                    var texture = AssetDatabase.LoadAssetAtPath<Texture2D>($"{output}/Color_{id}{spec.Picture}");
                     if (!texture || texture.width != m || texture.height != m) throw new InvalidDataException($"Invalid texture {id}");
                     float cell = spec.tileSize / (m - 1); // colour texels sit on their own grid, shared at tile edges
                     var layer = new TerrainLayer {

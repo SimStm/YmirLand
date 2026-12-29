@@ -145,6 +145,19 @@ namespace YmirLand.Editor
 
         public static bool ArcadeRoadsInstalled => ArcadeRead!=null && ArcadeCreate!=null && (ArcadeImport!=null || ArcadeSettings!=null);
 
+        /// <summary>Metres between the outermost roads, on the longer side.</summary>
+        static double Spread(City city)
+        {
+            double west=double.MaxValue, east=double.MinValue, north=double.MaxValue, south=double.MinValue;
+            foreach(var road in city.roads)
+                if(road?.xyz!=null) for(int i=0;i+2<road.xyz.Length;i+=3)
+                {
+                    west=Math.Min(west,road.xyz[i]); east=Math.Max(east,road.xyz[i]);
+                    north=Math.Min(north,road.xyz[i+2]); south=Math.Max(south,road.xyz[i+2]);
+                }
+            return Math.Max(east-west,south-north);
+        }
+
         static GameObject ArcadeNetwork(string path,City city,TerrainGrid grid,float width,float depth)
         {
             if(grid.roadNetwork)
@@ -155,6 +168,8 @@ namespace YmirLand.Editor
                     Debug.LogWarning("YmirLand: the roads shape the terrain, and buildings or trees imported before them stay at the old height. Import roads first.");
                     break;
                 }
+            if(Spread(city)>120000)
+                Debug.LogWarning("YmirLand: the roads of this map spread over more than 120 km, and the road network keeps positions in single precision: steps of 6 cm at 800 km from its centre. Export a city as its own area, or turn off "+ArcadeRoadsMenu.Replace("/"," > ")+" for roads that keep their centimetres.");
             Undo.IncrementCurrentGroup();
             int group=Undo.GetCurrentGroup();
             // The asset places the map on the corner of every active terrain: only this grid may count.
@@ -165,7 +180,7 @@ namespace YmirLand.Editor
             {
                 foreach(var t in others) t.enabled=false;
                 var map=ArcadeRead.Invoke(null,new object[]{File.ReadAllText(path)});
-                Stretch(map,width/city.frame.width_m,depth/city.frame.depth_m);
+                Stretch(map,(float)(width/city.frame.width_m),(float)(depth/city.frame.depth_m));
                 network=(Component)ArcadeCreate.Invoke(null,null);
                 if(network.GetType().GetField("terrains")?.GetValue(network) is List<Terrain> own) own.AddRange(grid.tiles);
                 foreach(var t in grid.tiles)

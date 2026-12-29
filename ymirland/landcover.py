@@ -82,7 +82,7 @@ def cover(ctx, lats, lons, read=None):
     south = (np.floor(lats/CELL)*CELL).astype(int)
     west = (np.floor(lons/CELL)*CELL).astype(int)
     cells = [(int(a), int(o)) for a in np.unique(south) for o in np.unique(west)]
-    if len(cells) > 40:
+    if len(cells) > 600:
         raise FeatureError("Area too large for the land classes.")
 
     def fetch(url, offset, length, missing=False):
@@ -180,14 +180,40 @@ def mercator(zoom, x, y, side, size):
 def sample(grid, size):
     """The nearest values of a square grid, ``size`` a side, corners on corners. A strip at a time: it may be on disk."""
     at = np.linspace(0, len(grid)-1, size).round().astype(int)
+    if hasattr(grid, "pick"):
+        return grid.pick(at, at)
     return np.stack([np.asarray(grid[k])[at] for k in at])
 
 
-def classes(ctx, zoom, x, y, field, photo, spacing, size, read=None):
-    """The map of a square of map pixels: ``size`` samples a side over ``field`` (metres, ``spacing`` apart)."""
+def drawn_cover(ctx, on, size, read=None):
+    """``cover`` on the square of a region that has a map of its own (``local.py``): read along the parallels, then the
+    nearest code of every sample."""
+    from .local import Local
+    drawn = Local(on["lat"], on["lon"], on["k"])
+    at = (np.arange(size)+.5)*(on["side_m"]/size)
+    edge = np.concatenate([at, at, np.full(size, 0.), np.full(size, on["side_m"])])
+    down = np.concatenate([np.full(size, 0.), np.full(size, on["side_m"]), at, at])
+    lat, lon = drawn.inverse(on["west"]+edge, on["north"]-down)
+    top, bottom, left, right = lat.max(), lat.min(), lon.min(), lon.max()
+    pad = on["side_m"]/size/111320
+    lats = np.arange(top+pad, bottom-2*pad, -pad)
+    step = pad/max(.1, math.cos(math.radians(on["lat"])))
+    lons = np.arange(left-step, right+2*step, step)
+    codes = cover(ctx, lats, (lons+180) % 360-180, read)
+    out = np.empty((size, size), np.uint8)
+    for start in range(0, size, 256):
+        lat, lon = drawn.inverse(on["west"]+at, (on["north"]-at[start:start+256])[:, None])
+        out[start:start+256] = codes[((lats[0]-lat)/pad).round().astype(int).clip(0, len(lats)-1),
+                                     ((lon-lons[0])/step).round().astype(int).clip(0, len(lons)-1)]
+    return out
+
+
+def classes(ctx, zoom, x, y, field, photo, spacing, size, read=None, on=None):
+    """The map of a square of map pixels: ``size`` samples a side over ``field`` (metres, ``spacing`` apart).
+    ``on``: the map of its own that a very tall region is drawn on."""
     if not 2 <= size <= MOST:
         raise FeatureError(f"The land classes have from 2 to {MOST} samples a side.")
-    codes = cover(ctx, *mercator(zoom, x, y, len(field), size), read)
+    codes = drawn_cover(ctx, on, size, read) if on else cover(ctx, *mercator(zoom, x, y, len(field), size), read)
     return refine(codes, sample(field, size), spacing*(len(field)-1)/(size-1), None if photo is None else sample(photo, size))
 
 

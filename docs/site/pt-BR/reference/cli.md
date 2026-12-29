@@ -906,7 +906,7 @@ ymirland-cli extract-area --south -23.56 --west -46.64 --north -23.54 --east -46
 **Planejar região grande.** O que uma área grande vai exigir antes de começar: amostras, pedaços, download, disco e tempo, e os blocos da Unity que combinam com ela. Nada é baixado. Só leitura (não muda nada).
 
 ```text
-ymirland-cli plan-region [-h] [--south SOUTH] [--west WEST] [--north NORTH] [--east EAST] [--spacing SPACING] [--elevation ELEVATION] [--imagery IMAGERY] [--imagery-detail IMAGERY_DETAIL] [--content {none,main_roads,roads,everything}]
+ymirland-cli plan-region [-h] [--south SOUTH] [--west WEST] [--north NORTH] [--east EAST] [--spacing SPACING] [--elevation ELEVATION] [--imagery IMAGERY] [--imagery-detail IMAGERY_DETAIL] [--content {none,highways,arterials,main_roads,streets,roads,everything}] [--min-road-width MIN_ROAD_WIDTH] [--at-once AT_ONCE]
 ```
 
 | Argumento | Tipo | Descrição |
@@ -919,7 +919,9 @@ ymirland-cli plan-region [-h] [--south SOUTH] [--west WEST] [--north NORTH] [--e
 | `--elevation` | string | Fonte do relevo, como em extract_area. O Terrarium completa os pedaços que ela não alcança. custom:<id>: uma fonte que você adicionou (veja list_sources). (valores: `terrarium`, `copernicus`, `usgs3dep`, `ahn`, `ign`, `nrw`, `bavaria`, `maptiler`, `opentopography`; padrão: `terrarium`) |
 | `--imagery` | string | Fonte da imagem, como em extract_area. O eox completa os pedaços que ela não alcança. custom:<id>: uma fonte que você adicionou (veja list_sources). (valores: `eox`, `sentinel2`, `naip`, `pdok`, `ign_ortho`, `nrw_dop`, `bavaria_dop`, `geosampa`, `maptiler`; padrão: `eox`) |
 | `--imagery-detail` | integer | Níveis extras de zoom da imagem sobre o do relevo (cada um dobra o lado da textura). (padrão: `0`; 0–3) |
-| `--content` | string | O que vem sobre o relevo: none (nada); main_roads (de rodovia a terciária); roads (todas as ruas); everything (também prédios, água e uso do solo). (valores: `none`, `main_roads`, `roads`, `everything`; padrão: `main_roads`) |
+| `--content` | string | O que vem sobre o relevo: none (nada); highways (rodovias); arterials (também as vias primárias); main_roads (de rodovia a terciária); streets (todas as ruas, sem as de serviço de estacionamentos e becos); roads (todas as ruas); everything (também prédios, água e uso do solo). (valores: `none`, `highways`, `arterials`, `main_roads`, `streets`, `roads`, `everything`; padrão: `main_roads`) |
+| `--min-road-width` | number | Ruas mais estreitas que isto, em metros, ficam de fora. A maioria não tem largura no mapa: a dela é estimada pelas faixas ou pela classe. Zero mantém todas. (padrão: `0`; 0–30) |
+| `--at-once` | integer | Pedaços pedidos ao mesmo tempo, de relevo, imagem e ruas (ruas: no máximo 12). Mais é mais rápido, mas pode trazer mais erros. (padrão: `5`; 1–50) |
 
 Exemplo:
 
@@ -929,10 +931,10 @@ ymirland-cli plan-region --south 21.2 --west -158.32 --north 21.75 --east -157.6
 
 ### `import-region` {#import-region}
 
-**Importar região grande.** Traz uma área de dezenas de quilômetros em pedaços, com até 16.385 amostras medidas por lado, e guarda na pasta do app. Depois de uma falha ou de um cancelamento, o mesmo pedido continua de onde parou. Muda arquivos.
+**Importar região grande.** Traz uma área de dezenas de quilômetros em pedaços, com até 65.537 amostras por lado, e guarda na pasta do app. Depois de uma falha ou de um cancelamento, o mesmo pedido continua de onde parou. Muda arquivos.
 
 ```text
-ymirland-cli import-region [-h] [--south SOUTH] [--west WEST] [--north NORTH] [--east EAST] [--spacing SPACING] [--elevation ELEVATION] [--imagery IMAGERY] [--imagery-detail IMAGERY_DETAIL] [--content {none,main_roads,roads,everything}] [--name NAME] [--vector-sources LIST]
+ymirland-cli import-region [-h] [--south SOUTH] [--west WEST] [--north NORTH] [--east EAST] [--spacing SPACING] [--elevation ELEVATION] [--imagery IMAGERY] [--imagery-detail IMAGERY_DETAIL] [--content {none,highways,arterials,main_roads,streets,roads,everything}] [--min-road-width MIN_ROAD_WIDTH] [--at-once AT_ONCE] [--name NAME] [--vector-sources LIST] [--tries TRIES] [--confirmed | --no-confirmed]
 ```
 
 | Argumento | Tipo | Descrição |
@@ -945,9 +947,13 @@ ymirland-cli import-region [-h] [--south SOUTH] [--west WEST] [--north NORTH] [-
 | `--elevation` | string | Fonte do relevo, como em extract_area. O Terrarium completa os pedaços que ela não alcança. custom:<id>: uma fonte que você adicionou (veja list_sources). (valores: `terrarium`, `copernicus`, `usgs3dep`, `ahn`, `ign`, `nrw`, `bavaria`, `maptiler`, `opentopography`; padrão: `terrarium`) |
 | `--imagery` | string | Fonte da imagem, como em extract_area. O eox completa os pedaços que ela não alcança. custom:<id>: uma fonte que você adicionou (veja list_sources). (valores: `eox`, `sentinel2`, `naip`, `pdok`, `ign_ortho`, `nrw_dop`, `bavaria_dop`, `geosampa`, `maptiler`; padrão: `eox`) |
 | `--imagery-detail` | integer | Níveis extras de zoom da imagem sobre o do relevo (cada um dobra o lado da textura). (padrão: `0`; 0–3) |
-| `--content` | string | O que vem sobre o relevo: none (nada); main_roads (de rodovia a terciária); roads (todas as ruas); everything (também prédios, água e uso do solo). (valores: `none`, `main_roads`, `roads`, `everything`; padrão: `main_roads`) |
+| `--content` | string | O que vem sobre o relevo: none (nada); highways (rodovias); arterials (também as vias primárias); main_roads (de rodovia a terciária); streets (todas as ruas, sem as de serviço de estacionamentos e becos); roads (todas as ruas); everything (também prédios, água e uso do solo). (valores: `none`, `highways`, `arterials`, `main_roads`, `streets`, `roads`, `everything`; padrão: `main_roads`) |
+| `--min-road-width` | number | Ruas mais estreitas que isto, em metros, ficam de fora. A maioria não tem largura no mapa: a dela é estimada pelas faixas ou pela classe. Zero mantém todas. (padrão: `0`; 0–30) |
+| `--at-once` | integer | Pedaços pedidos ao mesmo tempo, de relevo, imagem e ruas (ruas: no máximo 12). Mais é mais rápido, mas pode trazer mais erros. (padrão: `5`; 1–50) |
 | `--name` | string | Nome da região. (padrão: `Region`) |
 | `--vector-sources` | list of string | Fontes de ruas e prédios, em ordem. osm só é consultado para everything em até 4 células de 0,1 grau: os servidores públicos dele não são para listas longas. (padrão: `['overture', 'osm']`) |
+| `--tries` | integer | Vezes que um pedaço é pedido antes de contar como falha. Muitas tentativas podem fazer o provedor dos dados bloquear o IP por um tempo. (padrão: `3`; 1–20) |
+| `--confirmed` | boolean | Continuar mesmo que as ruas exijam mais de 64 consultas a um servidor público. plan_region diz quantas (cells) e quanto demora (cells_seconds). Pergunte antes à pessoa. (padrão: `false`) |
 
 Exemplo:
 

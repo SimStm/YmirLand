@@ -17,13 +17,13 @@ namespace YmirLand.Editor
         {
             readonly TerrainGrid grid; readonly Dictionary<int,float[,]> read=new Dictionary<int,float[,]>();
             public readonly int n;
-            public Sheet(TerrainGrid grid) { this.grid=grid; n=grid.tiles[0].terrainData.heightmapResolution; }
+            public Sheet(TerrainGrid grid) { this.grid=grid; n=grid.Samples; }
             public float[,] this[int tile]
             {
                 get
                 {
                     if(read.TryGetValue(tile,out var known)) return known;
-                    var data=grid.tiles[tile].terrainData; var values=data.GetHeights(0,0,n,n); float tall=data.size.y, low=grid.transform.position.y;
+                    var data=grid.tiles[tile].terrainData; var values=TileSamples.Read(data,n); float tall=data.size.y, low=grid.transform.position.y;
                     Parallel.For(0,n,y=> { for(int x=0;x<n;x++) values[y,x]=values[y,x]*tall+low; });
                     return read[tile]=values;
                 }
@@ -51,7 +51,7 @@ namespace YmirLand.Editor
             }
         }
 
-        public static float Spacing(TerrainGrid grid) => grid.tiles[0].terrainData.size.x/(grid.tiles[0].terrainData.heightmapResolution-1);
+        public static float Spacing(TerrainGrid grid) => grid.tiles[0].terrainData.size.x/(grid.Samples-1);
 
         /// <summary>Lowest and highest ground, in meters of the world.</summary>
         public static Vector2 Extremes(TerrainGrid grid)
@@ -102,7 +102,7 @@ namespace YmirLand.Editor
         /// <summary>Lays a heightmap over the rectangle of the chosen tiles. values: rows from south to north, in meters.</summary>
         public static void Replace(TerrainGrid grid,ICollection<int> tiles,float[,] values,float fade)
         {
-            int n=grid.tiles[0].terrainData.heightmapResolution, left=tiles.Min(t=>t%grid.columns), right=tiles.Max(t=>t%grid.columns),
+            int n=grid.Samples, left=tiles.Min(t=>t%grid.columns), right=tiles.Max(t=>t%grid.columns),
                 bottom=tiles.Min(t=>grid.rows-1-t/grid.columns), top=tiles.Max(t=>grid.rows-1-t/grid.columns);
             int h=values.GetLength(0), w=values.GetLength(1);
             Change(grid,tiles,fade,"Replace heights",(_,other)=>other,tile=>
@@ -187,7 +187,7 @@ namespace YmirLand.Editor
                 var values=made[t];
                 Parallel.For(0,n,y=> { for(int x=0;x<n;x++) values[y,x]=Mathf.Clamp01((values[y,x]-floor)/tall); });
                 var data=grid.tiles[t].terrainData;
-                data.SetHeights(0,0,values); EditorUtility.SetDirty(data);
+                TileSamples.Write(data,n,values); EditorUtility.SetDirty(data);
                 made[t]=null;
             }
             Weld(grid,0,false);
@@ -206,7 +206,7 @@ namespace YmirLand.Editor
             {
                 found.borders++;
                 var one=Edge(a,east,true); var two=Edge(b,east,false);
-                float worst=one.Length!=two.Length?float.PositiveInfinity:one.Zip(two,(x,y)=>Mathf.Abs(x-y)).Max();
+                float worst=Apart(one,two);
                 if(worst>0) found.open++;
                 found.worst=Mathf.Max(found.worst,worst);
                 var p=Paint(a,east,true); var q=Paint(b,east,false);
@@ -214,6 +214,13 @@ namespace YmirLand.Editor
                     for(int i=0;i<p.GetLength(0);i++) for(int j=0;j<p.GetLength(1);j++) for(int k=0;k<p.GetLength(2);k++) found.paint=Mathf.Max(found.paint,Mathf.Abs(p[i,j,k]-q[i,j,k]));
             });
             return found;
+        }
+
+        /// <summary>The largest step along a border, at the samples both sides have.</summary>
+        static float Apart(float[] one,float[] two)
+        {
+            int few=Mathf.Min(one.Length,two.Length)-1, a=(one.Length-1)/few, b=(two.Length-1)/few;
+            return Enumerable.Range(0,few+1).Max(k=>Mathf.Abs(one[k*a]-two[k*b]));
         }
 
         static void Borders(TerrainGrid grid,Action<Terrain,Terrain,bool> visit)
@@ -243,8 +250,8 @@ namespace YmirLand.Editor
         public static int Weld(TerrainGrid grid,float fade,bool record=true)
         {
             Free(grid);
-            int n=grid.tiles[0].terrainData.heightmapResolution;
-            if(grid.tiles.Any(t=>t.terrainData.heightmapResolution!=n || t.terrainData.size!=grid.tiles[0].terrainData.size)) throw new InvalidDataException("The tiles have different sizes or numbers of samples.");
+            int n=grid.Samples;
+            if(grid.tiles.Any(t=>(n-1)%(t.terrainData.heightmapResolution-1)!=0 || t.terrainData.size!=grid.tiles[0].terrainData.size)) throw new InvalidDataException("The tiles have different sizes or numbers of samples.");
             var seams=Check(grid);
             if(seams.open==0 && seams.paint<1.5f/255) { grid.Connect(); return 0; }
             if(record) GridHistory.Record(grid,grid.tiles,"Weld seams");
@@ -253,25 +260,27 @@ namespace YmirLand.Editor
             // The agreed height of every point on a line between tiles: the mean of the two or four tiles that share it.
             float Shared(int gx,int gy)
             {
-                float sum=0; int count=0;
+                float sum=0, guess=0; int count=0, guesses=0;
                 for(int dy=0;dy<2;dy++) for(int dx=0;dx<2;dx++)
                 {
                     int col=(gx-dx)<0?-1:(gx-dx)/(n-1), row=(gy-dy)<0?-1:(gy-dy)/(n-1);
                     if(dx==1 && gx%(n-1)!=0 || dy==1 && gy%(n-1)!=0 || col<0 || row<0 || col>=grid.columns || row>=grid.rows) continue;
-                    sum+=edges[(grid.rows-1-row)*grid.columns+col].At(gx-col*(n-1),gy-row*(n-1)); count++;
+                    var side=edges[(grid.rows-1-row)*grid.columns+col]; int x=gx-col*(n-1), y=gy-row*(n-1);
+                    if(side.Knows(x,y)) { sum+=side.At(x,y); count++; } else { guess+=side.At(x,y); guesses++; }
                 }
-                return sum/count;
+                return count>0?sum/count:guess/guesses;   // between the few samples of a sea tile, its neighbour knows better
             }
             for(int t=0;t<grid.tiles.Length;t++) edges[t]=new Rim(grid.tiles[t].terrainData,n);
             for(int t=0;t<grid.tiles.Length;t++)
             {
                 int column=t%grid.columns, up=grid.rows-1-t/grid.columns;
                 var rim=edges[t];
-                float[] Off(Func<int,(int x,int y)> place) => Enumerable.Range(0,n).Select(k=> { var p=place(k); return Shared(column*(n-1)+p.x,up*(n-1)+p.y)-rim.At(p.x,p.y); }).ToArray();
+                float[] Off(Func<int,(int x,int y)> place) => Enumerable.Range(0,n).Select(k=> { var p=place(k); return !rim.Knows(p.x,p.y)?0:Shared(column*(n-1)+p.x,up*(n-1)+p.y)-rim.At(p.x,p.y); }).ToArray();
                 var west=Off(k=>(0,k)); var east=Off(k=>(n-1,k)); var south=Off(k=>(k,0)); var north=Off(k=>(k,n-1));
                 if(west.Concat(east).Concat(south).Concat(north).All(v=>v==0)) continue;
                 changed++;
-                var data=grid.tiles[t].terrainData; var values=data.GetHeights(0,0,n,n);
+                if(rim.few) { rim.few=false; west=Off(k=>(0,k)); east=Off(k=>(n-1,k)); south=Off(k=>(k,0)); north=Off(k=>(k,n-1)); rim.few=true; }
+                var data=grid.tiles[t].terrainData; var values=TileSamples.Read(data,n);
                 Parallel.For(0,n,y=>
                 {
                     for(int x=0;x<n;x++)
@@ -290,7 +299,7 @@ namespace YmirLand.Editor
                     values[k,0]=Shared(column*(n-1),up*(n-1)+k); values[k,n-1]=Shared((column+1)*(n-1),up*(n-1)+k);
                     values[0,k]=Shared(column*(n-1)+k,up*(n-1)); values[n-1,k]=Shared(column*(n-1)+k,(up+1)*(n-1));
                 }
-                data.SetHeights(0,0,values); EditorUtility.SetDirty(data);
+                TileSamples.Write(data,n,values); EditorUtility.SetDirty(data);
             }
             edges.Clear();
             Borders(grid,(a,b,east)=>
@@ -311,8 +320,17 @@ namespace YmirLand.Editor
         /// <summary>The four borders of a tile as they were before the weld, from 0 to 1.</summary>
         sealed class Rim
         {
-            readonly float[,] west, east, south, north; readonly int n;
-            public Rim(TerrainData data,int n) { this.n=n; west=data.GetHeights(0,0,1,n); east=data.GetHeights(n-1,0,1,n); south=data.GetHeights(0,0,n,1); north=data.GetHeights(0,n-1,n,1); }
+            readonly float[,] west, east, south, north; readonly int n, step; public bool few;
+            public Rim(TerrainData data,int n)
+            {
+                this.n=n; step=(n-1)/(data.heightmapResolution-1); few=step>1;
+                if(!few) { west=data.GetHeights(0,0,1,n); east=data.GetHeights(n-1,0,1,n); south=data.GetHeights(0,0,n,1); north=data.GetHeights(0,n-1,n,1); return; }
+                var all=TileSamples.Read(data,n);
+                west=new float[n,1]; east=new float[n,1]; south=new float[1,n]; north=new float[1,n];
+                for(int k=0;k<n;k++) { west[k,0]=all[k,0]; east[k,0]=all[k,n-1]; south[0,k]=all[0,k]; north[0,k]=all[n-1,k]; }
+            }
+            /// <summary>Whether the tile has a sample of its own here.</summary>
+            public bool Knows(int x,int y) => !few || x%step==0 && y%step==0;
             public float At(int x,int y) => x==0?west[y,0]:x==n-1?east[y,0]:y==0?south[0,x]:north[0,x];
         }
         static readonly Dictionary<int,Rim> edges=new Dictionary<int,Rim>();

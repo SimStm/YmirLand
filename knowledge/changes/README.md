@@ -11,4 +11,6 @@ tags: [changes, index]
 
 | Date | Bundle |
 | --- | --- |
+| 2026-12-29 | [`small-on-disk`](./2026-12-29/small-on-disk/README.md) |
+| 2026-12-29 | [`whole-countries`](./2026-12-29/whole-countries/README.md) |
 | 2026-12-20 | [`initial-boilerplate`](./2026-12-20/initial-boilerplate/README.md) |

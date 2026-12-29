@@ -70,6 +70,7 @@ Keep the credits that come in `city.json`, including OpenStreetMap, when you pub
 - Meshes overlap at crossings, and there are no traffic rules.
 - Bridges and tunnels are left out.
 - Moving the points of a spline does not rebuild its mesh.
+- From 50,000 stretches on, as in a whole country, the streets are joined by tile and pavement and have no splines. One object for each would need more memory than most computers have.
 
 The package installs Unity Splines 2.9.2.
 

@@ -52,7 +52,7 @@ In this picture the tiles were moved apart by hand. Neighbours share the same he
 - **Procedural detail** appears when the tiles have at least twice the samples of the terrain.
 - The same seed gives the same detail.
 - Only the Unity tiles get finer. The other files of the ZIP keep the resolution of the project.
-- The largest grid has 32,769 samples per side. Test a small one first: Unity needs memory for all the tiles. A grid of 16,385 per side, in 4 × 4 tiles of 4097, took 49 seconds to import and 655 MB in the project.
+- The largest grid has 65,537 samples per side. Test a small one first: Unity needs memory for all the tiles. A grid of 16,385 per side, in 4 × 4 tiles of 4097, took 49 seconds to import and 655 MB in the project.
 - A real place larger than a neighbourhood comes with its own detail: see [Large regions](../maps/regions.md).
 
 ## Connect independently exported regions {#world}
@@ -112,6 +112,7 @@ From an editor script: `Ground.Dress(grid, Ground.Kind.Landscape)` and `Ground.R
 | What you see | Why | Fix |
 | --- | --- | --- |
 | **Tools → YmirLand** is missing | the package is not installed, or the project has a compile error | install it from disk and check the Console |
+| "Invalid YmirLand terrain.json", or "needs a newer version" | the export is newer than the installed package | install the package of that export: `unity/Package/package.json` |
 | Lines between tiles | the tiles lost their neighbours | click **Reconnect Terrains** on the grid |
 | "The roads already shaped and painted this terrain" | ground textures come before the streets | undo or delete the streets, choose the textures, import the streets again |
 | "Missing texture in the package", or no **Ymir/Terrain** shader | exports of YmirLand 1.0.0 left the shaders and the ground textures out of the package | install the package of a newer export or of the releases page |

@@ -110,6 +110,8 @@ namespace YmirLand.Editor
                     world.loadDistance=options.loadDistance>0?options.loadDistance:Mathf.Clamp(made.tileSize*1.5f,1000,6000);
                     world.margin=Mathf.Min(500,made.tileSize*.25f);
                     world.solidDistance=Mathf.Min(600,world.loadDistance);
+                    // Tens of kilometres from the origin everything trembles, so a wide world comes back to it by itself.
+                    if(made.tileSize*Mathf.Max(made.columns,made.rows)>CityImporter.Wide) world.recentreDistance=5000;
                 }
                 else for(int k=world.transform.childCount-1;k>=0;k--) UnityEngine.Object.DestroyImmediate(world.transform.GetChild(k).gameObject);
                 world.transform.position=made.at;
@@ -221,12 +223,14 @@ namespace YmirLand.Editor
                     var place=new GameObject(groups[g].name).transform;
                     SceneManager.MoveGameObjectToScene(place.gameObject,scene);
                     place.SetParent(root.transform,false);
-                    if(items.All(t=>t.GetComponent<SplineContainer>() && t.GetComponent<MeshFilter>()))
+                    // The roads of a country come joined, without splines.
+                    bool joined=groups[g] && groups[g].name.StartsWith("YmirLand Roads") && !items.Any(t=>t.GetComponent<SplineContainer>());
+                    if(items.All(t=>t.GetComponent<MeshFilter>() && (joined || t.GetComponent<SplineContainer>())))
                     {
                         var parts=Combine(items,root.transform,$"{folder}/Roads_{x}_{row}.asset",place);
                         own.AddRange(parts.Select(p=>(UnityEngine.Object)p.GetComponent<MeshFilter>().sharedMesh));
                         content.AddRange(parts);
-                        if(!options.keepSplines) continue;
+                        if(joined || !options.keepSplines) continue;
                         foreach(var item in items) { UnityEngine.Object.DestroyImmediate(item.GetComponent<MeshRenderer>()); UnityEngine.Object.DestroyImmediate(item.GetComponent<MeshFilter>()); }
                     }
                     foreach(var item in items)
@@ -304,7 +308,7 @@ namespace YmirLand.Editor
         /// <summary>A light mesh for every tile, all with one picture, so the horizon costs little.</summary>
         static Mesh[] Far(TerrainGrid grid,string folder,Options options,out Material material)
         {
-            int count=grid.tiles.Length, columns=grid.columns, rows=grid.rows, resolution=grid.tiles[0].terrainData.heightmapResolution;
+            int count=grid.tiles.Length, columns=grid.columns, rows=grid.rows, resolution=grid.Samples;
             int n=Mathf.Min(options.farDetail>0?Mathf.ClosestPowerOfTwo(options.farDetail):count<=64?64:32,resolution-1), step=(resolution-1)/n;
             float size=grid.tiles[0].terrainData.size.x, cell=size/n;
             int wide=columns*n+1, deep=rows*n+1;
@@ -315,7 +319,7 @@ namespace YmirLand.Editor
                 ImportJob.Tell("horizon",.6*i/count);
                 int x=i%columns, z=rows-1-i/columns;
                 var data=grid.tiles[i].terrainData;
-                var all=data.GetHeights(0,0,resolution,resolution);
+                var all=TileSamples.Read(data,resolution);
                 for(int v=0;v<=n;v++) for(int u=0;u<=n;u++) height[z*n+v,x*n+u]=all[v*step,u*step]*data.size.y;
                 for(int k=0;k<resolution-1;k++)
                 {   // How far the light border strays from the real one, to close the gap between them.

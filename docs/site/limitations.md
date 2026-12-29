@@ -33,8 +33,8 @@ contract) is still found and can be called with raw arguments (`argv`), but its 
 
 ## Real maps {#maps}
 
-- **Area** covers at most 16 tiles and, with streets and buildings, 0.1° per side. [Large region](maps/regions.md) goes up to 16,640 samples a side; buildings are for up to about 0.8° × 0.8°, and streets need a source that answers.
-- A region has one scale, exact at its middle latitude. An area of many degrees is off at its ends, and the app says by how much.
+- **Area** covers at most 16 tiles and, with streets and buildings, 0.1° per side. [Large region](maps/regions.md) goes up to 65,537 samples a side; buildings are for up to about 0.8° × 0.8°, and streets need a source that answers.
+- No flat map keeps every distance. A wide region gets a map of its own, which keeps all of Japan within 0.4%; an area of thousands of kilometres is off by more, and the app says by how much.
 - What is missing from the map is missing in the result. Heights of buildings are often estimated.
 - [Land classes](maps/land-classes.md) are from 2021, in squares of 10 m, and do not reach the poles.
 - Map services can be slow or stop. [Fallbacks](maps/fallbacks.md) help, but the import needs the internet.
@@ -44,6 +44,7 @@ contract) is still found and can be called with raw arguments (`argv`), but its 
 - The Unity package builds simple road meshes and modular buildings. It has no lanes, real crossings, bridges, tunnels, traffic or water ([what it builds](export/unity-city.md#what)).
 - The ground follows a street only as finely as its samples. On an island at one sample each 13 m, tight bends one above the other can leave short pieces of a street in a slope.
 - The Unreal and Houdini paths have local tests but were not checked inside those programs yet.
+- For the roads of a whole country, use the simple roads of the YmirLand package. One road network of Arcade Road Builder suits a city: 800 km from its middle, positions have steps of 6 cm.
 - [Streaming](export/unity-streaming.md) works on terrains imported with simple roads. A road network of Arcade Road Builder cannot be split into tiles yet, and it was not tested on consoles or phones.
 
 ## Programs without a signature {#release}

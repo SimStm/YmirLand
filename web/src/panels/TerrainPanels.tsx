@@ -326,7 +326,7 @@ export function Properties({graph,change,lang,settings,configure,view,setView,do
     </div>
     <BuildMemory graph={documentGraph} settings={settings} view={view} lang={lang}/>
     <label>{T("unityTilesYL")}<select data-tiles value={view.tiles??0} onChange={e=>setView({...view,tiles:+e.target.value,
-      tileResolution:((view.tileResolution??0)-1)*+e.target.value>32768?0:view.tileResolution})}>
+      tileResolution:((view.tileResolution??0)-1)*+e.target.value>65536?0:view.tileResolution})}>
       <option value={0}>{T("offTilesYL")}</option>
       {[1,2,4,8,16].map(count=><option key={count} value={count}>{count} × {count}</option>)}
     </select></label>
@@ -334,7 +334,7 @@ export function Properties({graph,change,lang,settings,configure,view,setView,do
       <label>{T("tileSizeYL")}<select data-tile-resolution value={view.tileResolution??0}
         onChange={e=>setView({...view,tileResolution:+e.target.value})}>
         <option value={0}>Auto</option>
-        {[33,65,129,257,513,1025,2049,4097].filter(n=>(n-1)*view.tiles<=32768).map(n=><option key={n} value={n}>{n} × {n}</option>)}
+        {[33,65,129,257,513,1025,2049,4097].filter(n=>(n-1)*view.tiles<=65536).map(n=><option key={n} value={n}>{n} × {n}</option>)}
       </select></label>
       <small>{view.tiles**2} Terrains · {((world?.width??view.width)*intervals/((view.draft?257:settings.size)-1)/view.tiles).toFixed(2)} m · {T("packageYL")}</small>
       {grid>0&&<div className="yl-grid-summary">

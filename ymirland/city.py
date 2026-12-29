@@ -8,6 +8,7 @@ import shapely as sh
 from shapely.errors import GEOSException
 
 from .geography import tilexy
+from .mosaic import Reads
 
 
 def length(value, default=0):
@@ -437,12 +438,27 @@ def populate(areas, footprints, roads, water, trees, elevation, spacing):
     return result, limited
 
 
-def derive(data, meta, field, forest_spacing=0, photo=None, photo_trees=False, tick=lambda: None):
+def place(element):
+    """The square of about 5 km where an element starts, in rows: elements in this order are close to each other."""
+    try:
+        points = element.get("geometry") or next((m["geometry"] for m in element.get("members",()) if m.get("geometry")),None)
+        at = points[0] if points else element
+        return math.floor(float(at["lat"])*20),math.floor(float(at["lon"])*20)
+    except (KeyError,TypeError,ValueError,AttributeError,OverflowError):
+        return 0,0
+
+
+def derive(data, meta, field, forest_spacing=0, photo=None, photo_trees=False, tick=lambda: None, min_width=0):
+    """``min_width``: roads narrower than this many metres stay out."""
     south,_,north,_ = meta["requested_bbox_4326"]
     zoom = meta["zoom"]
     unit = 156543.03392*math.cos(math.radians((north+south)/2))/2**zoom
     ox,oy = meta["pixel_origin"]
     rows,cols = field.shape
+    on = meta.get("local")
+    if on:
+        from .local import Local
+        drawn,unit = Local(on["lat"],on["lon"],on["k"]).point,on["side_m"]/cols
     width,depth = cols*unit,rows*unit
     bounds = sh.box(0,0,width,depth)
     datum = float(field.min())
@@ -451,6 +467,9 @@ def derive(data, meta, field, forest_spacing=0, photo=None, photo_trees=False, t
         lat,lon = float(point["lat"]),float(point["lon"])
         if not (-85.051129<=lat<=85.051129 and -180<=lon<=180):
             raise ValueError("Invalid point")
+        if on:
+            x,y = drawn(lat,lon)
+            return x-on["west"],on["north"]-y
         x,y = tilexy(lat,lon,zoom)
         return ((x*256-ox)*unit,(y*256-oy)*unit)
 
@@ -488,9 +507,11 @@ def derive(data, meta, field, forest_spacing=0, photo=None, photo_trees=False, t
     footprints,outline_ids = [],[]
     seen_members = set()
     skipped = 0
+    # A large region keeps its heights on disk: neighbours one after the other, so that a block is opened once.
+    near = place if isinstance(field,Reads) else lambda e: ()
     # Process relations first so their tagged member ways do not duplicate geometry.
     for e in sorted((e for e in data["elements"] if isinstance(e,dict)),
-                    key=lambda e:(e.get("type")!="relation",str(e.get("id")))):
+                    key=lambda e:(e.get("type")!="relation",near(e),str(e.get("id")))):
         tick()
         try:
             tags = e.get("tags",{})
@@ -521,6 +542,8 @@ def derive(data, meta, field, forest_spacing=0, photo=None, photo_trees=False, t
                                           height=length(tags.get("height"),7),leaf=leaf_class(tags,"broadleaved")))
                 continue
             paved = "highway" in tags and tags["highway"] not in NOT_ROADS
+            if paved and min_width and road(tags)["width"]<min_width:
+                continue
             if kind=="way" and (paved or "waterway" in tags) and tags.get("area")!="yes":
                 line = sh.LineString([project(p) for p in e["geometry"]])
                 for idx,segment in enumerate(parts(line.intersection(bounds),"LineString")):
@@ -606,7 +629,7 @@ def derive(data, meta, field, forest_spacing=0, photo=None, photo_trees=False, t
     return dict(format="ymirland.city",version=1,
                 frame=dict(frame_id=meta.get("frame_id",""),axes=["east","up","south"],units="m",origin="northwest",
                            requested_bbox_4326=meta["requested_bbox_4326"],pixel_origin=meta["pixel_origin"],
-                           zoom=zoom,width_m=round(width,4),depth_m=round(depth,4),datum_m=datum),
+                           zoom=zoom,crs=meta.get("crs","EPSG:3857"),width_m=round(width,4),depth_m=round(depth,4),datum_m=datum),
                 attribution=[dict(text="© OpenStreetMap contributors",license="ODbL-1.0",
                                   url="https://www.openstreetmap.org/copyright"),
                              *(dict(text=c) for c in meta["credits"]  # relief, photo (roof colours, trees)

@@ -32,7 +32,7 @@ namespace YmirLand.Editor
 
         /// <summary>Levels once per grid, whichever layer comes first, so buildings, roads and trees share one ground.
         /// An Arcade Road Builder network shapes the ground itself.</summary>
-        static void Level(City city,TerrainGrid grid,Func<float,float,Vector3> point,float side)
+        static void Level(City city,TerrainGrid grid,Func<double,double,Vector3> point,float side)
         {
             if(!LevelRoads || grid.roadsLevelled || grid.roadNetwork || city.roads==null) return;
             var streets=Array.FindAll(city.roads,r=>r!=null && !r.bridge && !r.tunnel && r.@class!=null && Array.IndexOf(Streets,r.@class)>=0
@@ -44,8 +44,7 @@ namespace YmirLand.Editor
                     Debug.LogWarning("YmirLand: this terrain already has city layers, so the ground under the roads was not levelled. Import the terrain again to level it.");
                     return;
                 }
-            int n=grid.At(0,0).terrainData.heightmapResolution, quads=n-1;
-            foreach(var tile in grid.tiles) if(tile.terrainData.heightmapResolution!=n) return;
+            int n=grid.Samples, quads=n-1;
             int w=grid.columns*quads+1, h=grid.rows*quads+1;
             float cell=side/quads;
             var lanes=new List<Lane>();
@@ -57,7 +56,7 @@ namespace YmirLand.Editor
                     var node=point(road.xyz[i],road.xyz[i+2]);
                     if(nodes.Count==0 || Vector3.Distance(nodes[nodes.Count-1],node)>=.001f) nodes.Add(node);
                 }
-                var line=SmoothRoad(nodes);
+                var line=SmoothRoad(nodes,Pitch(side*grid.columns,cell));
                 if(line.Count<2 || line.Count>100000) continue;
                 // The flat part reaches one cell diagonal past the pavement: every height the pavement touches is level.
                 var lane=new Lane{line=line,flat=road.width/2+.3f+1.42f*cell,pull=Array.IndexOf(Streets,road.@class)<Local?3:1};
@@ -77,7 +76,7 @@ namespace YmirLand.Editor
             }
             Tiles((tile,x0,z0)=>
             {
-                var values=tile.terrainData.GetHeights(0,0,n,n);
+                var values=TileSamples.Read(tile.terrainData,n);
                 float scale=tile.terrainData.size.y, y0=tile.transform.localPosition.y;
                 sheet.Each(x0,z0,n,(i,j,slot)=>before[slot]=y0+values[j,i]*scale);
             });
@@ -123,7 +122,7 @@ namespace YmirLand.Editor
             {
                 var data=tile.terrainData;
                 float scale=data.size.y, y0=tile.transform.localPosition.y;
-                var values=data.GetHeights(0,0,n,n);
+                var values=TileSamples.Read(data,n);
                 bool changed=false;
                 sheet.Each(x0,z0,n,(i,j,slot)=>
                 {
@@ -137,7 +136,7 @@ namespace YmirLand.Editor
                 });
                 if(!changed) return;
                 Undo.RegisterCompleteObjectUndo(data,"Level terrain under roads");
-                data.SetHeights(0,0,values);
+                TileSamples.Write(data,n,values);
                 EditorUtility.SetDirty(data);
             });
             Undo.RecordObject(grid,"Level terrain under roads");
@@ -163,9 +162,9 @@ namespace YmirLand.Editor
             public int Length => held*Block*Block;
 
             /// <summary>Holds the block of a sample, given by its place in the whole grid. Returns its place in the arrays.</summary>
-            public int Add(int index)
+            public int Add(long index)
             {
-                int i=index%w, j=index/w, b=(j>>Bits)*across+(i>>Bits);
+                int i=(int)(index%w), j=(int)(index/w), b=(j>>Bits)*across+(i>>Bits);
                 if(blocks[b]==0) blocks[b]=++held;
                 return At(i,j);
             }
@@ -197,7 +196,7 @@ namespace YmirLand.Editor
             public float[] profile, first;
             public float flat, bank, pull;
             /// <summary>Terrain heights within reach: nearest place on the line, and metres past its ends.</summary>
-            public (int index,int segment,float t,float distance,float over)[] cells;
+            public (long index,int segment,float t,float distance,float over)[] cells;   // a grid of 65,537 samples a side has more than an int counts
 
             public float Slope(int i)
             {
@@ -209,7 +208,7 @@ namespace YmirLand.Editor
             {
                 bank=Mathf.Max(5,2*cell);
                 float reach=flat+bank;
-                var near=new Dictionary<int,(int index,int segment,float t,float distance,float over)>();
+                var near=new Dictionary<long,(long index,int segment,float t,float distance,float over)>();
                 for(int s=0;s+1<line.Count;s++)
                 {
                     Vector3 a=line[s], d=line[s+1]-a;
@@ -222,13 +221,13 @@ namespace YmirLand.Editor
                         float px=i*cell-a.x, pz=j*cell-a.z;
                         float free=(px*d.x+pz*d.z)/square, t=Mathf.Clamp01(free);
                         float dx=px-t*d.x, dz=pz-t*d.z, distance=Mathf.Sqrt(dx*dx+dz*dz);
-                        int k=j*w+i;
+                        long k=(long)j*w+i;
                         if(distance>=reach || near.TryGetValue(k,out var known) && known.distance<=distance) continue;
                         // Past an end the grade goes on, so the next piece of the same street meets no plateau.
                         near[k]=(k,s,t,distance,(s==0 && free<0 || s+2==line.Count && free>1?free-t:0)*Mathf.Sqrt(square));
                     }
                 }
-                cells=new (int,int,float,float,float)[near.Count];
+                cells=new (long,int,float,float,float)[near.Count];
                 near.Values.CopyTo(cells,0);
             }
         }

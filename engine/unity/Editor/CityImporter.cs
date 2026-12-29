@@ -13,7 +13,7 @@ namespace YmirLand.Editor
         [Serializable] sealed class Frame
         {
             public string frame_id, origin, units;
-            public float width_m, depth_m;
+            public double width_m, depth_m;
             public double[] requested_bbox_4326;
         }
         [Serializable] sealed class Ring { public float[] xz; }
@@ -36,7 +36,7 @@ namespace YmirLand.Editor
             public string surface, @class;
             public int segment;
             public float width;
-            public float[] xyz;
+            public double[] xyz;   // across a country, a float has steps of twelve centimetres
             public bool tunnel, bridge;
         }
         [Serializable] sealed class Plant
@@ -95,12 +95,14 @@ namespace YmirLand.Editor
             return city;
         }
 
+        static double Square(double v) => v*v;
+
         static double Length(Road[] roads)
         {
             double total=0;
             foreach(var road in roads)
                 if(road!=null && road.xyz!=null) for(int i=3;i+2<road.xyz.Length;i+=3)
-                    total+=Vector2.Distance(new Vector2(road.xyz[i],road.xyz[i+2]),new Vector2(road.xyz[i-3],road.xyz[i-1]));
+                    total+=Math.Sqrt(Square(road.xyz[i]-road.xyz[i-3])+Square(road.xyz[i+2]-road.xyz[i-1]));
             return total;
         }
 
@@ -316,7 +318,7 @@ namespace YmirLand.Editor
         }
 
         /// <summary>Plain walls from the floor of a raised building down into the slope.</summary>
-        static void Foundation(GameObject building,Building b,Func<float,float,Vector3> point,float depth,Material material)
+        static void Foundation(GameObject building,Building b,Func<double,double,Vector3> point,float depth,Material material)
         {
             var vertices=new List<Vector3>(); var uv=new List<Vector2>(); var indices=new List<int>();
             foreach(var ring in b.rings)
@@ -349,7 +351,13 @@ namespace YmirLand.Editor
         /// than CornerDegrees stay corners: the curve is not carried across them.</summary>
         public const float CornerDegrees=50;
 
-        public static List<Vector3> SmoothRoad(List<Vector3> nodes)
+        public static List<Vector3> SmoothRoad(List<Vector3> nodes) => SmoothRoad(nodes,.75f);
+
+        /// <summary>Metres between two samples of a road. Wide terrains have coarse ground and tens of thousands of kilometres
+        /// of roads.</summary>
+        static float Pitch(float width,float cell) => width>Wide?Mathf.Clamp(cell/4,.75f,3):.75f;
+
+        internal static List<Vector3> SmoothRoad(List<Vector3> nodes,float pitch)
         {
             var points=new List<Vector3>();
             if(nodes.Count==0) return points;
@@ -364,7 +372,7 @@ namespace YmirLand.Editor
                 bool Bend(int k)=>k>0 && k<nodes.Count-1 && !Corner(k);
                 Vector3 p0=i>0 && !Corner(i)?nodes[i-1]:i==0 && Bend(1) && nodes.Count>2?3*p1-3*p2+nodes[2]:p1+(p1-p2);
                 Vector3 p3=i+2<nodes.Count && !Corner(i+1)?nodes[i+2]:i+2==nodes.Count && Bend(i) && i>0?3*p2-3*p1+nodes[i-1]:p2+(p2-p1);
-                int steps=Mathf.Max(1,Mathf.CeilToInt(Vector3.Distance(p1,p2)/.75f));
+                int steps=Mathf.Max(1,Mathf.CeilToInt(Vector3.Distance(p1,p2)/pitch));
                 if(points.Count+steps>100001) break;
                 for(int j=1;j<=steps;j++) points.Add(j==steps?p2:CatmullRom(p0,p1,p2,p3,j/(float)steps));
             }
@@ -387,6 +395,33 @@ namespace YmirLand.Editor
         /// <summary>From this length of road on, in metres, samples that add nothing are left out: a whole island at
         /// 0.75 m would take tens of millions of vertices.</summary>
         const float ManyRoads=150000;
+
+        /// <summary>From this number of roads on they are joined by tile and pavement, without splines. One object with a
+        /// spline and a mesh for each of the half a million roads of a country takes more memory than a computer has.</summary>
+        internal static int Joined=50000;
+
+        /// <summary>The roads of one tile with the same pavement, until they fill a mesh with 16-bit indices.</summary>
+        sealed class Strips
+        {
+            public readonly List<Vector3> vertices=new List<Vector3>();
+            public readonly List<Vector2> uv=new List<Vector2>();
+            public readonly List<int> triangles=new List<int>();
+            public Vector3 corner; public Material pavement; public string name; public int made;
+
+            public bool Fits(int more) => vertices.Count+more<=65535;
+
+            public void Add(List<Vector3> v,List<Vector2> u,List<int> t)
+            {
+                int first=vertices.Count;
+                vertices.AddRange(v); uv.AddRange(u);
+                foreach(int i in t) triangles.Add(first+i);
+            }
+
+            public void Clear() { vertices.Clear(); uv.Clear(); triangles.Clear(); }
+        }
+
+        /// <summary>Metres across from which roads count from the corner of their tile instead of the corner of the grid.</summary>
+        internal const float Wide=60000;
 
         /// <summary>The points of a smooth road without those on a straight and even stretch: what is left stays within
         /// two centimetres of the full line, over the ground too, and no gap is longer than twelve metres.</summary>
@@ -442,7 +477,8 @@ namespace YmirLand.Editor
                 throw new InvalidDataException("Select the terrain exported from the same geographic area.");
             float side=grid.At(0,0).terrainData.size.x;
             float width=side*grid.columns, depth=side*grid.rows;
-            if (!(frame.width_m>0 && frame.depth_m>0 && Mathf.Abs(Mathf.Max(frame.width_m,frame.depth_m)-width)<.1f
+            // A wide terrain is rounded to steps that a float holds, up to a metre for a million.
+            if (!(frame.width_m>0 && frame.depth_m>0 && Math.Abs(Math.Max(frame.width_m,frame.depth_m)-width)<Math.Max(.1,width*2e-6)
                 && Mathf.Abs(width-depth)<.1f))
                 throw new InvalidDataException("Use the full geographic terrain without cropping.");
             if (roads && (city.roads==null || !Array.Exists(city.roads,r=>r!=null && !r.tunnel && !r.bridge)))
@@ -450,11 +486,14 @@ namespace YmirLand.Editor
             if (!tree && !roads && !Array.Exists(city.buildings,b=>b!=null && b.render))
                 throw new InvalidDataException("No building footprints in this area.");
 
-            Vector3 Point(float x,float south)
+            Vector3 Point(double x,double south) => From(x,south,Vector3.zero);
+            // Metres from a corner of a tile: hundreds of kilometres from the origin, a float has steps of centimetres.
+            Vector3 From(double x,double south,Vector3 corner)
             {
-                if (!(x>=-.002f && x<=frame.width_m+.002f && south>=-.002f && south<=frame.depth_m+.002f))
+                if (!(x>=-.002 && x<=frame.width_m+.002 && south>=-.002 && south<=frame.depth_m+.002))
                     throw new InvalidDataException("Building coordinates outside terrain.");
-                return new Vector3(Mathf.Clamp01(x/frame.width_m)*width,0,(1-Mathf.Clamp01(south/frame.depth_m))*depth);
+                return new Vector3((float)(Math.Min(1,Math.Max(0,x/frame.width_m))*width-corner.x),0,
+                    (float)((1-Math.Min(1,Math.Max(0,south/frame.depth_m)))*depth-corner.z));
             }
             float Ground(Vector3 p)
             {
@@ -463,8 +502,15 @@ namespace YmirLand.Editor
                 var tile=grid.At(x,grid.rows-1-z);
                 return tile.transform.localPosition.y+tile.terrainData.GetInterpolatedHeight(p.x/side-x,p.z/side-z);
             }
+            float GroundFrom(Vector3 p,int column,int up)
+            {
+                float u=p.x/side, v=p.z/side;
+                int x=Mathf.Clamp(Mathf.FloorToInt(u)+column,0,grid.columns-1), z=Mathf.Clamp(Mathf.FloorToInt(v)+up,0,grid.rows-1);
+                var tile=grid.At(x,grid.rows-1-z);
+                return tile.transform.localPosition.y+tile.terrainData.GetInterpolatedHeight(u-(x-column),v-(z-up));
+            }
             if(roads && ArcadeRoads && ArcadeRoadsInstalled) return ArcadeNetwork(path,city,grid,width,depth);
-            Level(city,grid,Point,side);
+            Level(city,grid,(x,south)=>Point(x,south),side);
             var plants=city.vegetation?.instances;
             if(tree && (plants==null || plants.Length==0))
             {   // Above the tree line, in deserts or in dense centres the map has no tree points.
@@ -576,9 +622,35 @@ namespace YmirLand.Editor
                         return mat;
                     }
                     bool many=Length(city.roads)>ManyRoads;
+                    bool joined=city.roads.Length>=Joined;
+                    var batches=new Dictionary<(int,int,Material),Strips>();
+                    void Lay(string name,Vector3 corner,List<Vector3> vertices,List<Vector2> uv,List<int> triangles,Material pavement,Spline spline)
+                    {
+                        var obj=new GameObject(name,typeof(MeshFilter),typeof(MeshRenderer));
+                        obj.transform.SetParent(root.transform,false);
+                        obj.transform.localPosition=corner;
+                        if(spline!=null) obj.AddComponent<SplineContainer>().Spline=spline;
+                        var mesh=new Mesh {name=name,indexFormat=joined && vertices.Count<=65535?UnityEngine.Rendering.IndexFormat.UInt16:UnityEngine.Rendering.IndexFormat.UInt32};
+                        mesh.SetVertices(vertices);
+                        mesh.SetUVs(0,uv);
+                        mesh.SetTriangles(triangles,0);
+                        mesh.RecalculateNormals();
+                        mesh.RecalculateTangents();
+                        if(joined) mesh=Compact(mesh);
+                        serial++; Keep(mesh);
+                        obj.GetComponent<MeshFilter>().sharedMesh=mesh;
+                        obj.GetComponent<MeshRenderer>().sharedMaterial=pavement;
+                    }
+                    void Close(Strips s)
+                    {
+                        if(s.vertices.Count==0) return;
+                        Lay(s.name+" "+s.made++,s.corner,s.vertices,s.uv,s.triangles,s.pavement,null);
+                        s.Clear();
+                    }
+                    int samples=grid.Samples;
                     int done=0;
                     // Between two samples of the terrain the ground is flat: narrower strips would add nothing.
-                    float strip=many?Mathf.Max(.75f,side/(grid.At(0,0).terrainData.heightmapResolution-1)/2):.75f;
+                    float strip=many?Mathf.Max(.75f,side/(samples-1)/2):.75f;
                     foreach (var road in city.roads)
                     {
                         ImportJob.Tell("roads",(double)done++/city.roads.Length);
@@ -589,19 +661,22 @@ namespace YmirLand.Editor
                         var pavement=Pavement(road.surface,road.@class);
                         float lift=.2f+(pavement.name=="road_asphalt_new"?.09f:
                             pavement.name=="road_cobblestone"?.06f:pavement.name=="road_gravel"?.03f:0f);
+                        // On a wide terrain each road counts from the corner of its tile.
+                        var first=Point(road.xyz[0],road.xyz[2]);
+                        int column=width>Wide?Mathf.Min((int)(first.x/side),grid.columns-1):0, up=width>Wide?Mathf.Min((int)(first.z/side),grid.rows-1):0;
+                        var corner=new Vector3(column*side,0,up*side);
+                        float Below(Vector3 p) => GroundFrom(p,column,up);
                         var nodes=new List<Vector3>();
                         for(int i=0;i<road.xyz.Length;i+=3)
                         {
-                            var node=Point(road.xyz[i],road.xyz[i+2]);
+                            var node=From(road.xyz[i],road.xyz[i+2],corner);
                             if(nodes.Count==0 || Vector3.Distance(nodes[nodes.Count-1],node)>=.001f) nodes.Add(node);
                         }
-                        var points=SmoothRoad(nodes);
+                        var points=SmoothRoad(nodes,Pitch(width,side/(samples-1)));
                         if(points.Count>100000) throw new InvalidDataException("Road exceeds sample budget.");
                         if(points.Count<2) continue;
-                        if(many) points=Thin(points,Ground);
-                        var obj=new GameObject(road.id+" #"+road.segment,typeof(SplineContainer),typeof(MeshFilter),typeof(MeshRenderer));
-                        obj.transform.SetParent(root.transform,false);
-                        var spline=new Spline();
+                        if(many) points=Thin(points,Below);
+                        var spline=joined?null:new Spline();
                         var vertices=new List<Vector3>();
                         var triangles=new List<int>();
                         var uv=new List<Vector2>();
@@ -616,13 +691,13 @@ namespace YmirLand.Editor
                             var direction=(prev+next).normalized;
                             if(direction.sqrMagnitude<.5f) direction=next;
                             var lateral=Vector3.Cross(Vector3.up,direction)/Mathf.Max(.5f,Vector3.Dot(direction,next));
-                            spline.Add(new BezierKnot(p+Vector3.up*(Ground(p)+lift)),TangentMode.Linear);
+                            spline?.Add(new BezierKnot(p+Vector3.up*(Below(p)+lift)),TangentMode.Linear);
                             for(int j=0;j<=strips;j++)
                             {
                                 var q=p+lateral*(road.width*(j/(float)strips-.5f));
-                                q.x=Mathf.Clamp(q.x,0,width);
-                                q.z=Mathf.Clamp(q.z,0,depth);
-                                q.y=Ground(q)+lift;
+                                q.x=Mathf.Clamp(q.x,-corner.x,width-corner.x);
+                                q.z=Mathf.Clamp(q.z,-corner.z,depth-corner.z);
+                                q.y=Below(q)+lift;
                                 int k=vertices.Count;
                                 vertices.Add(q);
                                 uv.Add(new Vector2(road.width*j/strips,distance)/4f);
@@ -633,17 +708,20 @@ namespace YmirLand.Editor
                                 }
                             }
                         }
-                        obj.GetComponent<SplineContainer>().Spline=spline;
-                        var mesh=new Mesh {name=obj.name,indexFormat=UnityEngine.Rendering.IndexFormat.UInt32};
-                        mesh.SetVertices(vertices);
-                        mesh.SetUVs(0,uv);
-                        mesh.SetTriangles(triangles,0);
-                        mesh.RecalculateNormals();
-                        mesh.RecalculateTangents();
-                        serial++; Keep(mesh);
-                        obj.GetComponent<MeshFilter>().sharedMesh=mesh;
-                        obj.GetComponent<MeshRenderer>().sharedMaterial=pavement;
+                        if(!joined)
+                        {
+                            Lay(road.id+" #"+road.segment,corner,vertices,uv,triangles,pavement,spline);
+                            continue;
+                        }
+                        // The tile where the road starts, also on a grid whose roads all count from its corner.
+                        int east=Mathf.Clamp((int)(first.x/side),0,grid.columns-1), north=Mathf.Clamp((int)(first.z/side),0,grid.rows-1);
+                        if(!batches.TryGetValue((east,north,pavement),out var batch))
+                            batches[(east,north,pavement)]=batch=new Strips{corner=corner,pavement=pavement,name=$"{pavement.name} {east}_{grid.rows-1-north}"};
+                        if(!batch.Fits(vertices.Count)) Close(batch);
+                        batch.Add(vertices,uv,triangles);
                     }
+                    foreach(var batch in batches.Values) Close(batch);
+                    if(joined) Debug.Log($"YmirLand: {city.roads.Length} roads were joined by tile and pavement, without splines.");
                 }
                 else foreach (var b in city.buildings)
                 {

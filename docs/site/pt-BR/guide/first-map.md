@@ -18,6 +18,8 @@ Transforme um lugar real em terreno: busque um endereço, escolha a área e impo
 3. Clique em um resultado. O retângulo vai para lá.
 4. Arraste o retângulo para mover e os cantos para mudar o tamanho. **Lado (m)** define um tamanho exato.
 
+Enquanto as imagens do mapa chegam, uma barra mostra quantas já vieram, e o mapa de antes continua por baixo. A primeira visita a um lugar é a demorada: depois, as imagens vêm do disco. Se alguma não chegar, clique em **Tentar de novo**.
+
 ![A área Mapa real](/images/ui/real-map.webp)
 
 ## Importe {#import}

@@ -692,11 +692,22 @@ REGION_PARAMS = {**G_REGION_AREA,
                  "imagery": source_id(IMAGERY_IDS,"Image source, as in extract_area. eox fills the pieces it does not reach.",
                                       "Fonte da imagem, como em extract_area. O eox completa os pedaços que ela não alcança.",default="eox"),
                  "imagery_detail": FEATURES["extract_area"].params["imagery_detail"],
-                 "content": s("What comes over the relief: none; main_roads (motorway to tertiary); roads (every street); "
-                              "everything (also buildings, water and land use).",
-                              "O que vem sobre o relevo: none (nada); main_roads (de rodovia a terciária); roads (todas as "
-                              "ruas); everything (também prédios, água e uso do solo).",
-                              enum=["none","main_roads","roads","everything"], default="main_roads")}
+                 "content": s("What comes over the relief: none; highways (motorway and trunk); arterials (also primary); "
+                              "main_roads (motorway to tertiary); streets (every street, without the service ways of car "
+                              "parks and alleys); roads (every street); everything (also buildings, water and land use).",
+                              "O que vem sobre o relevo: none (nada); highways (rodovias); arterials (também as vias "
+                              "primárias); main_roads (de rodovia a terciária); streets (todas as ruas, sem as de serviço de "
+                              "estacionamentos e becos); roads (todas as ruas); everything (também prédios, água e uso do solo).",
+                              enum=["none","highways","arterials","main_roads","streets","roads","everything"], default="main_roads"),
+                 "min_road_width": n("Roads narrower than this many metres stay out. Most have no width on the map: theirs is "
+                                     "guessed from the lanes or the class. Zero keeps all.",
+                                     "Ruas mais estreitas que isto, em metros, ficam de fora. A maioria não tem largura no mapa: "
+                                     "a dela é estimada pelas faixas ou pela classe. Zero mantém todas.",
+                                     minimum=0, maximum=30, default=0),
+                 "at_once": i("Pieces asked for at the same time, of relief, picture and roads (roads: at most 12). More is faster, "
+                              "but can bring more errors.",
+                              "Pedaços pedidos ao mesmo tempo, de relevo, imagem e ruas (ruas: no máximo 12). Mais é mais "
+                              "rápido, mas pode trazer mais erros.", minimum=1, maximum=50, default=5)}
 
 
 @feature("plan_region", group=G_TERRAIN, read_only=True, required=("south","west","north","east"),
@@ -715,9 +726,9 @@ def plan_region(ctx, args):
 @feature("import_region", group=G_TERRAIN, cancellable=True, required=("south","west","north","east"),
          example='import-region --south 21.2 --west -158.32 --north 21.75 --east -157.62 --spacing 20 --elevation usgs3dep --name Oahu',
          title=("Import a large region", "Importar região grande"),
-         summary=("Bring an area of tens of kilometres in pieces, up to 16,385 measured samples a side, and keep it in the app "
+         summary=("Bring an area of tens of kilometres in pieces, up to 65,537 samples a side, and keep it in the app "
                   "folder. After a failure or a cancel, the same request continues where it stopped.",
-                  "Traz uma área de dezenas de quilômetros em pedaços, com até 16.385 amostras medidas por lado, e guarda na "
+                  "Traz uma área de dezenas de quilômetros em pedaços, com até 65.537 amostras por lado, e guarda na "
                   "pasta do app. Depois de uma falha ou de um cancelamento, o mesmo pedido continua de onde parou."),
          params={**REGION_PARAMS, "name": s("Name of the region.", "Nome da região.", minLength=1, maxLength=60, default="Region"),
                  "vector_sources": arr({"type":"string","enum":["overture","osm"]},
@@ -725,7 +736,15 @@ def plan_region(ctx, args):
                                        "cells of 0.1 degree: its public servers are not for long lists.",
                                        "Fontes de ruas e prédios, em ordem. osm só é consultado para everything em até 4 células "
                                        "de 0,1 grau: os servidores públicos dele não são para listas longas.",
-                                       minItems=1, default=["overture","osm"])})
+                                       minItems=1, default=["overture","osm"]),
+                 "tries": i("Times a piece is asked for before it counts as failed. Many tries can make the provider of the "
+                            "data block the IP address for a while.",
+                            "Vezes que um pedaço é pedido antes de contar como falha. Muitas tentativas podem fazer o provedor "
+                            "dos dados bloquear o IP por um tempo.", minimum=1, maximum=20, default=3),
+                 "confirmed": b("Go on although the roads take more than 64 requests to a public server. plan_region says how many "
+                                "(cells) and about how long (cells_seconds). Ask the person first.",
+                                "Continuar mesmo que as ruas exijam mais de 64 consultas a um servidor público. plan_region diz "
+                                "quantas (cells) e quanto demora (cells_seconds). Pergunte antes à pessoa.", False)})
 def import_region(ctx, args):
     from .region import imported
     return imported(ctx, **args)

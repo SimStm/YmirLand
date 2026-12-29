@@ -1,6 +1,6 @@
 // The world map the area is chosen on: Sentinel-2 tiles through the local server (GET /api/map), a square box that is
 // moved and resized with the mouse, touch or the arrow keys.
-import { Minus, Plus, Crosshair } from "lucide-react";
+import { Minus, Plus, Crosshair, RotateCw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { mapTile } from "../api";
 import { t } from "../i18n";
@@ -13,7 +13,14 @@ interface Eye {
   /** pixels per world width = 256 * 2^zoom; fractional while zooming with the wheel */
   zoom: number;
 }
+interface Tile {
+  z: number;
+  x: number;
+  y: number;
+}
 const TOP = worldY(MAX_LAT);
+const name = ({ z, x, y }: Tile) => `${z}/${x}/${y}`;
+const UNDER = 60; // tiles of other zooms kept below the ones that are coming
 export const MAP_CREDIT = "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016)";
 
 export function WorldMap({ box, onBox, lang, focus }: { box: Bounds; onBox: (b: Bounds) => void; lang: Lang; /** changes when the map should frame the box */ focus: number }) {
@@ -22,6 +29,16 @@ export function WorldMap({ box, onBox, lang, focus }: { box: Bounds; onBox: (b: 
   const [eye, setEye] = useState<Eye>({ x: 0.5, y: 0.5, zoom: 2 });
   const drag = useRef<{ kind: "map" | "move" | "nw" | "ne" | "sw" | "se"; x: number; y: number; eye: Eye; box: Bounds } | null>(null);
   const px = 256 * 2 ** eye.zoom;
+  // What came and what did not, by tile. "tries" makes the address of a failed tile new, so the browser asks once more.
+  const known = useRef(new Map<string, Tile & { came: boolean }>());
+  const [, redraw] = useState(0);
+  const tries = useRef(new Map<string, number>());
+  const settle = (tile: Tile, came: boolean) => {
+    known.current.delete(name(tile));
+    known.current.set(name(tile), { ...tile, came });
+    if (known.current.size > 600) known.current.delete(known.current.keys().next().value!);
+    redraw((n) => n + 1);
+  };
   const live = useRef({ eye, size });
   live.current = { eye, size };
 
@@ -62,15 +79,44 @@ export function WorldMap({ box, onBox, lang, focus }: { box: Bounds; onBox: (b: 
   const top = (y: number) => (y - eye.y) * px + size.h / 2;
   const z = Math.max(0, Math.min(17, Math.round(eye.zoom)));
   const n = 2 ** z;
-  const cell = px / n;
-  const tiles: { x: number; y: number }[] = [];
+  const tiles: Tile[] = [];
   if (size.w) {
     const x0 = Math.max(0, Math.floor((eye.x - size.w / 2 / px) * n));
     const x1 = Math.min(n - 1, Math.floor((eye.x + size.w / 2 / px) * n));
     const y0 = Math.max(0, Math.floor((eye.y - size.h / 2 / px) * n));
     const y1 = Math.min(n - 1, Math.floor((eye.y + size.h / 2 / px) * n));
-    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) tiles.push({ x, y });
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) tiles.push({ z, x, y });
   }
+  const failed = tiles.filter((tile) => known.current.get(name(tile))?.came === false).length;
+  const came = tiles.filter((tile) => known.current.get(name(tile))?.came).length;
+  const coming = tiles.length - failed - came;
+  // While tiles are coming, or did not come, the ones of the last zooms stay below them: the map is never empty.
+  const under = coming || failed
+    ? [...known.current.values()]
+        .filter((k) => {
+          const side = px / 2 ** k.z;
+          const [a, b] = [(k.x / 2 ** k.z - eye.x) * px + size.w / 2, (k.y / 2 ** k.z - eye.y) * px + size.h / 2];
+          return k.came && k.z !== z && Math.abs(k.z - z) <= 5 && a < size.w && b < size.h && a + side > 0 && b + side > 0;
+        })
+        .sort((a, b) => Math.abs(a.z - z) - Math.abs(b.z - z))
+        .slice(0, UNDER)
+        .reverse()
+    : [];
+  // Tiles that are in the cache come at once: say something only when it takes longer.
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!coming) return setSlow(false);
+    const timer = setTimeout(() => setSlow(true), 300);
+    return () => clearTimeout(timer);
+  }, [coming > 0]);
+  const retry = () => {
+    for (const key of tiles.map(name))
+      if (known.current.get(key)?.came === false) {
+        known.current.delete(key);
+        tries.current.set(key, (tries.current.get(key) ?? 0) + 1);
+      }
+    redraw((n) => n + 1);
+  };
 
   const put = (x: number, y: number, side: number) => {
     const s = Math.max(1e-6, Math.min(0.2, side));
@@ -117,17 +163,22 @@ export function WorldMap({ box, onBox, lang, focus }: { box: Bounds; onBox: (b: 
   };
   return (
     <div className="yl-world-map" ref={host} data-world-map onPointerDown={start("map")} onPointerMove={move} onPointerUp={() => (drag.current = null)} onPointerCancel={() => (drag.current = null)}>
-      {tiles.map(({ x, y }) => (
-        <img
-          key={`${z}/${x}/${y}`}
-          src={mapTile(z, x, y)}
-          alt=""
-          draggable={false}
-          loading="eager"
-          onError={(e) => (e.currentTarget.style.visibility = "hidden")}
-          style={{ left: left(x / n), top: top(y / n), width: cell + 0.6, height: cell + 0.6 }}
-        />
-      ))}
+      {[...under, ...tiles].map((tile) => {
+        const count = 2 ** tile.z;
+        const side = px / count + 0.6;
+        return (
+          <img
+            key={name(tile)}
+            src={mapTile(tile.z, tile.x, tile.y, tries.current.get(name(tile)))}
+            alt=""
+            draggable={false}
+            loading="eager"
+            onLoad={() => tile.z === z && settle(tile, true)}
+            onError={() => settle(tile, false)}
+            style={{ left: left(tile.x / count), top: top(tile.y / count), width: side, height: side, visibility: known.current.get(name(tile))?.came ? undefined : "hidden" }}
+          />
+        );
+      })}
       <div
         className="yl-box"
         data-area-box
@@ -156,6 +207,25 @@ export function WorldMap({ box, onBox, lang, focus }: { box: Bounds; onBox: (b: 
           <Crosshair size={14} />
         </button>
       </div>
+      {(slow || (failed > 0 && !coming)) && (
+        <div className="yl-map-loading" role="status" data-map-loading={coming ? "coming" : "failed"} onPointerDown={(e) => e.stopPropagation()}>
+          {coming ? (
+            <>
+              <span>
+                {t(lang, "mapLoading")} <b>{`${came + failed} / ${tiles.length}`}</b>
+              </span>
+              <progress max={tiles.length} value={came + failed} aria-label={t(lang, "mapLoading")} />
+            </>
+          ) : (
+            <>
+              <span>{t(lang, "mapMissing").replace("{n}", String(failed))}</span>
+              <button type="button" data-map-retry onClick={retry}>
+                <RotateCw size={13} /> {t(lang, "mapRetry")}
+              </button>
+            </>
+          )}
+        </div>
+      )}
       <div className="yl-map-credit">{MAP_CREDIT}</div>
     </div>
   );

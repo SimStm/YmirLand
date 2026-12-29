@@ -20,6 +20,7 @@ import threading
 import time
 
 from . import overture, region_cache
+from .geography import SHARE
 
 INDEX = "https://stac.overturemaps.org/{release}/collections.parquet"
 DATA_HOST = "https://overturemaps-us-west-2.s3."
@@ -29,6 +30,9 @@ KEEP = 30*86400  # seconds an area keeps its release before the catalog is asked
 SCHEMA = 3  # bump when the cached columns change
 ROW_LIMIT = 200_000  # rows of one type; a 0.1 degree box of a dense city stays below it
 DEADLINE = 180  # seconds for one query before it is interrupted
+PATIENCE = 600  # the same for the roads of a whole degree: starting again would download it all once more
+INSTALL = threading.Lock()
+READS = 24  # threads of a query over the network: they wait for it nearly all the time (one degree of Japan: 27 s, 76 s with 4)
 
 _BUILDING = ("names.\"primary\" AS name, height, min_height, num_floors, min_floor, is_underground, roof_shape, "
              "roof_height, roof_color, roof_material, facade_color, facade_material, sources")
@@ -59,23 +63,25 @@ def _connect(ctx, remote):
                                  "temp_directory": str(folder / "temp"), "memory_limit": "1GB", "threads": 4})
     if remote:
         try:
-            try:
-                con.execute("LOAD httpfs")
-            except duckdb.Error:
-                con.execute("INSTALL httpfs")  # once, from extensions.duckdb.org, checked by DuckDB's signature
-                con.execute("LOAD httpfs")
+            with INSTALL:  # several areas read together would write the same file
+                try:
+                    con.execute("LOAD httpfs")
+                except duckdb.Error:
+                    con.execute("INSTALL httpfs")  # once, from extensions.duckdb.org, checked by DuckDB's signature
+                    con.execute("LOAD httpfs")
             con.execute("SET http_timeout=30")
+            con.execute(f"SET threads={getattr(SHARE, 'reads', READS)}")
         except duckdb.Error as e:
             con.close()
             raise Unavailable(f"DuckDB could not get its httpfs extension: {str(e)[:200]}") from None
     return con
 
 
-def _query(con, sql, params):
-    """``sql`` on its own cursor, interrupted after DEADLINE seconds; rows as dicts."""
+def _query(con, sql, params, seconds=None):
+    """``sql`` on its own cursor, interrupted after ``seconds`` (DEADLINE); rows as dicts."""
     import duckdb
     cursor = con.cursor()
-    timer = threading.Timer(DEADLINE, cursor.interrupt)
+    timer = threading.Timer(seconds or DEADLINE, cursor.interrupt)
     timer.daemon = True
     timer.start()
     try:
@@ -121,7 +127,8 @@ def read_type(ctx, con, kind, urls, south, west, north, east, classes=()):
     rows = _query(con, f"SELECT {COLUMNS[kind]}, hex(ST_AsWKB(geometry)) AS wkb FROM read_parquet(?) WHERE "
                        "bbox.xmin<=? AND bbox.xmax>=? AND bbox.ymin<=? AND bbox.ymax>=? "
                        + ("AND list_contains(?, class) " if classes else "") +
-                       f"LIMIT {ROW_LIMIT+1}", [list(urls), east, west, north, south, *([list(classes)] if classes else [])])
+                       f"LIMIT {ROW_LIMIT+1}", [list(urls), east, west, north, south, *([list(classes)] if classes else [])],
+                  PATIENCE if classes else DEADLINE)
     if len(rows) > ROW_LIMIT:
         raise Unavailable("Area too large for Overture. Select a smaller area.")
     return rows

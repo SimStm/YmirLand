@@ -89,7 +89,7 @@ namespace YmirLand.Editor
                 return list.Count>0?list:null;
             }
 
-            public static float Rise(Building b,Func<float,float,Vector3> point)
+            public static float Rise(Building b,Func<double,double,Vector3> point)
             {
                 var frames=Corners(b);
                 if(frames==null || (b.roof_shape!="gabled" && b.roof_shape!="hipped" && b.roof_shape!="skillion")) return 0;
@@ -97,7 +97,7 @@ namespace YmirLand.Editor
                 return Mathf.Min(b.roof_height>0?b.roof_height:2.5f,(b.height-b.min_height)*.4f);
             }
 
-            static bool Rectangle(float[] v,Func<float,float,Vector3> point)
+            static bool Rectangle(float[] v,Func<double,double,Vector3> point)
             {
                 var edges=new Vector3[4];
                 for(int i=0;i<4;i++)
@@ -202,7 +202,7 @@ namespace YmirLand.Editor
 
             static readonly string[] Paints={"#f0e6cc","#ddd6c8","#c8d2d6","#d9c4a6","#c4ceb8","#dcb9a6"};
 
-            static float Area(Building b,Func<float,float,Vector3> point)
+            static float Area(Building b,Func<double,double,Vector3> point)
             {
                 var v=b.rings[0].xz;
                 float area=0;
@@ -214,7 +214,7 @@ namespace YmirLand.Editor
             static readonly string[] Homes={"yes","house","detached","terrace","semidetached_house","bungalow","cabin"};
 
             /// <summary>Gives a house without any roof tag a gabled roof, when its footprint has a roof frame.</summary>
-            public static void Pitch(Building b,Func<float,float,Vector3> point)
+            public static void Pitch(Building b,Func<double,double,Vector3> point)
             {
                 if(b.roof_source=="none" && !b.part && b.min_height<=0 && Array.IndexOf(Homes,b.use)>=0 && Floors(b)<=4 && Area(b,point)<=250)
                     b.roof_shape="gabled";
@@ -222,7 +222,7 @@ namespace YmirLand.Editor
 
             /// <summary>Most mapped footprints are only building=yes. Size separates homes from blocks of flats, and a
             /// hash of the id picks a wall colour, so a street varies and the same map always looks the same.</summary>
-            static string Guess(Building b,Func<float,float,Vector3> point,int floors)
+            static string Guess(Building b,Func<double,double,Vector3> point,int floors)
             {
                 float area=Area(b,point);
                 bool home=area<=250 && floors<=4;
@@ -236,7 +236,7 @@ namespace YmirLand.Editor
                 Mathf.RoundToInt((b.height-b.min_height)/(b.use=="industrial"?6:3)),1,100);
 
             /// <summary>Kit folder for a building's use and size. May choose its paint.</summary>
-            static string Style(Building b,Func<float,float,Vector3> point)
+            static string Style(Building b,Func<double,double,Vector3> point)
             {
                 int above=Floors(b)-b.basement;
                 switch(b.use)
@@ -253,7 +253,7 @@ namespace YmirLand.Editor
 
             /// <param name="ground">Terrain height at a point, relative to the building's floor.</param>
             /// <param name="floorY">Height of the building's floor.</param>
-            public void Build(GameObject building,Building b,Func<float,float,Vector3> point,int id,float rise,Func<Vector3,float> ground,float floorY)
+            public void Build(GameObject building,Building b,Func<double,double,Vector3> point,int id,float rise,Func<Vector3,float> ground,float floorY)
             {
                 bool full=FullFacades;
                 float height=b.height-b.min_height;

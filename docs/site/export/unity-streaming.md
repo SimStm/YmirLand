@@ -41,7 +41,7 @@ The component follows the main camera and every object with a **PhysicsFocus**. 
 
 ## Far from the origin {#origin}
 
-Numbers lose precision far from the origin: past some 10 km, wheels and shadows start to tremble. Set **Recentre Distance** to 5000 and the world moves back under the player when they get that far.
+Numbers lose precision far from the origin: past some 10 km, wheels and shadows start to tremble. Set **Recentre Distance** to 5000 and the world moves back under the player when they get that far. A terrain wider than 60 km starts with 5000.
 
 - Everything in the loaded scenes moves with it. To move your objects yourself, turn off **Move Everything** and listen to `TerrainStreamer.WorldMoved`.
 - `Fixed(position)` gives the place in the world as if it had never moved: use it to save games and between computers.

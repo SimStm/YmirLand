@@ -46,6 +46,7 @@ Country borders are approximate: within some 50 km of one, check the style and c
 | --- | --- | --- |
 | The streets are still simple meshes | the asset is not in the project, or its option is off | turn on **Tools → YmirLand → Use Arcade Road Builder** and import the roads again |
 | Buildings and trees at the wrong height | they were imported before the roads | import the buildings and trees again |
+| Streets with small steps or uneven edges in a very large map | a network keeps positions in single precision, counted from the middle of its roads: steps of 1.6 cm at 200 km and 6 cm at 800 km | export the city you drive in as an area of its own. For the roads of a whole country, turn **Use Arcade Road Builder** off and import the simple roads, which keep their centimetres |
 | Streets in the style of another country | the area is close to a border | choose it in **Tools → YmirLand → Street Look** and import the roads again |
 
 ## Related

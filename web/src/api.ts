@@ -105,4 +105,4 @@ export const api = {
 /** A project's picture; `at` (its time) makes the browser load a new one after a save. */
 export const thumbnailUrl = (p: ProjectSummary, kind: "view" | "map" = "view") =>
   p.thumbnail ? `/api/thumbnail?project=${encodeURIComponent(p.file)}&kind=${kind}&at=${p.thumbnail}` : null;
-export const mapTile = (z: number, x: number, y: number) => `/api/map?z=${z}&x=${x}&y=${y}`;
+export const mapTile = (z: number, x: number, y: number, again = 0) => `/api/map?z=${z}&x=${x}&y=${y}${again ? `&again=${again}` : ""}`;

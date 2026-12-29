@@ -41,7 +41,7 @@ O componente segue a câmera principal e todo objeto com um **PhysicsFocus**. Um
 
 ## Longe da origem {#origin}
 
-Os números perdem precisão longe da origem: depois de uns 10 km, rodas e sombras começam a tremer. Ponha **Recentre Distance** em 5000 e o mundo volta para baixo do jogador quando ele chega tão longe.
+Os números perdem precisão longe da origem: depois de uns 10 km, rodas e sombras começam a tremer. Ponha **Recentre Distance** em 5000 e o mundo volta para baixo do jogador quando ele chega tão longe. Um terreno com mais de 60 km já começa com 5000.
 
 - Tudo nas cenas carregadas se move junto. Para mover os seus objetos por conta própria, desligue **Move Everything** e escute `TerrainStreamer.WorldMoved`.
 - `Fixed(position)` dá o lugar no mundo como se ele nunca tivesse se movido: use para salvar o jogo e entre computadores.

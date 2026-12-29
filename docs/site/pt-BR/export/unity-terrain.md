@@ -52,7 +52,7 @@ Nesta imagem os blocos foram afastados à mão. Vizinhos têm as mesmas alturas 
 - **Detalhe procedural** aparece quando os blocos têm pelo menos o dobro das amostras do terreno.
 - A mesma semente dá o mesmo detalhe.
 - Só os blocos da Unity ficam mais finos. Os outros arquivos do ZIP mantêm a resolução do projeto.
-- A maior grade tem 32.769 amostras por lado. Teste uma pequena antes: a Unity precisa de memória para todos os blocos. Uma grade de 16.385 por lado, em 4 × 4 blocos de 4097, levou 49 segundos para importar e 655 MB no projeto.
+- A maior grade tem 65.537 amostras por lado. Teste uma pequena antes: a Unity precisa de memória para todos os blocos. Uma grade de 16.385 por lado, em 4 × 4 blocos de 4097, levou 49 segundos para importar e 655 MB no projeto.
 - Um lugar real maior que um bairro vem com o detalhe próprio dele: veja [Regiões grandes](../maps/regions.md).
 
 ## Conectar regiões exportadas separadamente {#world}
@@ -112,6 +112,7 @@ Em um script de editor: `Ground.Dress(grid, Ground.Kind.Landscape)` e `Ground.Re
 | O que você vê | Por quê | Solução |
 | --- | --- | --- |
 | **Tools → YmirLand** não aparece | o pacote não está instalado, ou o projeto tem erro de compilação | instale pelo disco e confira o Console |
+| "Invalid YmirLand terrain.json" ou "needs a newer version" | a exportação é mais nova que o pacote instalado | instale o pacote dessa exportação: `unity/Package/package.json` |
 | Linhas entre os blocos | os blocos perderam os vizinhos | clique em **Reconnect Terrains** na grade |
 | "The roads already shaped and painted this terrain" | as texturas de solo vêm antes das ruas | desfaça ou apague as ruas, escolha as texturas e importe as ruas de novo |
 | "Missing texture in the package", ou falta o shader **Ymir/Terrain** | as exportações do YmirLand 1.0.0 deixaram os shaders e as texturas de solo fora do pacote | instale o pacote de uma exportação mais nova ou da página de releases |

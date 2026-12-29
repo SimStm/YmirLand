@@ -17,9 +17,9 @@ namespace YmirLand.Editor
             int missing=grid.tiles.Count(t=>!t || !t.terrainData);
             if(missing>0) { Say("Tiles",$"{missing} of {grid.tiles.Length} missing",false,"Import the terrain again."); return lines; }
             var data=grid.tiles[0].terrainData; var range=GridHeights.Extremes(grid);
-            int n=data.heightmapResolution;
+            int n=grid.Samples, few=grid.tiles.Count(t=>t.terrainData.heightmapResolution<n);
             Say("Size",$"{grid.columns*data.size.x/1000:0.00} x {grid.rows*data.size.z/1000:0.00} km, one unit is one meter");
-            Say("Tiles",$"{grid.columns} x {grid.rows} of {data.size.x:0} m, {n} samples, one every {data.size.x/(n-1):0.0#} m");
+            Say("Tiles",$"{grid.columns} x {grid.rows} of {data.size.x:0} m, {n} samples, one every {data.size.x/(n-1):0.0#} m{(few>0?$", {few} of open sea with fewer":"")}");
             Say("Heights",$"{range.x:0.0} to {range.y:0.0} m",range.y-range.x>.01f,"The ground is flat. Check the source of the heights.");
             var seams=GridHeights.Check(grid);
             Say("Borders",seams.worst<=0?$"all {seams.borders} meet":$"{seams.open} of {seams.borders} do not meet, up to {seams.worst:0.###} m",seams.worst<=0,"Weld Seams joins them.");

@@ -13,7 +13,7 @@ export const groups = [
   { label: 'Building terrain', pt: 'Criar terreno', pages: ['terrain/nodes', 'terrain/landscapes', 'terrain/erosion', 'terrain/rock', 'terrain/sand-rivers-plants', 'terrain/colour', 'terrain/roads-sculpt', 'terrain/import', 'terrain/large-terrains'] },
   { label: 'Node reference', pt: 'Referência dos nodes', pages: ['nodes/index', ...nodes.flatMap((g) => g.pages)], groups: nodes },
   { label: 'Looking at it', pt: 'Ver o terreno', pages: ['view/display', 'view/photo'] },
-  { label: 'Real maps', pt: 'Mapas reais', pages: ['maps/sources', 'maps/regions', 'maps/land-classes', 'maps/world', 'maps/usa', 'maps/europe', 'maps/buildings', 'maps/fallbacks', 'maps/own-sources', 'maps/keys'] },
+  { label: 'Real maps', pt: 'Mapas reais', pages: ['maps/sources', 'maps/regions', 'maps/giant-maps', 'maps/land-classes', 'maps/world', 'maps/usa', 'maps/europe', 'maps/buildings', 'maps/fallbacks', 'maps/own-sources', 'maps/keys'] },
   { label: 'Export and engines', pt: 'Exportação e engines', pages: ['export/formats', 'export/unity-terrain', 'export/unity-builder', 'export/unity-city', 'export/unity-streaming', 'export/unity-surfaces', 'export/unreal', 'export/houdini', 'export/queue', 'about/arcade-road-builder'] },
   { label: 'Projects', pt: 'Projetos', pages: ['projects/history', 'projects/organise', 'projects/library', 'projects/extensions', 'projects/notes'] },
   { label: 'Other Forge apps', pt: 'Outros apps do Forge', pages: ['apps/index'] },
@@ -37,6 +37,8 @@ export const exempt = {
 };
 
 const VIDEO = /\[!\[([^\]]*)\]\((\S+)\.jpg\)\]\((\S+)\/([\w-]+)-(en|pt)\.mp4\)/g;
+/** A silent clip: a poster that links to an .mp4 with no language in its name. */
+const CLIP = /\[!\[([^\]]*)\]\((\S+)\.jpg\)\]\((\S+)\.mp4\)/g;
 const MADE = '2026-12-23';
 
 /** A poster that links to an .mp4 becomes a player with subtitles in both languages, and data for search engines. */
@@ -49,7 +51,7 @@ export function transform(markdown, { lang, title, description, head }) {
     return '<figure class="tutorial">\n<video controls playsinline preload="none" width="1920" height="1080" poster="' + poster + '.jpg" aria-label="' + title + '"><source src="' + mp4 + '" type="video/mp4">'
       + track(voice, voice === 'pt' ? 'Português' : 'English') + track(voice === 'pt' ? 'en' : 'pt', voice === 'pt' ? 'English' : 'Português') + '</video>\n<figcaption>'
       + (lang === 'pt' ? 'Baixar: ' : 'Download: ') + '<a href="' + mp4 + '">' + (lang === 'pt' ? 'vídeo' : 'video') + ' (MP4)</a> · <a download href="' + text('en', 'srt') + '">English (SRT)</a> · <a download href="' + text('pt', 'srt') + '">Português (SRT)</a></figcaption>\n</figure>';
-  });
+  }).replace(CLIP, (_, label, poster, file) => '<figure class="tutorial">\n<video controls muted loop playsinline preload="none" width="1920" height="1080" poster="' + poster + '.jpg" aria-label="' + label + '"><source src="' + file + '.mp4" type="video/mp4"></video>\n<figcaption>' + label + '</figcaption>\n</figure>');
 }
 
 /** Writes public/llms.txt, the list of every page for AI assistants. */

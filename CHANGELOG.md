@@ -2,7 +2,16 @@
 
 ## Unreleased
 
-Nothing yet.
+- Whole countries: a region goes up to 65,537 samples a side, and a wide one gets a flat map of its own, so distances in all of Japan stay within 0.4% (they were off by up to 6.5%). ([whole-countries](knowledge/changes/2026-12-29/whole-countries/README.md))
+- Choose the roads of a region: highways only, main avenues, main roads, streets without service ways or all, and the narrowest road that comes.
+- Many road requests are a question instead of an error: the page says how many there are and about how long they take, and you go on or cancel.
+- Large regions download several times faster, and you choose how many requests go at once (5, up to 50) and how many times each piece is tried (3, up to 20).
+- Regions and Unity exports take a fraction of the disk: all of Japan at one sample each 30 m keeps about 2 GB instead of 30. Install the Unity package that comes in the export: older ones do not read the new files. ([small-on-disk](knowledge/changes/2026-12-29/small-on-disk/README.md))
+- The world map shows how many of its pictures arrived, keeps the previous ones meanwhile, and offers to try again when some did not come.
+- Unity: grids of up to 65,537 samples, and roads that stay precise hundreds of kilometres from the corner of the terrain. From 50,000 roads on they are joined by tile and pavement, without splines, so a whole country fits in memory.
+- Documentation: [Giant maps](docs/site/maps/giant-maps.md), a whole country step by step, from the map to Unity, with all of Japan as the example.
+- The Unity export of a whole country no longer spends half an hour on the land classes: they are read in one pass, in about two minutes for Japan.
+- Roads and buildings of a dense city are asked for again when the main source is slow, instead of stopping with "Response too large".
 
 ## 1.1.0 — 2026-12-29
 

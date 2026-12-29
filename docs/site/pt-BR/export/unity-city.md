@@ -70,6 +70,7 @@ Mantenha os créditos que vêm no `city.json`, inclusive o do OpenStreetMap, qua
 - As malhas se sobrepõem nos cruzamentos, e não há regras de trânsito.
 - Pontes e túneis ficam de fora.
 - Mover os pontos de uma spline não refaz a malha dela.
+- A partir de 50 mil trechos, como em um país inteiro, as ruas são juntadas por bloco e por piso e ficam sem splines. Um objeto para cada trecho pediria mais memória do que a maioria dos computadores tem.
 
 O pacote instala o Unity Splines 2.9.2.
 

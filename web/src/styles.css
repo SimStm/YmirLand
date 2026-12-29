@@ -779,6 +779,10 @@ p.about-links { justify-content: center; }
 .yl-box > i { position: absolute; width: 14px; height: 14px; background: #7ce3ff; border: 2px solid #0f1a24; border-radius: 3px; }
 .yl-box > .nw { left: -8px; top: -8px; cursor: nwse-resize; } .yl-box > .se { right: -8px; bottom: -8px; cursor: nwse-resize; }
 .yl-box > .ne { right: -8px; top: -8px; cursor: nesw-resize; } .yl-box > .sw { left: -8px; bottom: -8px; cursor: nesw-resize; }
+.yl-map-loading { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 2; display: grid; gap: 6px; min-width: 210px; background: var(--hud); border: 1px solid var(--line); border-radius: 7px; padding: 7px 12px; font-size: 12px; font-variant-numeric: tabular-nums; cursor: default; }
+.yl-map-loading > span { display: flex; justify-content: space-between; gap: 14px; white-space: nowrap; } .yl-map-loading b { font-weight: 600; }
+.yl-map-loading progress { width: 100%; height: 5px; accent-color: var(--accent); }
+.yl-map-loading button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 4px 10px; }
 .yl-map-credit { position: absolute; left: 8px; bottom: 8px; max-width: calc(100% - 16px); background: #101720d9; color: #fff; font-size: 11px; line-height: 1.4; padding: 3px 8px; border-radius: 4px; pointer-events: none; }
 .yl-area-photo { position: absolute; inset: 0; display: grid; place-items: center; container-type: size; }
 .yl-area-photo > div { position: relative; width: min(100cqw, 100cqh); } .yl-area-photo img { width: 100%; height: 100%; display: block; }
@@ -867,3 +871,4 @@ p.about-links { justify-content: center; }
 .yl-own-answer img { width:96px; height:96px; border-radius:4px; }
 .yl-land{display:flex;flex-wrap:wrap;gap:2px 10px}
 .yl-land i{display:inline-block;width:9px;height:9px;border-radius:2px;border:1px solid #0006}
+[data-speed] label input { flex:none; width:88px; }

@@ -100,7 +100,7 @@ namespace YmirLand.Editor
                     var heights=new float[n,n];
                     for(int y=0;y<n;y++) { var line=file.ReadBytes(n*2); for(int x=0;x<n;x++) heights[y,x]=(line[2*x]|line[2*x+1]<<8)/65535f; }
                     data.size=new Vector3(data.size.x,tall,data.size.z);
-                    data.SetHeights(0,0,heights);
+                    TileSamples.Write(data,n,heights);
                     data.terrainLayers=layers;
                     if(layers.Length>0)
                     {

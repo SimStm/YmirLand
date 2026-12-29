@@ -906,7 +906,7 @@ ymirland-cli extract-area --south -23.56 --west -46.64 --north -23.54 --east -46
 **Plan a large region.** What a large area will take before it starts: samples, pieces, download, disk and time, and the Unity tiles that suit it. Nothing is downloaded. Read only (changes nothing).
 
 ```text
-ymirland-cli plan-region [-h] [--south SOUTH] [--west WEST] [--north NORTH] [--east EAST] [--spacing SPACING] [--elevation ELEVATION] [--imagery IMAGERY] [--imagery-detail IMAGERY_DETAIL] [--content {none,main_roads,roads,everything}]
+ymirland-cli plan-region [-h] [--south SOUTH] [--west WEST] [--north NORTH] [--east EAST] [--spacing SPACING] [--elevation ELEVATION] [--imagery IMAGERY] [--imagery-detail IMAGERY_DETAIL] [--content {none,highways,arterials,main_roads,streets,roads,everything}] [--min-road-width MIN_ROAD_WIDTH] [--at-once AT_ONCE]
 ```
 
 | Argument | Type | Description |
@@ -919,7 +919,9 @@ ymirland-cli plan-region [-h] [--south SOUTH] [--west WEST] [--north NORTH] [--e
 | `--elevation` | string | Elevation source, as in extract_area. Terrarium fills the pieces it does not reach. custom:<id>: a source you added (see list_sources). (values: `terrarium`, `copernicus`, `usgs3dep`, `ahn`, `ign`, `nrw`, `bavaria`, `maptiler`, `opentopography`; default: `terrarium`) |
 | `--imagery` | string | Image source, as in extract_area. eox fills the pieces it does not reach. custom:<id>: a source you added (see list_sources). (values: `eox`, `sentinel2`, `naip`, `pdok`, `ign_ortho`, `nrw_dop`, `bavaria_dop`, `geosampa`, `maptiler`; default: `eox`) |
 | `--imagery-detail` | integer | Extra image zoom levels over the elevation zoom (each doubles the texture side). (default: `0`; 0–3) |
-| `--content` | string | What comes over the relief: none; main_roads (motorway to tertiary); roads (every street); everything (also buildings, water and land use). (values: `none`, `main_roads`, `roads`, `everything`; default: `main_roads`) |
+| `--content` | string | What comes over the relief: none; highways (motorway and trunk); arterials (also primary); main_roads (motorway to tertiary); streets (every street, without the service ways of car parks and alleys); roads (every street); everything (also buildings, water and land use). (values: `none`, `highways`, `arterials`, `main_roads`, `streets`, `roads`, `everything`; default: `main_roads`) |
+| `--min-road-width` | number | Roads narrower than this many metres stay out. Most have no width on the map: theirs is guessed from the lanes or the class. Zero keeps all. (default: `0`; 0–30) |
+| `--at-once` | integer | Pieces asked for at the same time, of relief, picture and roads (roads: at most 12). More is faster, but can bring more errors. (default: `5`; 1–50) |
 
 Example:
 
@@ -929,10 +931,10 @@ ymirland-cli plan-region --south 21.2 --west -158.32 --north 21.75 --east -157.6
 
 ### `import-region` {#import-region}
 
-**Import a large region.** Bring an area of tens of kilometres in pieces, up to 16,385 measured samples a side, and keep it in the app folder. After a failure or a cancel, the same request continues where it stopped. Changes files.
+**Import a large region.** Bring an area of tens of kilometres in pieces, up to 65,537 samples a side, and keep it in the app folder. After a failure or a cancel, the same request continues where it stopped. Changes files.
 
 ```text
-ymirland-cli import-region [-h] [--south SOUTH] [--west WEST] [--north NORTH] [--east EAST] [--spacing SPACING] [--elevation ELEVATION] [--imagery IMAGERY] [--imagery-detail IMAGERY_DETAIL] [--content {none,main_roads,roads,everything}] [--name NAME] [--vector-sources LIST]
+ymirland-cli import-region [-h] [--south SOUTH] [--west WEST] [--north NORTH] [--east EAST] [--spacing SPACING] [--elevation ELEVATION] [--imagery IMAGERY] [--imagery-detail IMAGERY_DETAIL] [--content {none,highways,arterials,main_roads,streets,roads,everything}] [--min-road-width MIN_ROAD_WIDTH] [--at-once AT_ONCE] [--name NAME] [--vector-sources LIST] [--tries TRIES] [--confirmed | --no-confirmed]
 ```
 
 | Argument | Type | Description |
@@ -945,9 +947,13 @@ ymirland-cli import-region [-h] [--south SOUTH] [--west WEST] [--north NORTH] [-
 | `--elevation` | string | Elevation source, as in extract_area. Terrarium fills the pieces it does not reach. custom:<id>: a source you added (see list_sources). (values: `terrarium`, `copernicus`, `usgs3dep`, `ahn`, `ign`, `nrw`, `bavaria`, `maptiler`, `opentopography`; default: `terrarium`) |
 | `--imagery` | string | Image source, as in extract_area. eox fills the pieces it does not reach. custom:<id>: a source you added (see list_sources). (values: `eox`, `sentinel2`, `naip`, `pdok`, `ign_ortho`, `nrw_dop`, `bavaria_dop`, `geosampa`, `maptiler`; default: `eox`) |
 | `--imagery-detail` | integer | Extra image zoom levels over the elevation zoom (each doubles the texture side). (default: `0`; 0–3) |
-| `--content` | string | What comes over the relief: none; main_roads (motorway to tertiary); roads (every street); everything (also buildings, water and land use). (values: `none`, `main_roads`, `roads`, `everything`; default: `main_roads`) |
+| `--content` | string | What comes over the relief: none; highways (motorway and trunk); arterials (also primary); main_roads (motorway to tertiary); streets (every street, without the service ways of car parks and alleys); roads (every street); everything (also buildings, water and land use). (values: `none`, `highways`, `arterials`, `main_roads`, `streets`, `roads`, `everything`; default: `main_roads`) |
+| `--min-road-width` | number | Roads narrower than this many metres stay out. Most have no width on the map: theirs is guessed from the lanes or the class. Zero keeps all. (default: `0`; 0–30) |
+| `--at-once` | integer | Pieces asked for at the same time, of relief, picture and roads (roads: at most 12). More is faster, but can bring more errors. (default: `5`; 1–50) |
 | `--name` | string | Name of the region. (default: `Region`) |
 | `--vector-sources` | list of string | Sources of roads and buildings, in order. osm is asked only for everything in up to 4 cells of 0.1 degree: its public servers are not for long lists. (default: `['overture', 'osm']`) |
+| `--tries` | integer | Times a piece is asked for before it counts as failed. Many tries can make the provider of the data block the IP address for a while. (default: `3`; 1–20) |
+| `--confirmed` | boolean | Go on although the roads take more than 64 requests to a public server. plan_region says how many (cells) and about how long (cells_seconds). Ask the person first. (default: `false`) |
 
 Example:
 

@@ -10,6 +10,7 @@ import pytest
 from ymirland.build import files
 from ymirland.graph import validate_graph
 from ymirland.terrain import evaluate
+from ymirland.tiles import codes_of
 
 
 def cell(x,z,op="ridges"):
@@ -55,7 +56,7 @@ def test_independent_world_packages(op):
             assert grid["cellX"]==x and grid["cellSouth"]==z and grid["cellWidth"]==2048
             assert grid["tileSize"]==2048 and grid["fullCell"]
             assert (grid["originX"],grid["originZ"],grid["baseY"],grid["height"])==(0,-2048,0,1300)
-            raw=np.frombuffer(zf.read("unity/tiles/0_0.r16"),dtype="<u2").reshape(513,513)
+            raw=codes_of(zf.read("unity/tiles/0_0.r16z"), 513)
             color=np.asarray(Image.open(io.BytesIO(zf.read("unity/tiles/0_0.png"))))
             return raw,color
     x,z=999999,-999999

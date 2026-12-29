@@ -34,7 +34,7 @@ namespace YmirLand.Editor
 
             /// <summary>Wall material for the mass of a building: its wall colour with windows. One unit of u is a bay and
             /// one of v a storey, divided by Cells.</summary>
-            public Material Distant(Building b,Func<float,float,Vector3> point)
+            public Material Distant(Building b,Func<double,double,Vector3> point)
             {
                 string style=Style(b,point);
                 var module=Module(style,"wall_window");

@@ -46,6 +46,7 @@ As fronteiras são aproximadas: a até uns 50 km de uma delas, confira o estilo 
 | --- | --- | --- |
 | As ruas continuam como malhas simples | o asset não está no projeto, ou a opção está desligada | ligue **Tools → YmirLand → Use Arcade Road Builder** e importe as ruas de novo |
 | Prédios e árvores na altura errada | foram importados antes das ruas | importe os prédios e as árvores de novo |
+| Ruas com pequenos degraus ou bordas irregulares num mapa muito grande | a rede guarda as posições em precisão simples, contadas do meio das ruas: passos de 1,6 cm a 200 km e de 6 cm a 800 km | exporte a cidade onde você dirige como uma área própria. Para as ruas de um país inteiro, desligue **Use Arcade Road Builder** e importe as ruas simples, que mantêm os centímetros |
 | Ruas no estilo de outro país | a área fica perto de uma fronteira | escolha o estilo em **Tools → YmirLand → Street Look** e importe as ruas de novo |
 
 ## Relacionados

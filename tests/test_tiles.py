@@ -10,6 +10,8 @@ from PIL import Image
 from ymirland.build import files
 from ymirland.build_cost import estimate
 from ymirland.features import FeatureError
+from ymirland import tiles as grid
+from ymirland.tiles import codes_of
 
 
 SOURCE = {"graph":{"nodes":[{"op":"mountain","amount":38},{"op":"lutYL","a":0,"amount":75},
@@ -44,7 +46,7 @@ def test_grid(count,extent):
         for y in range(count):
             for x in range(count):
                 key=f"unity/tiles/{x}_{y}"
-                h=np.frombuffer(archive.read(key+".r16"),"<u2").reshape(n,n)
+                h=codes_of(archive.read(key+".r16z"), n)
                 color=np.asarray(Image.open(io.BytesIO(archive.read(key+".png"))))
                 r,c=y*(n-1),x*(n-1)
                 assert color.shape==(m,m,3)
@@ -84,12 +86,16 @@ def test_the_disk_estimate_covers_the_package(count,samples):
     package=files(SOURCE,**options)
     assert len(package)<said["zip_bytes"]<len(package)*2
     with zipfile.ZipFile(io.BytesIO(package)) as archive:
-        tiles=sum(i.file_size for i in archive.infolist() if i.filename.startswith("unity/tiles/"))
+        spec=json.loads(archive.read("unity/terrain.json"))
+        tiles=sum(i.file_size for i in archive.infolist() if i.filename.startswith("unity/tiles/") and i.filename.endswith(".png"))
+        tiles+=spec["resolution"]**2*2*count**2  # Unity keeps the heights as plain numbers
     assert tiles<said["unity_bytes"]<tiles*4
     assert estimate(SOURCE,{})["unity_bytes"]==0
 
 
-def test_a_grid_larger_than_unity_takes_is_refused():
+def test_a_grid_larger_than_unity_takes_is_refused(monkeypatch):
+    assert grid.resolution(1024,16,4097)==4097  # 65,537 samples a side: the largest there is
+    monkeypatch.setattr(grid,"LARGEST",32768)
     for call in (estimate,lambda doc,options:files(doc,**options)):
         with pytest.raises(FeatureError,match="largest"):
             call(SOURCE,{"tiles":16,"tile_resolution":4097})
@@ -114,7 +120,7 @@ def test_global_refinement_matches_single_tile(tmp_path):
         combined=np.empty((1025,1025),np.uint16)
         for y in range(4):
             for x in range(4):
-                data=np.frombuffer(archive.read(f"unity/tiles/{x}_{y}.r16"),"<u2").reshape(257,257)
+                data=codes_of(archive.read(f"unity/tiles/{x}_{y}.r16z"), 257)
                 j,i=y*256,x*256
                 if y:
                     np.testing.assert_array_equal(combined[j,i:i+257],data[0])
@@ -125,7 +131,7 @@ def test_global_refinement_matches_single_tile(tmp_path):
         np.testing.assert_allclose(combined[::4,::4],coarse,atol=1)
     def whole(detail):
         with zipfile.ZipFile(io.BytesIO(files(SOURCE,tiles=1,tile_resolution=1025,detail=detail))) as archive:
-            return np.frombuffer(archive.read("unity/tiles/0_0.r16"),"<u2").reshape(1025,1025)
+            return codes_of(archive.read("unity/tiles/0_0.r16z"), 1025)
     np.testing.assert_array_equal(combined,whole(65))
     assert np.count_nonzero(combined!=whole(0)) > 100000
 
