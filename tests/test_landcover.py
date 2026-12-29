@@ -76,6 +76,20 @@ def test_codes_come_from_the_right_place_and_the_sea_has_no_file(ctx):
     assert len(asked) == before  # kept on disk
 
 
+def test_land_is_measured_without_the_sea_and_the_lakes(ctx):
+    pixels = np.zeros((192, 192), np.uint8)
+    pixels[:, :96], pixels[:96, :48] = 10, 80  # the west is land, but its north has a lake in half of it
+    file = tiff(pixels)
+    read = lambda url, offset, length: file[offset:offset+length] if "N00E000" in url else None
+    found = landcover.land_area(ctx, 0, 0, 3, 3, read)
+    assert found["area_km2"] == pytest.approx((3*111.3195)**2, rel=.002)
+    assert found["land_percent"] == pytest.approx(37.5, abs=.3)
+    assert found["land_km2"] == pytest.approx(found["area_km2"]*.375, rel=.01)
+    assert landcover.land_area(ctx, 0, 3, 3, 6, read)["land_km2"] == 0  # only sea: no file
+    with pytest.raises(landcover.FeatureError):
+        landcover.land_area(ctx, -70, 0, -65, 5, read)
+
+
 def test_bare_ground_becomes_rock_sand_or_soil():
     n = 60
     codes = np.full((n, n), 60, np.uint8)

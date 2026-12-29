@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- The rectangle of the world map shows its sides and its area together, and says that the sea counts: 68.21 × 68.21 km around Oahu are 4,653 km², and the island has 1,545. ([map-sizes](knowledge/changes/2026-12-29/map-sizes/README.md))
+- The world map says how large the chosen square is and how much of it is land, measured by satellite before anything is imported: around Oahu, 68.21 × 68.21 km are 4,653 km² with 1,549 km² of land. Also `land-area` on the command line and in MCP. ([map-sizes](knowledge/changes/2026-12-29/map-sizes/README.md))
+- Panels have one scale of spaces between texts, controls and groups, so they are easier to read.
 - Documentation: [Map sizes](docs/site/maps/sizes.md) compares places from Manhattan to Japan, and the app links to it.
 - Typed coordinates that are not a square show the size of the square that comes, not only their width.
 

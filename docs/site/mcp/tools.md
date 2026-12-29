@@ -525,6 +525,17 @@ No arguments.
 | `north` **required** | number | north in degrees. |
 | `east` **required** | number | east in degrees. |
 
+### `land_area` {#land_area}
+
+**Land in an area.** How many km² of an area are land and how many are water, measured on ESA WorldCover (10 m) before importing anything. Read only (changes nothing).
+
+| Argument | Type | Description |
+| --- | --- | --- |
+| `south` **required** | number | south in degrees. |
+| `west` **required** | number | west in degrees. |
+| `north` **required** | number | north in degrees. |
+| `east` **required** | number | east in degrees. |
+
 ### `build_terrain` {#build_terrain}
 
 **Build terrain package.** Export the selected graph output as a ZIP. Changes files.

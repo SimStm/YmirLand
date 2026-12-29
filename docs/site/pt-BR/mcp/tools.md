@@ -525,6 +525,17 @@ Sem argumentos.
 | `north` **obrigatório** | number | Norte em graus. |
 | `east` **obrigatório** | number | Leste em graus. |
 
+### `land_area` {#land_area}
+
+**Terra em uma região.** Quantos km² de uma região são terra e quantos são água, medidos no ESA WorldCover (10 m) antes de importar. Só leitura (não muda nada).
+
+| Argumento | Tipo | Descrição |
+| --- | --- | --- |
+| `south` **obrigatório** | number | Sul em graus. |
+| `west` **obrigatório** | number | Oeste em graus. |
+| `north` **obrigatório** | number | Norte em graus. |
+| `east` **obrigatório** | number | Leste em graus. |
+
 ### `build_terrain` {#build_terrain}
 
 **Gerar pacote do terreno.** Exporta a saída selecionada do grafo em ZIP. Muda arquivos.

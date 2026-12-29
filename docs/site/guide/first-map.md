@@ -16,7 +16,7 @@ Turn a real place into terrain: search for an address, choose the area and impor
 1. Click **Real map**. The world map appears.
 2. Type a place, for example `Parque Ibirapuera`, and press Enter. The search only runs when you ask.
 3. Click a result. The rectangle moves there.
-4. Drag the rectangle to move it and its corners to resize it. **Side (m)** sets an exact size. The rectangle shows its sides and its area, sea included: see [Map sizes](../maps/sizes.md).
+4. Drag the rectangle to move it and its corners to resize it. **Side (m)** sets an exact size. The panel shows its sides, its area and how much of it is land: see [Map sizes](../maps/sizes.md).
 
 While the pictures of the map arrive, a bar shows how many are there, and the map you had stays underneath. The first look at a place is the slow one: after that the pictures come from the disk. If some did not arrive, click **Try again**.
 
@@ -38,7 +38,7 @@ While the pictures of the map arrive, a bar shows how many are there, and the ma
 
 ## Privacy {#privacy}
 
-The search text goes to Nominatim, the OpenStreetMap address service. The map services see which area you ask for: AWS and EOX for the default relief and photo, Overpass or Overture for streets. Answers, addresses included, stay in `cache/geography` in the [app folder](app-folder.md). Clear them in **Preferences → App folder**.
+The search text goes to Nominatim, the OpenStreetMap address service. The map services see which area you ask for: AWS and EOX for the default relief and photo, Overpass or Overture for streets. AWS also gets the rectangle you choose, to measure its land. Answers, addresses included, stay in `cache/geography` in the [app folder](app-folder.md). Clear them in **Preferences → App folder**.
 
 ## Troubleshooting
 

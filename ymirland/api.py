@@ -817,6 +817,20 @@ def area_sources(ctx, args):
     return find(ctx, **args)
 
 
+@feature("land_area", group=G_TERRAIN, read_only=True, required=("south", "west", "north", "east"),
+         example="land-area --south 21.2 --west=-158.3 --north 21.8 --east=-157.6",
+         title=("Land in an area", "Terra em uma região"),
+         summary=("How many km² of an area are land and how many are water, measured on ESA WorldCover (10 m) before "
+                  "importing anything.",
+                  "Quantos km² de uma região são terra e quantos são água, medidos no ESA WorldCover (10 m) antes de "
+                  "importar."),
+         params={key: n(key + " in degrees.", label + " em graus.") for key, label in
+                 zip(("south","west","north","east"), ("Sul","Oeste","Norte","Leste"))})
+def land_area(ctx, args):
+    from .landcover import land_area as measure
+    return measure(ctx, **args)
+
+
 SOURCE = s("Id of a source you added, such as custom:my-city.", "Id de uma fonte que você adicionou, como custom:minha-cidade.",
            pattern="^custom:[a-z0-9-]{1,60}$")
 PLACE = {"lat": n("Latitude of the test.", "Latitude do teste.", minimum=-85, maximum=85, default=0),

@@ -5,6 +5,7 @@ import { Box, Download, Layers, Map as MapIcon, Search } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ApiError, api, feature, featureTask, type TaskState } from "../api";
 import { creditLines } from "../credits";
+import { AreaSize } from "./AreaSize";
 import type { LandMap, Result } from "../evaluate";
 import { t, type StringKey } from "../i18n";
 import type { TerrainGraph } from "../items";
@@ -299,15 +300,7 @@ export default function MapArea({ lang, view, graph, onUse, log }: { lang: Lang;
             onChange={(e) => +e.target.value >= 100 && +e.target.value <= 200000 && setBox(boxAround((box.south + box.north) / 2, (box.west + box.east) / 2, +e.target.value))}
           />
         </label>
-        <p className="yl-area-size" data-area-size>
-          <strong>{size.area}</strong> · {size.sides}
-        </p>
-        <small>
-          {T("areaSquare")}{" "}
-          <a href={T("areaSizesLink")} target="_blank" rel="noreferrer" data-area-sizes>
-            {T("areaSizes")}
-          </a>
-        </small>
+        <AreaSize box={square} lang={lang} />
         <details className="yl-params">
           <summary>{T("coordinates")}</summary>
           {(["north", "south", "west", "east"] as const).map((k) => (

@@ -5,8 +5,8 @@ O que quer dizer o tamanho que aparece no mapa, e quanto dele é terra. Use para
 ## TL;DR
 
 1. Em **Mapa real**, ponha o retângulo em volta do lugar.
-2. Leia os **lados** (68,21 × 68,21 km) e a **área** (4.653 km²). Os dois contam o quadrado inteiro, com o mar junto.
-3. Para comparar com uma ilha na enciclopédia, lembre que lá conta só a terra: veja [a tabela](#compare).
+2. À esquerda, leia **Lados** (68,21 × 68,21 km) e **Quadrado inteiro** (4.653 km²). Os dois contam o mar.
+3. Para comparar com a enciclopédia, leia **Terra** (≈ 1.549 km²). Ela conta só o chão.
 4. Importe. Tudo vem em escala real: 1 km no mapa é 1 km na Unity.
 
 ## Lado não é área {#area}
@@ -19,11 +19,21 @@ Oahu é o exemplo:
 | --- | --- |
 | O retângulo em volta da ilha | 68,21 × 68,21 km |
 | A área desse quadrado | 4.653 km² |
-| A terra de Oahu | 1.545 km², um terço do quadrado |
+| **Terra**, medida pela página | ≈ 1.549 km², um terço do quadrado |
+| Oahu na enciclopédia | 1.545 km² |
 
 Os outros dois terços são mar. Eles vêm com o mapa, porque um terreno é sempre um quadrado.
 
 ![Oahu escolhida no mapa, com os lados e a área](/images/ui/map-sizes.webp)
+
+## Como a terra é medida {#land}
+
+Quando o retângulo para, a página mede o chão dentro dele no ESA WorldCover, um mapa de satélite com uma célula a cada 10 m. Não precisa importar nada.
+
+- Lagos e rios largos contam como água, como o mar.
+- Tudo dentro do quadrado conta: um pedaço da ilha vizinha, ou do país vizinho, entra na soma.
+- Uma ilha leva alguns segundos na primeira vez. Um país leva até um minuto. Depois disso, a resposta vem do disco.
+- É uma medida, não um número oficial: espere uma diferença de 1 a 2%.
 
 ## Compare tamanhos {#compare}
 
@@ -61,7 +71,9 @@ A Terra é redonda e o mapa é plano. A página mede o retângulo no meio dele. 
 
 | O que você vê | Por quê | Solução |
 | --- | --- | --- |
-| A área é muito maior que a da ilha | o quadrado conta o mar | compare os lados, ou veja [a tabela](#compare) |
+| A área é muito maior que a da ilha | o quadrado conta o mar | leia **Terra**, ou veja [a tabela](#compare) |
+| **Terra** é mais do que a ilha tem | há outra terra dentro do quadrado | diminua o retângulo |
+| **Terra** diz **não deu para medir** | sem conexão, ou o lugar fica perto de um polo | confira a conexão e mova um pouco o retângulo |
 | O plano diz mais que o retângulo | a região é larga, e o mapa dela é plano | use o número do plano |
 | O retângulo cresceu depois de digitar as coordenadas | o que vem é sempre um quadrado | digite as coordenadas do lado maior e centralize o outro |
 

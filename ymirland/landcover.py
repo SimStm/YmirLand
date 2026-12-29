@@ -24,6 +24,8 @@ HEADER = 400_000  # the directories of a file: 1296 blocks and six smaller copie
 CELL = 3  # degrees along a side of one file
 MEASURED = 10  # metres
 MOST = 8193  # samples along a side of one map
+LOOK = 768  # the same, only to measure how much is land
+RADIUS = 6378.137  # km: the sphere of the web map, so areas agree with the sides on the page
 
 # Id, name, Portuguese name, colour in the pictures of the map, id in WorldCover.
 CLASSES = (
@@ -127,10 +129,34 @@ def cover(ctx, lats, lons, read=None):
             mine, its = rows//height == by, cols//width == bx
             out[np.ix_(r[mine], c[its])] = pixels[np.ix_(rows[mine] % height, cols[its] % width)]
         parallel(block, [(int(a), int(b)) for a in np.unique(rows//height) for b in np.unique(cols//width)])
+    if len(cells) > 1:  # the heads together: a country has dozens of files, most of them only sea
+        def head(cell):
+            ctx.task.check()
+            fetch(file_url(*cell), 0, HEADER, True)
+        parallel(head, cells)
     for cell in cells:
         one(cell)
         ctx.task.check()
     return out
+
+
+def land_area(ctx, south, west, north, east, read=None):
+    """How much of a box is land, without importing it: the coarse copies of WorldCover are enough. Lakes and rivers
+    count as water, as the sea does."""
+    if not (-90 <= south < north <= 90 and -180 <= west < east <= 180):
+        raise FeatureError("Invalid bounds. Split areas crossing the antimeridian.")
+    if south < -60 or north > 84:
+        raise FeatureError("The land classes go from 60° south to 84° north.")
+    high = math.radians(north-south)*RADIUS
+    wide = math.radians(east-west)*RADIUS*math.cos(math.radians((south+north)/2))
+    rows, cols = (max(16, min(LOOK, math.ceil(k*1000/MEASURED))) for k in (high, wide))
+    lats = north-(np.arange(rows)+.5)*(north-south)/rows
+    lons = west+(np.arange(cols)+.5)*(east-west)/cols
+    codes = cover(ctx, lats, lons, read)
+    weight = np.cos(np.radians(lats))  # a row near the pole is a thinner strip of ground
+    part = float(((codes != 0) & (codes != 80)).mean(axis=1) @ weight/weight.sum())
+    area = RADIUS**2*math.radians(east-west)*(math.sin(math.radians(north))-math.sin(math.radians(south)))
+    return {"area_km2": round(area, 3), "land_km2": round(area*part, 3), "land_percent": round(100*part, 1), "credit": CREDIT}
 
 
 def around(mask, reach):

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bestZoom, boxAround, latAt, lonAt, sideMetres, sizeOf, squareArea, tilesAt, worldX, worldY } from "../src/mercator.ts";
+import { areaOf, bestZoom, boxAround, latAt, lonAt, sideMetres, sizeOf, squareArea, tilesAt, worldX, worldY } from "../src/mercator.ts";
 
 test("world coordinates go there and back", () => {
   for (const [lat, lon] of [[0, 0], [-22.95, -43.18], [64.1, 21.3]]) {
@@ -37,4 +37,9 @@ test("a size says the sides and the area, in the numbers of the language", () =>
   assert.deepEqual(sizeOf(1500, "en"), { sides: "1.50 × 1.50 km", area: "2.3 km²" });
   assert.deepEqual(sizeOf(300, "en"), { sides: "0.30 × 0.30 km", area: "0.09 km²" });
   assert.deepEqual(sizeOf(1647900, "en"), { sides: "1,647.9 × 1,647.9 km", area: "2,715,574 km²" });
+});
+
+test("an area alone reads like the area of a size", () => {
+  assert.equal(areaOf(1548.567, "pt"), "1.549 km²");
+  assert.equal(areaOf(0.0421, "en"), "0.042 km²");
 });

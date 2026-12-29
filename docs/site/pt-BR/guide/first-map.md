@@ -16,7 +16,7 @@ Transforme um lugar real em terreno: busque um endereço, escolha a área e impo
 1. Clique em **Mapa real**. O mapa do mundo aparece.
 2. Digite um lugar, por exemplo `Parque Ibirapuera`, e aperte Enter. A busca só roda quando você pede.
 3. Clique em um resultado. O retângulo vai para lá.
-4. Arraste o retângulo para mover e os cantos para mudar o tamanho. **Lado (m)** define um tamanho exato. O retângulo mostra os lados e a área, com o mar junto: veja [Tamanhos no mapa](../maps/sizes.md).
+4. Arraste o retângulo para mover e os cantos para mudar o tamanho. **Lado (m)** define um tamanho exato. O painel mostra os lados, a área e quanto dela é terra: veja [Tamanhos no mapa](../maps/sizes.md).
 
 Enquanto as imagens do mapa chegam, uma barra mostra quantas já vieram, e o mapa de antes continua por baixo. A primeira visita a um lugar é a demorada: depois, as imagens vêm do disco. Se alguma não chegar, clique em **Tentar de novo**.
 
@@ -38,7 +38,7 @@ Enquanto as imagens do mapa chegam, uma barra mostra quantas já vieram, e o map
 
 ## Privacidade {#privacy}
 
-O texto da busca vai para o Nominatim, o serviço de endereços do OpenStreetMap. Os serviços de mapa veem qual área você pede: AWS e EOX no relevo e na foto padrão, Overpass ou Overture nas ruas. As respostas, inclusive endereços, ficam em `cache/geography` na [pasta do app](app-folder.md). Limpe em **Preferências → Pasta do app**.
+O texto da busca vai para o Nominatim, o serviço de endereços do OpenStreetMap. Os serviços de mapa veem qual área você pede: AWS e EOX no relevo e na foto padrão, Overpass ou Overture nas ruas. A AWS também recebe o retângulo que você escolhe, para medir a terra. As respostas, inclusive endereços, ficam em `cache/geography` na [pasta do app](app-folder.md). Limpe em **Preferências → Pasta do app**.
 
 ## Solução de problemas
 

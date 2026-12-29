@@ -1059,6 +1059,27 @@ Example:
 ymirland-cli area-sources --south 48.13 --west 11.55 --north 48.15 --east 11.60
 ```
 
+### `land-area` {#land-area}
+
+**Land in an area.** How many km² of an area are land and how many are water, measured on ESA WorldCover (10 m) before importing anything. Read only (changes nothing).
+
+```text
+ymirland-cli land-area [-h] [--south SOUTH] [--west WEST] [--north NORTH] [--east EAST]
+```
+
+| Argument | Type | Description |
+| --- | --- | --- |
+| `--south` **required** | number | south in degrees. |
+| `--west` **required** | number | west in degrees. |
+| `--north` **required** | number | north in degrees. |
+| `--east` **required** | number | east in degrees. |
+
+Example:
+
+```sh
+ymirland-cli land-area --south 21.2 --west=-158.3 --north 21.8 --east=-157.6
+```
+
 ### `build-terrain` {#build-terrain}
 
 **Build terrain package.** Export the selected graph output as a ZIP. Changes files.

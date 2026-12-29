@@ -5,8 +5,8 @@ What the size on the map means, and how much of it is land. Use it to choose a r
 ## TL;DR
 
 1. In **Real map**, put the rectangle around the place.
-2. Read its **sides** (68.21 × 68.21 km) and its **area** (4,653 km²). Both count the whole square, sea included.
-3. To compare with an island in an encyclopedia, remember that it counts only land: see [the table](#compare).
+2. At the left, read **Sides** (68.21 × 68.21 km) and **Whole square** (4,653 km²). Both count the sea.
+3. To compare with an encyclopedia, read **Land** (≈ 1,549 km²). It counts only the ground.
 4. Import. Everything comes at real scale: 1 km on the map is 1 km in Unity.
 
 ## Side is not area {#area}
@@ -19,11 +19,21 @@ Oahu is the example:
 | --- | --- |
 | The rectangle around the island | 68.21 × 68.21 km |
 | The area of that square | 4,653 km² |
-| The land of Oahu | 1,545 km², one third of the square |
+| **Land**, as the page measures it | ≈ 1,549 km², one third of the square |
+| Oahu in an encyclopedia | 1,545 km² |
 
 The other two thirds are sea. They come with the map, because a terrain is always a square.
 
 ![Oahu chosen on the map, with its sides and area](/images/ui/map-sizes.webp)
+
+## How the land is measured {#land}
+
+When the rectangle stops, the page measures the ground inside it on ESA WorldCover, a satellite map with a cell every 10 m. Nothing has to be imported.
+
+- Lakes and wide rivers count as water, as the sea does.
+- Everything inside the square counts: a piece of the next island, or of the next country, adds up too.
+- An island takes some seconds the first time. A country takes up to a minute. After that, the answer comes from the disk.
+- It is a measure, not an official number: expect a difference of 1 or 2%.
 
 ## Compare sizes {#compare}
 
@@ -61,7 +71,9 @@ The Earth is round and the map is flat. The page measures the rectangle at its m
 
 | What you see | Why | Fix |
 | --- | --- | --- |
-| The area is much larger than the island | the square counts the sea | compare the sides, or see [the table](#compare) |
+| The area is much larger than the island | the square counts the sea | read **Land**, or see [the table](#compare) |
+| **Land** is more than the island has | other land is inside the square | make the rectangle smaller |
+| **Land** says **could not be measured** | no connection, or the place is near a pole | check the connection and move the rectangle a little |
 | The plan says more than the rectangle | the region is wide, and its map is flat | use the number in the plan |
 | The rectangle grew after you typed coordinates | what comes is always a square | type the coordinates of the longer side, and centre the other |
 
