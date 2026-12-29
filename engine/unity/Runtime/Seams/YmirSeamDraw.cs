@@ -29,7 +29,6 @@ namespace YmirLand
         static readonly Plane[] planes = new Plane[6];
         static Material mat; static LocalKeyword many, array, sourceMany;
 
-        public static int Stop = 99; // TEST
         /// True if this camera gets the effect.
         public static bool Ready(Camera c)
         {
@@ -50,7 +49,6 @@ namespace YmirLand
 
         public static void Record(CommandBuffer cmd, in View v)
         {
-            if (Stop == 0) return;
             var c = v.camera; int w = v.width, h = v.height; float near = c.nearClipPlane, far = c.farClipPlane;
             var look = c.worldToCameraMatrix; Vector3 eye = look.inverse.GetColumn(3); look.SetColumn(3, new Vector4(0, 0, 0, 1)); var forward = v.projection * look; // Positions are kept relative to the camera: exact also far from the origin.
             float most = Mathf.Min(h * .35f, 800); int first = 1; while (2 * first - 1 < most / 4) first *= 2;                                                     // The longest reach in pixels; the steps of the spread halve from there.
@@ -82,27 +80,22 @@ namespace YmirLand
             }
             cmd.SetGlobalTexture(Ids, IdsRT);
 
-            if (Stop == 1) return;
             // Half size: where two meshes touch.
             int hw = (w + 1) / 2, hh = (h + 1) / 2; var half = new RenderTextureDescriptor(hw, hh, GraphicsFormat.R16G16B16A16_UInt, 0); cmd.GetTemporaryRT(NearA, half, FilterMode.Point); cmd.GetTemporaryRT(NearB, half, FilterMode.Point);
             Step(0); Target(cmd, NearA, hw, hh); Draw(cmd, 1, 3); cmd.SetGlobalTexture(Near, NearA);
-            if (Stop == 2) return;
             // The squares of the screen that a blend reaches. All that follows is drawn only there.
             int tw = (w + 15) / 16, th = (h + 15) / 16; var small = new RenderTextureDescriptor(tw, th, GraphicsFormat.R16_SFloat, 0); cmd.GetTemporaryRT(TilesA, small, FilterMode.Point); cmd.GetTemporaryRT(TilesB, small, FilterMode.Point);
             Target(cmd, TilesA, tw, th); Draw(cmd, 2, 3);
             cmd.SetGlobalTexture(Tiles, TilesA); Step(1); Target(cmd, TilesB, tw, th); Draw(cmd, 3, 3);
             cmd.SetGlobalTexture(Tiles, TilesB); Step(2); Target(cmd, TilesA, tw, th); Draw(cmd, 3, 3); cmd.SetGlobalTexture(Tiles, TilesA);
-            if (Stop == 3) return;
             // Each pixel learns which contact is the nearest.
             int qw = (w + 3) / 4, qh = (h + 3) / 4; var quarter = new RenderTextureDescriptor(qw, qh, GraphicsFormat.R16G16B16A16_UInt, 0); cmd.GetTemporaryRT(FarA, quarter, FilterMode.Point); cmd.GetTemporaryRT(FarB, quarter, FilterMode.Point); int a = FarA, b = FarB;
             void Fill(int to, int tow, int toh, int pass) { Target(cmd, to, tow, toh); cmd.ClearRenderTarget(false, true, Color.clear); Draw(cmd, pass, points); }
             Fill(a, qw, qh, 4);
             for (int k = first; k > 0; k /= 2) { cmd.SetGlobalTexture(Near, a); Step(k); Fill(b, qw, qh, 5); (a, b) = (b, a); }
             cmd.SetGlobalTexture(Far, a); cmd.SetGlobalTexture(Near, NearA); Fill(NearB, hw, hh, 6); cmd.SetGlobalTexture(Near, NearB);
-            if (Stop == 4) return;
             // The blend reads a copy and writes only the pixels beside a contact.
             cmd.GetTemporaryRT(CopyRT, new RenderTextureDescriptor(w, h, v.format, 0), FilterMode.Bilinear); cmd.SetGlobalTexture(Source, v.color); Target(cmd, CopyRT, w, h); Draw(cmd, 7, points);
-            if (Stop == 5) return;
             cmd.SetGlobalTexture(Copy, CopyRT); Target(cmd, v.color, w, h); Draw(cmd, 8, points);
             foreach (int t in new[] { IdsRT, NearA, NearB, FarA, FarB, TilesA, TilesB, CopyRT }) cmd.ReleaseTemporaryRT(t);
         }
