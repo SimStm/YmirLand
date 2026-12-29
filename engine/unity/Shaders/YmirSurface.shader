@@ -32,6 +32,11 @@ Shader "Ymir/Surface"
         _ReliefStep ("Texels per Step (Low Is Finer)", Range(1, 8)) = 3
         _ReliefMost ("Most Steps", Range(4, 64)) = 24
         _ReliefPixels ("Smallest Relief in Pixels", Range(.5, 8)) = 1
+
+        [Header(On a Terrain)]
+        [Tooltip(Needs a Ymir Ground in the scene)] [Toggle(_GROUND_CONTACT)] _UseContact ("Blend with the Ground", Float) = 0
+        _ContactWidth ("How Far It Climbs in Meters", Range(.02, 2)) = .3
+        _ContactRagged ("Unevenness", Range(0, 1)) = .7
     }
 
     // High Definition pipeline. No HLSLINCLUDE in this file: it reaches every sub shader, and the packages of one pipeline are missing in the other.
@@ -54,6 +59,7 @@ Shader "Ymir/Surface"
             #pragma shader_feature_local_fragment _ _TILE_CELLS _TILE_BLEND _TILE_PIECES
             #pragma shader_feature_local_fragment _RELIEF
             #pragma shader_feature_local_fragment _MASKMAP
+            #pragma shader_feature_local_fragment _GROUND_CONTACT
             #pragma target 4.5
             #pragma only_renderers d3d11 playstation xboxone xboxseries vulkan metal switch switch2
             #pragma multi_compile_instancing
@@ -85,6 +91,7 @@ Shader "Ymir/Surface"
             #pragma shader_feature_local_fragment _ _TILE_CELLS _TILE_BLEND _TILE_PIECES
             #pragma shader_feature_local_fragment _RELIEF
             #pragma shader_feature_local_fragment _MASKMAP
+            #pragma shader_feature_local_fragment _GROUND_CONTACT
             #pragma target 4.5
             #pragma only_renderers d3d11 playstation xboxone xboxseries vulkan metal switch switch2
             #pragma multi_compile_instancing
@@ -160,6 +167,7 @@ Shader "Ymir/Surface"
             #pragma shader_feature_local_fragment _ _TILE_CELLS _TILE_BLEND _TILE_PIECES
             #pragma shader_feature_local_fragment _RELIEF
             #pragma shader_feature_local_fragment _MASKMAP
+            #pragma shader_feature_local_fragment _GROUND_CONTACT
             #pragma target 4.5
             #pragma only_renderers d3d11 playstation xboxone xboxseries vulkan metal switch switch2
             #pragma multi_compile_instancing
@@ -185,6 +193,7 @@ Shader "Ymir/Surface"
             #pragma shader_feature_local_fragment _ _TILE_CELLS _TILE_BLEND _TILE_PIECES
             #pragma shader_feature_local_fragment _RELIEF
             #pragma shader_feature_local_fragment _MASKMAP
+            #pragma shader_feature_local_fragment _GROUND_CONTACT
             #pragma target 4.5
             #pragma only_renderers d3d11 playstation xboxone xboxseries vulkan metal switch switch2
             #pragma multi_compile_instancing
@@ -258,6 +267,7 @@ Shader "Ymir/Surface"
             #pragma shader_feature_local_fragment _ _TILE_CELLS _TILE_BLEND _TILE_PIECES
             #pragma shader_feature_local_fragment _RELIEF
             #pragma shader_feature_local_fragment _MASKMAP
+            #pragma shader_feature_local_fragment _GROUND_CONTACT
             #pragma target 3.5
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
@@ -297,6 +307,7 @@ Shader "Ymir/Surface"
             #pragma shader_feature_local_fragment _ _TILE_CELLS _TILE_BLEND _TILE_PIECES
             #pragma shader_feature_local_fragment _RELIEF
             #pragma shader_feature_local_fragment _MASKMAP
+            #pragma shader_feature_local_fragment _GROUND_CONTACT
             #pragma target 4.5
             #pragma exclude_renderers gles3 glcore
             #pragma multi_compile_fragment _ _DBUFFER_MRT1 _DBUFFER_MRT2 _DBUFFER_MRT3
@@ -440,9 +451,10 @@ Shader "Ymir/Surface"
         #pragma shader_feature_local_fragment _ _TILE_CELLS _TILE_BLEND _TILE_PIECES
         #pragma shader_feature_local_fragment _RELIEF
         #pragma shader_feature_local_fragment _MASKMAP
+        #pragma shader_feature_local_fragment _GROUND_CONTACT
         float4 _BaseMap_ST, _HeightMap_TexelSize, _Pieces;
         half4 _BaseColor;
-        float _BumpScale, _Metallic, _Occlusion, _Smoothness, _Cells, _Seam, _Ragged, _FollowHeight, _Turn, _Mirror, _Resize, _Relief, _ReliefStep, _ReliefMost, _ReliefPixels;
+        float _BumpScale, _Metallic, _Occlusion, _Smoothness, _Cells, _Seam, _Ragged, _FollowHeight, _Turn, _Mirror, _Resize, _Relief, _ReliefStep, _ReliefMost, _ReliefPixels, _ContactWidth, _ContactRagged;
         // Unity first reads the shader with an old compiler that only wants to know what goes in and out.
         #ifdef SHADER_TARGET_SURFACE_ANALYSIS
         struct YmirSurfaceLook { float3 albedo, normal; float metallic, smoothness, occlusion; };

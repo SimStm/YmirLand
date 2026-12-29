@@ -3,6 +3,9 @@
 // What Ymir/Surface looks like, the same for all pipelines. Each one declares the textures and YMIR_NORMAL(texel, scale) first.
 #include "YmirTileBreak.hlsl"
 #include "YmirRelief.hlsl"
+#ifdef _GROUND_CONTACT
+#include "YmirContact.hlsl"
+#endif
 struct YmirSurfaceLook { float3 albedo, normal; float metallic, smoothness, occlusion; };
 
 // from: position relative to the camera, so that its derivatives stay exact far from the origin. up: normal of the mesh. eye: towards the camera. The axes of the texture
@@ -63,6 +66,10 @@ YmirSurfaceLook YmirSurfaceSample(float3 from, float3 up, float3 eye, float2 uv,
     u /= max(length(u), 1e-20); v /= max(length(v), 1e-20); float3 facing = u * bump.x + v * bump.y + up * max(bump.z, .01); o.normal = facing / max(length(facing), 1e-5);
     // The look is complete here and not lit yet: what blends the surface into its surroundings changes o in this place. Everything is in the axes of the world: o.normal, up (the
     // normal of the mesh) and from, which is relative to the camera; from + _WorldSpaceCameraPos is the position itself, in HDRP too.
+#ifdef _GROUND_CONTACT
+    YmirContactLook c; c.albedo = o.albedo; c.normal = o.normal; c.metallic = o.metallic; c.smoothness = o.smoothness; c.occlusion = o.occlusion; YmirContact(from + _WorldSpaceCameraPos, px, py, up, _ContactWidth, _ContactRagged, c);
+    o.albedo = c.albedo; o.normal = c.normal; o.metallic = c.metallic; o.smoothness = c.smoothness; o.occlusion = c.occlusion;
+#endif
     return o;
 }
 #endif

@@ -1,0 +1,84 @@
+using System; using System.IO; using System.Linq; using System.Collections.Generic; using UnityEditor; using UnityEditor.Rendering; using UnityEditor.SceneManagement; using UnityEngine; using UnityEngine.Rendering; using UnityEngine.Rendering.Universal; using UnityEngine.Rendering.HighDefinition; using YmirLand;
+using Object = UnityEngine.Object;
+/// Meshes on a terrain with and without Blend with the Ground, in the three pipelines. -executeMethod Contact.Urp, Contact.Hdrp or Contact.BuiltIn
+public static class Contact
+{
+    static string tag; static bool hd; static void Log(string m) => Debug.Log("YMIR_ " + tag + " " + m);
+    static void Use(RenderPipelineAsset a) { GraphicsSettings.defaultRenderPipeline = a; int q = QualitySettings.GetQualityLevel(); for (int i = 0; i < QualitySettings.count; i++) { QualitySettings.SetQualityLevel(i, false); QualitySettings.renderPipeline = a; } QualitySettings.SetQualityLevel(q, false); GraphicsSettings.lightsUseLinearIntensity = true; AssetDatabase.SaveAssets(); }
+    public static void Urp() => Go("urp", AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>("Assets/Check/URP.asset"));
+    public static void Hdrp() => Go("hdrp", AssetDatabase.LoadAssetAtPath<HDRenderPipelineAsset>("Assets/Check/HDRP.asset"));
+    public static void BuiltIn() => Go("builtin", null);
+    static void Go(string name, RenderPipelineAsset a)
+    {
+        tag = name; hd = name == "hdrp"; Use(a); ShaderUtil.allowAsyncCompilation = false; Directory.CreateDirectory("Captures"); Log("pipeline " + (GraphicsSettings.currentRenderPipeline ? GraphicsSettings.currentRenderPipeline.GetType().Name : "built-in"));
+        try { Scene(); Log("done"); } catch (Exception e) { Log("FAILED " + e); }
+    }
+    static void Light(bool baked = false)
+    {
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene); var s = new GameObject("Sun").AddComponent<Light>(); s.type = LightType.Directional; s.shadows = LightShadows.Soft; s.transform.rotation = Quaternion.Euler(38, 130, 0); s.color = new Color(1, .95f, .87f); if (baked) s.lightmapBakeType = LightmapBakeType.Baked;
+        if (!hd) { s.intensity = GraphicsSettings.defaultRenderPipeline ? 1.6f : 1.2f; RenderSettings.ambientMode = AmbientMode.Trilight; RenderSettings.ambientSkyColor = new Color(.5f, .58f, .68f); RenderSettings.ambientEquatorColor = new Color(.4f, .42f, .42f); RenderSettings.ambientGroundColor = new Color(.2f, .2f, .18f); return; }
+        s.gameObject.AddComponent<HDAdditionalLightData>(); s.lightUnit = UnityEngine.Rendering.LightUnit.Lux; s.intensity = 60000; var v = new GameObject("Sky").AddComponent<Volume>(); v.isGlobal = true; var p = v.sharedProfile = ScriptableObject.CreateInstance<VolumeProfile>();
+        var e = p.Add<VisualEnvironment>(true); e.skyType.value = (int)SkyType.Gradient; e.skyAmbientMode.value = SkyAmbientMode.Dynamic; var g = p.Add<GradientSky>(true); g.top.value = new Color(.35f, .5f, .8f); g.middle.value = new Color(.62f, .74f, .86f); g.bottom.value = new Color(.35f, .35f, .3f); g.skyIntensityMode.value = SkyIntensityMode.Lux; g.desiredLuxValue.value = 14000; g.gradientDiffusion.value = 1;
+        var x = p.Add<Exposure>(true); x.mode.value = ExposureMode.Fixed; x.fixedExposure.value = 12.9f; p.Add<HDShadowSettings>(true).maxShadowDistance.value = 200;
+    }
+    static Camera Eye(Vector3 from, Vector3 to, float fov) { var c = new GameObject("Eye").AddComponent<Camera>(); c.transform.position = from; c.transform.rotation = Quaternion.LookRotation(to - from); c.fieldOfView = fov; c.nearClipPlane = .1f; c.farClipPlane = 4000; c.clearFlags = CameraClearFlags.SolidColor; c.backgroundColor = new Color(.62f, .74f, .86f); if (hd) c.gameObject.AddComponent<HDAdditionalCameraData>().antialiasing = HDAdditionalCameraData.AntialiasingMode.None; return c; }
+    static Color32[] Shot(string name, Vector3 from, Vector3 to, float fov = 55, int w = 1280, int h = 720)
+    {
+        var c = Eye(from, to, fov); var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB); c.targetTexture = rt; for (int k = 0; k < (hd ? 12 : 3); k++) c.Render(); RenderTexture.active = rt; var i = new Texture2D(w, h, TextureFormat.RGB24, false); i.ReadPixels(new Rect(0, 0, w, h), 0, 0); i.Apply(); if (name != null) File.WriteAllBytes($"Captures/{tag}_{name}.png", i.EncodeToPNG());
+        var all = i.GetPixels32(); RenderTexture.active = null; c.targetTexture = null; rt.Release(); Object.DestroyImmediate(i); Object.DestroyImmediate(c.gameObject); return all;
+    }
+
+    static double Diff(Color32[] a, Color32[] b) => a.Zip(b, (x, y) => (Mathf.Abs(x.r - y.r) + Mathf.Abs(x.g - y.g) + Mathf.Abs(x.b - y.b)) / 3.0).Average();
+    static Texture2D T(string n) => AssetDatabase.LoadAssetAtPath<Texture2D>("Packages/com.simsdev.ymirland/Ground/" + n);
+    static Terrain Land(Vector3 at, float side)
+    {
+        const int R = 257; var d = new TerrainData { heightmapResolution = R }; d.size = new Vector3(side, 30, side); var h = new float[R, R];
+        for (int z = 0; z < R; z++) for (int x = 0; x < R; x++) { float wx = at.x + x * side / (R - 1), wz = at.z + z * side / (R - 1); h[z, x] = (3 + 1.2f * Mathf.Sin(wx * .13f) * Mathf.Cos(wz * .11f) + .25f * Mathf.Sin(wx * .7f + wz * .5f)) / 30; } d.SetHeights(0, 0, h);
+        d.terrainLayers = new[] { "grass", "soil", "scree" }.Select(n => new TerrainLayer { diffuseTexture = T(n + "_color.jpg"), normalMapTexture = T(n + "_normal.jpg"), maskMapTexture = T(n + "_mask.png"), tileSize = Vector2.one * 5, tileOffset = new Vector2(1.3f, .4f), maskMapRemapMax = new Vector4(1, 1, 1, .8f), diffuseRemapMax = Vector4.one, smoothness = 0 }).ToArray();
+        d.alphamapResolution = 128; var p = new float[128, 128, 3]; for (int z = 0; z < 128; z++) for (int x = 0; x < 128; x++) { float wx = at.x + x * side / 127, wz = at.z + z * side / 127; float a = Mathf.PerlinNoise(wx * .11f + 40, wz * .11f + 40), b = Mathf.PerlinNoise(wx * .2f + 9, wz * .2f + 70); a = Mathf.Clamp01((a - .4f) * 5); b = (1 - a) * Mathf.Clamp01((b - .4f) * 5); p[z, x, 0] = a; p[z, x, 1] = b; p[z, x, 2] = 1 - a - b; } d.SetAlphamaps(0, 0, p);
+        var t = Terrain.CreateTerrainGameObject(d).GetComponent<Terrain>(); t.transform.position = at; t.materialTemplate = new Material(Shader.Find("Ymir/Terrain")); t.heightmapPixelError = 1; t.basemapDistance = 2000; t.drawInstanced = true; return t;
+    }
+    static Mesh Rock(int seed, float squash)
+    {
+        const int N = 96; var v = new Vector3[(N + 1) * (N + 1)]; var uv = new Vector2[v.Length]; var t = new List<int>();
+        for (int y = 0; y <= N; y++) for (int x = 0; x <= N; x++) { float a = x * 2 * Mathf.PI / N, b = y * Mathf.PI / N; var n = new Vector3(Mathf.Cos(a) * Mathf.Sin(b), Mathf.Cos(b), Mathf.Sin(a) * Mathf.Sin(b)); float r = 1; for (int o = 0; o < 4; o++) { float f = 1.3f * (1 << o); r += .42f / (1 << o) * (Mathf.PerlinNoise(n.x * f + seed * 7.1f + 50, n.y * f + n.z * f * .7f + 50) - .5f) + .3f / (1 << o) * (Mathf.PerlinNoise(n.z * f + 80, n.y * f - n.x * f + seed * 3.3f + 80) - .5f); } v[y * (N + 1) + x] = Vector3.Scale(n * r, new Vector3(1, squash, 1)); uv[y * (N + 1) + x] = new Vector2(x * 3f / N, y * 1.5f / N); if (x < N && y < N) { int i = y * (N + 1) + x; t.AddRange(new[] { i, i + 1, i + N + 1, i + 1, i + N + 2, i + N + 1 }); } }
+        var m = new Mesh { vertices = v, uv = uv, triangles = t.ToArray() }; m.RecalculateNormals(); var k = m.normals; for (int y = 0; y <= N; y++) k[y * (N + 1)] = k[y * (N + 1) + N] = (k[y * (N + 1)] + k[y * (N + 1) + N]).normalized; m.normals = k; m.RecalculateBounds(); return m;
+    }
+    static Material Skin(string set, float tiling) { var m = new Material(Shader.Find("Ymir/Surface")); m.SetTexture("_BaseMap", T(set + "_color.jpg")); m.SetTexture("_BumpMap", T(set + "_normal.jpg")); m.mainTextureScale = Vector2.one * tiling; m.SetFloat("_ContactWidth", .35f); return m; }
+    static void Put(Mesh mesh, Vector3 at, Vector3 size, Material m, float turn, float sink) { var o = new GameObject("Mesh"); o.AddComponent<MeshFilter>().sharedMesh = mesh; o.AddComponent<MeshRenderer>().sharedMaterial = m; o.transform.localScale = size; o.transform.rotation = Quaternion.Euler(0, turn, 0); at.y = Ground(at) + sink; o.transform.position = at; }
+    static float Ground(Vector3 at) => Terrain.activeTerrains.Where(t => at.x >= t.transform.position.x && at.x < t.transform.position.x + t.terrainData.size.x && at.z >= t.transform.position.z).Max(t => t.SampleHeight(at) + t.transform.position.y);
+    static Vector3 On(float x, float z, float up) { var p = new Vector3(x, 0, z); p.y = Ground(p) + up; return p; }
+    static Mesh Shape(PrimitiveType t) { var o = GameObject.CreatePrimitive(t); var m = o.GetComponent<MeshFilter>().sharedMesh; Object.DestroyImmediate(o); return m; }
+    static void Scene()
+    {
+        Light(); var a = Land(new Vector3(-64, 0, -64), 64); var b = Land(new Vector3(0, 0, -64), 64); a.SetNeighbors(null, null, b, null); b.SetNeighbors(a, null, null, null); // The meshes stand on both sides of the border at x = 0.
+        Material rock = Skin("rock", 1), slab = Skin("concrete", 1), all = Skin("concrete", 1); all.SetFloat("_ContactWidth", 1.9f); all.SetFloat("_ContactRagged", 0);
+        Put(Rock(1, .7f), new Vector3(0, 0, -30), Vector3.one * 1.1f, rock, 20, .2f); Put(Rock(2, .6f), new Vector3(2.6f, 0, -28.6f), Vector3.one * .8f, rock, 80, .1f); Put(Rock(3, .8f), new Vector3(-2.3f, 0, -31.2f), Vector3.one * .45f, rock, 0, .1f);
+        Put(Shape(PrimitiveType.Cube), new Vector3(4.3f, 0, -31.5f), new Vector3(1.6f, 2.4f, .5f), slab, 25, .8f); Put(Shape(PrimitiveType.Cylinder), new Vector3(-4, 0, -28), new Vector3(.5f, 1.5f, .5f), slab, 0, 1.2f); Put(Shape(PrimitiveType.Cube), new Vector3(1.4f, 0, -32.4f), new Vector3(1.6f, .3f, .8f), slab, -15, .05f);
+        for (int i = 0; i < 24; i++) Put(Rock(4 + i % 3, .7f), new Vector3(-30 + 11 * (i % 6) + 3 * (i / 6 % 2), 0, -24 + 6 * (i / 6)), Vector3.one * (.6f + .2f * (i % 4)), rock, i * 50, .1f);
+        // A skin of the terrain itself, two centimetres above it: with the whole look of the ground it must not be told from the terrain.
+        const int N = 160; var v = new List<Vector3>(); var q = new List<int>(); for (int z = 0; z <= N; z++) for (int x = 0; x <= N; x++) { v.Add(On(-14 + 4f * x / N, -34 + 4f * z / N, .02f)); if (x < N && z < N) { int i = z * (N + 1) + x; q.AddRange(new[] { i, i + N + 1, i + 1, i + 1, i + N + 1, i + N + 2 }); } } var skin = new Mesh { indexFormat = IndexFormat.UInt32, vertices = v.ToArray(), uv = v.Select(p => new Vector2(p.x, p.z)).ToArray(), triangles = q.ToArray() }; skin.RecalculateNormals(); skin.RecalculateBounds(); var so = new GameObject("Skin"); so.AddComponent<MeshFilter>().sharedMesh = skin; so.AddComponent<MeshRenderer>().sharedMaterial = all;
+        var g = new GameObject("Ground").AddComponent<YmirGround>(); var clock = System.Diagnostics.Stopwatch.StartNew(); g.Draw(On(0, -34, 1.7f)); Log("map drawn, first time " + clock.ElapsedMilliseconds + " ms");
+        foreach (var n in new[] { "Hidden/YmirLand/Ground" }) foreach (var m in ShaderUtil.GetShaderMessages(Shader.Find(n)).Take(6)) Log("message " + m.severity + " " + m.message + " " + m.file + ":" + m.line);
+        void On_(bool on) { foreach (var m in new[] { rock, slab, all }) if (on) m.EnableKeyword("_GROUND_CONTACT"); else m.DisableKeyword("_GROUND_CONTACT"); }
+        foreach (bool inst in new[] { true, false })
+        {
+            a.drawInstanced = b.drawInstanced = inst; string k = inst ? "" : "_mesh";
+            foreach (bool on in new[] { false, true })
+            {
+                On_(on); string s = (on ? "_on" : "_off") + k; Shot("contact" + s, On(-.6f, -36.5f, 1.7f), On(.2f, -30, .4f), 55); if (!inst) continue;
+                Shot("close" + s, On(1.6f, -33.6f, .9f), On(.3f, -30.6f, .1f), 45); Shot("far" + s, On(-3, -46, 4), On(0, -26, .5f), 40);
+            }
+            so.SetActive(false); var bare = Shot("skin_terrain" + k, On(-12, -36, 1.7f), On(-12, -32, 0), 45); so.SetActive(true); var worn = Shot("skin_on" + k, On(-12, -36, 1.7f), On(-12, -32, 0), 45); On_(false); var plain = Shot(null, On(-12, -36, 1.7f), On(-12, -32, 0), 45); On_(true); Log($"skin{k}: mean difference from the terrain {Diff(bare, worn):F2} of 255, without the blend {Diff(bare, plain):F2}");
+        }
+        foreach (var n in new[] { "Ymir/Surface", "Hidden/YmirLand/Ground" }) foreach (var m in ShaderUtil.GetShaderMessages(Shader.Find(n)).Take(6)) Log("message " + m.severity + " " + m.message + " " + m.file + ":" + m.line);
+        a.drawInstanced = b.drawInstanced = true;
+        EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
+        // What it costs: the picture with and without, in turns, with a fixed load; and the map drawn from anew.
+        var c = Eye(On(-.6f, -36.5f, 1.7f), On(.2f, -30, .4f), 55); var rt = new RenderTexture(2560, 1440, 24); c.targetTexture = rt; var one = new Texture2D(1, 1, TextureFormat.RGB24, false); void Wait() { RenderTexture.active = rt; one.ReadPixels(new Rect(0, 0, 1, 1), 0, 0); RenderTexture.active = null; }
+        double Time_(Action frame, int n) { Wait(); var w = System.Diagnostics.Stopwatch.StartNew(); for (int i = 0; i < n; i++) frame(); Wait(); return w.Elapsed.TotalMilliseconds / n; } double Q(List<double> l) { l.Sort(); return l[l.Count / 4]; }
+        var big = new RenderTexture(3840, 2160, 0, RenderTextureFormat.ARGBHalf); var big2 = new RenderTexture(big); void Load() { for (int i = 0; i < 6; i++) { Graphics.Blit(big, big2); Graphics.Blit(big2, big); } }
+        var off = new List<double>(); var with = new List<double>(); var none = new List<double>(); var map = new List<double>(); for (int i = 0; i < 14; i++) { On_(false); Time_(() => { Load(); c.Render(); }, 3); off.Add(Time_(() => { Load(); c.Render(); }, 30)); On_(true); Time_(() => { Load(); c.Render(); }, 3); with.Add(Time_(() => { Load(); c.Render(); }, 30)); none.Add(Time_(Load, 10)); int f = 0; map.Add(Time_(() => { Load(); g.Refresh(); g.Draw(On(0, -34 + .001f * f++, 1.7f)); }, 10)); }
+        Log($"cost 1440p: frame {Q(off):F2}, blend adds {Q(with) - Q(off):F3} ms; map of both levels {Q(map) - Q(none):F2} ms"); c.targetTexture = null;
+    }
+}
