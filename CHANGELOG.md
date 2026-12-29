@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+Nothing yet.
+
+## 1.2.0 — 2026-12-29
+
 - Whole countries: a region goes up to 65,537 samples a side, and a wide one gets a flat map of its own, so distances in all of Japan stay within 0.4% (they were off by up to 6.5%). ([whole-countries](knowledge/changes/2026-12-29/whole-countries/README.md))
 - Choose the roads of a region: highways only, main avenues, main roads, streets without service ways or all, and the narrowest road that comes.
 - Many road requests are a question instead of an error: the page says how many there are and about how long they take, and you go on or cancel.
