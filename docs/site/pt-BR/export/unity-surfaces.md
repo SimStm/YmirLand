@@ -110,5 +110,6 @@ O relevo some sozinho onde é menor que um pixel. **Smallest Relief in Pixels** 
 ## Relacionados
 
 - [Terreno na Unity](unity-terrain.md)
+- [Esconder o encontro entre malhas na Unity](unity-blending.md)
 - [Ruas, prédios e árvores na Unity](unity-city.md)
 - [Limitações](../limitations.md)

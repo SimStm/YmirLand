@@ -120,6 +120,7 @@ From an editor script: `Ground.Dress(grid, Ground.Kind.Landscape)` and `Ground.R
 ## Related
 
 - [Terrain Builder: heights, textures and checks](unity-builder.md)
+- [Hide where meshes meet in Unity](unity-blending.md)
 - [Streets, buildings and trees in Unity](unity-city.md)
 - [Large terrains and the graphics card](../terrain/large-terrains.md)
 - [Rock: overhanging cliffs](../terrain/rock.md#cliff)

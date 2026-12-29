@@ -110,5 +110,6 @@ Relief fades out by itself where it is smaller than a pixel. **Smallest Relief i
 ## Related
 
 - [Unity terrain](unity-terrain.md)
+- [Hide where meshes meet in Unity](unity-blending.md)
 - [Streets, buildings and trees in Unity](unity-city.md)
 - [Limitations](../limitations.md)

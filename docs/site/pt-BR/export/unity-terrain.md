@@ -120,6 +120,7 @@ Em um script de editor: `Ground.Dress(grid, Ground.Kind.Landscape)` e `Ground.Re
 ## Relacionados
 
 - [Terrain Builder: alturas, texturas e conferência](unity-builder.md)
+- [Esconder o encontro entre malhas na Unity](unity-blending.md)
 - [Ruas, prédios e árvores na Unity](unity-city.md)
 - [Terrenos grandes e a placa de vídeo](../terrain/large-terrains.md)
 - [Rocha: paredões com saliência](../terrain/rock.md#cliff)
