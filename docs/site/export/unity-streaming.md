@@ -22,7 +22,30 @@ A terrain that fits in memory does not need it: without streaming there is nothi
 
 - Each tile becomes a scene. What stands on it goes along, and a road goes with the tile where most of it is.
 - A light mesh with the picture of the map shows every tile that is not loaded, up to the horizon.
+- Roads of Arcade Road Builder go along as finished pieces: see [Roads of Arcade Road Builder](#arcade).
 - The whole grid stays in `Source.unity`. To change it, choose **Open Streamed Grid to Edit**, and split it again.
+
+## Roads of Arcade Road Builder {#arcade}
+
+A terrain shaped by that asset splits in the same way, also when its roads were imported in parts. The tiles get a copy of the finished roads: lanes, sidewalks, bridges, street objects, levels of detail and colliders.
+
+- Splitting needs a version of the asset that has it. An older one gives a message, and nothing changes.
+- With a map in parts, finish the import and save the parts first. Splitting opens them one after the other.
+- Roads are solid within 300 m of the player, like the buildings. Change it in **City Colliders**, on **Arcade Roads** in each tile.
+- The copies are for driving on. They have no traffic of the asset, no light from lamps, and traffic lights that do not change.
+- To edit the roads, open `Source.unity`, or the parts, and split again. Do not add the parts to the build: the tiles have their roads.
+- There all roads are one network, so a road that crosses the border of a tile is edited like any other, and the split cuts it without a gap or a step.
+- Always split again after you change the ground or the roads. The tiles share the heights of the terrain with `Source.unity`, so their ground changes at once, while their roads stay the old ones until then.
+
+An area of 13 × 13 km of Gran Canaria, with 703 roads, sidewalks and street objects, seen from its densest town in a Windows build:
+
+| | One scene | Tiles, **Load Distance** 1000 |
+| --- | --- | --- |
+| Memory of the game | 2.3 GB | 1.6 GB |
+| Road and horizon meshes in memory | 685 MB | 340 MB |
+| Terrain tiles in memory | 16 | 3 |
+
+The first column grows with the map. The second depends on what is around the player.
 
 ## Set the distances {#settings}
 
@@ -51,7 +74,7 @@ Numbers lose precision far from the origin: past some 10 km, wheels and shadows 
 
 | What you see | Why | Fix |
 | --- | --- | --- |
-| "The road network of Arcade Road Builder … cannot be split" | the network shapes the terrain as a whole | import the streets as simple roads |
+| "Splitting roads of Arcade Road Builder into tiles needs a newer version" | the asset in the project cannot hand over its roads in pieces | update it, or import the streets as simple roads |
 | The player falls when the game starts | the ground was not loaded yet | wait for `Settled` before you let the player go |
 | Tiles appear late at high speed | they load one by one | raise **Load Distance**, or **At Once** to 2 |
 | A tile is missing in the game but not in the Editor | its scene is not in the build | add the scenes of the folder to the build profile |

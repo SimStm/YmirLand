@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using Unity.Mathematics;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace YmirLand.Editor
 {
@@ -126,8 +127,32 @@ namespace YmirLand.Editor
         {
             if(!grid) return false;
             if(grid.roadNetwork) return true;
-            var parts=Arcade("ArcadeRoadBuilder.Editor","Editor.ARBImportWindow","HasParts",typeof(UnityEngine.SceneManagement.Scene));
-            return parts!=null && (bool)parts.Invoke(null,new object[]{grid.gameObject.scene});
+            var parts=Arcade("ArcadeRoadBuilder.Editor","Editor.ARBImportWindow","HasParts",typeof(Scene));
+            return parts!=null && (bool)parts.Invoke(null,new object[]{ArcadeHome(grid)});
+        }
+
+        /// <summary>The scene the parts of a map belong to. The grid of a streamed terrain is in a scene of its own.</summary>
+        internal static Scene ArcadeHome(TerrainGrid grid)
+        {
+            var scene=grid.gameObject.scene;
+            if(Path.GetFileName(scene.path)!="Source.unity") return scene;
+            string folder=Path.GetDirectoryName(scene.path).Replace('\\','/');
+            foreach(var world in UnityEngine.Object.FindObjectsByType<TerrainStreamer>(FindObjectsInactive.Include,FindObjectsSortMode.None)) if(world.folder==folder) return world.gameObject.scene;
+            return scene;
+        }
+
+        // Versions that copy finished roads into independent objects: scene, network or null, number of the tile at a place, what to do with each piece
+        static MethodInfo ArcadeCut => Arcade("ArcadeRoadBuilder.Editor","Editor.ARBRoadPieces","Cut",typeof(Scene),typeof(GameObject),typeof(Func<Vector3,int>),typeof(Action<int,GameObject>));
+
+        /// <summary>Whether the installed version can hand over its roads a tile at a time.</summary>
+        internal static bool ArcadeSplits => ArcadeCut!=null;
+
+        /// <summary>Copies finished roads into objects, for each tile: those of a network, or without one those of the map in parts of a scene. The network does not change.</summary>
+        internal static void ArcadePieces(Scene home,GameObject network,Func<Vector3,int> tileOf,Action<int,GameObject> made)
+        {
+            try { ArcadeCut.Invoke(null,new object[]{home,network?network:null,tileOf,made}); }
+            catch(TargetInvocationException e) when(e.InnerException is InvalidOperationException told) { throw new InvalidDataException("Arcade Road Builder: "+told.Message,told); }
+            catch(TargetInvocationException e) { System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(e.InnerException).Throw(); }
         }
 
         /// <summary>Asks before roads that need more memory than there is. False: do not import them now.</summary>

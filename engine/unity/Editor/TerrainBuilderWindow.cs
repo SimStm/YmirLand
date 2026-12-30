@@ -413,7 +413,8 @@ namespace YmirLand.Editor
 
         void Stream(VisualElement body)
         {
-            if(CityImporter.ArcadeShapes(grid)) body.Add(new HelpBox("The road network of Arcade Road Builder shapes this terrain as a whole and cannot be split into tiles yet.",HelpBoxMessageType.Warning));
+            bool blocked=CityImporter.ArcadeShapes(grid) && !CityImporter.ArcadeSplits;
+            if(blocked) body.Add(new HelpBox(Streaming.NeedsNewer,HelpBoxMessageType.Warning));
             Field(body,"loadDistance"); Field(body,"farDetail"); Field(body,"keepSplines");
             Row(body).Add(Press("Split into Scenes","Makes a scene for each tile and a TerrainStreamer in this scene. The whole grid moves to Source.unity, where you can edit it and split it again.",()=>
             {
@@ -423,7 +424,7 @@ namespace YmirLand.Editor
                     var made=Streaming.Build(grid,new Streaming.Options{loadDistance=loadDistance,farDetail=farDetail,keepSplines=keepSplines});
                     grid=null; if(made) Selection.activeGameObject=made.gameObject;
                 });
-            },!CityImporter.ArcadeShapes(grid)));
+            },!blocked));
         }
 
         void Report(VisualElement body)

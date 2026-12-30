@@ -39,7 +39,7 @@ namespace YmirLand
         public int ActiveCount => everywhere?colliders.Length:active.Count;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reset() => focuses.Clear();
+        static void Forget() => focuses.Clear();   // not Reset, which Unity calls on every new component
 
         /// <summary>Buildings around this transform become solid, in every city of its physics scene. A radius of 0 uses the
         /// one of the city. Adding it again changes the radius.</summary>

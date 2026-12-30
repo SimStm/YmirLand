@@ -33,7 +33,7 @@ An export with land classes brings unity/land.json and one land.png for each til
 
 ## Tiles that load by distance
 
-Select the grid root, with its scene saved, and choose Tools → YmirLand → Stream Terrain Grid. Each tile becomes a scene, and a TerrainStreamer takes the place of the grid. The whole grid stays in Source.unity: Open Streamed Grid to Edit brings it back, and Stream Terrain Grid builds the tiles again. Players need the scenes in the build; the tool adds them to the list. Terrains shaped by a road network of Arcade Road Builder cannot be split yet.
+Select the grid root, with its scene saved, and choose Tools → YmirLand → Stream Terrain Grid. Each tile becomes a scene, and a TerrainStreamer takes the place of the grid. The whole grid stays in Source.unity: Open Streamed Grid to Edit brings it back, and Stream Terrain Grid builds the tiles again. Players need the scenes in the build; the tool adds them to the list. Roads of Arcade Road Builder go into the tiles as finished pieces, with a version of that asset that has ARBRoadPieces.
 
 ## Surfaces without a visible repeat
 

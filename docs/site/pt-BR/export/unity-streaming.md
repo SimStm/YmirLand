@@ -22,7 +22,30 @@ Um terreno que cabe na memória não precisa: sem carregar aos poucos, não há 
 
 - Cada bloco vira uma cena. O que está em cima dele vai junto, e uma rua vai com o bloco onde está a maior parte dela.
 - Uma malha leve com a foto do mapa mostra cada bloco que não está carregado, até o horizonte.
+- As ruas do Arcade Road Builder vão junto como peças prontas: veja [Ruas do Arcade Road Builder](#arcade).
 - A grade inteira fica em `Source.unity`. Para mudar, escolha **Open Streamed Grid to Edit** e divida de novo.
+
+## Ruas do Arcade Road Builder {#arcade}
+
+Um terreno moldado por esse asset se divide do mesmo jeito, também quando as ruas foram importadas em partes. Os blocos recebem uma cópia das ruas prontas: faixas, calçadas, pontes, objetos de rua, níveis de detalhe e colisores.
+
+- A divisão precisa de uma versão do asset que tenha isso. Uma mais antiga mostra uma mensagem, e nada muda.
+- Com um mapa em partes, termine a importação e salve as partes antes. A divisão abre uma depois da outra.
+- As ruas são sólidas até 300 m do jogador, como os prédios. Mude em **City Colliders**, no objeto **Arcade Roads** de cada bloco.
+- As cópias servem para dirigir. Elas não têm o tráfego do asset nem a luz dos postes, e os semáforos não mudam.
+- Para editar as ruas, abra `Source.unity`, ou as partes, e divida de novo. Não ponha as partes na build: os blocos já têm as ruas.
+- Lá todas as ruas são uma rede só. Uma rua que cruza a divisa de um bloco é editada como qualquer outra, e a divisão a corta sem fresta nem degrau.
+- Divida sempre de novo depois de mudar o chão ou as ruas. Os blocos usam as mesmas alturas de terreno que a `Source.unity`: o chão deles muda na hora, mas as ruas continuam as antigas até lá.
+
+Uma área de 13 × 13 km de Gran Canaria, com 703 ruas, calçadas e objetos de rua, vista da cidade mais densa dela numa build de Windows:
+
+| | Uma cena só | Blocos, **Load Distance** 1000 |
+| --- | --- | --- |
+| Memória do jogo | 2,3 GB | 1,6 GB |
+| Malhas de ruas e horizonte na memória | 685 MB | 340 MB |
+| Blocos de terreno na memória | 16 | 3 |
+
+A primeira coluna cresce com o mapa. A segunda depende do que está em volta do jogador.
 
 ## Ajustar as distâncias {#settings}
 
@@ -51,7 +74,7 @@ Os números perdem precisão longe da origem: depois de uns 10 km, rodas e sombr
 
 | O que você vê | Por quê | Solução |
 | --- | --- | --- |
-| "The road network of Arcade Road Builder … cannot be split" | a rede molda o terreno como um todo | importe as ruas como ruas simples |
+| "Splitting roads of Arcade Road Builder into tiles needs a newer version" | o asset do projeto não sabe entregar as ruas em peças | atualize o asset, ou importe as ruas como ruas simples |
 | O jogador cai quando o jogo começa | o chão ainda não tinha carregado | espere `Settled` antes de soltar o jogador |
 | Os blocos aparecem tarde em alta velocidade | eles carregam um por um | aumente **Load Distance**, ou **At Once** para 2 |
 | Falta um bloco no jogo, mas não no Editor | a cena dele não está na build | acrescente as cenas da pasta ao perfil de build |

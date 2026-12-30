@@ -12,7 +12,7 @@ namespace YmirLand
         public TerrainCollider ground;
         [Tooltip("What stands on the ground: roads, buildings, trees. Switched on a few at a time.")]
         public GameObject[] content=Array.Empty<GameObject>();
-        [Tooltip("Assets only this tile uses. They leave the memory with it.")]
+        [Tooltip("Assets that leave the memory with this tile, unless another loaded tile has them in its list too.")]
         public UnityEngine.Object[] own=Array.Empty<UnityEngine.Object>();
     }
 }

@@ -52,11 +52,16 @@ namespace YmirLand.Editor
             EditorSceneManager.OpenScene(world.folder+"/Source.unity",OpenSceneMode.Additive);
         }
 
-        static ImportJob.Stage[] Stages(TerrainGrid grid) => new[]
+        static ImportJob.Stage[] Stages(TerrainGrid grid)
         {
-            new ImportJob.Stage("Horizon","horizon",grid.tiles.Length,.05),
-            new ImportJob.Stage("Tiles","split",grid.tiles.Length,.3)
-        };
+            int tiles=grid.tiles.Length;
+            var list=new List<ImportJob.Stage> { new ImportJob.Stage("Horizon","horizon",tiles,.05) };
+            if(CityImporter.ArcadeShapes(grid)) list.Add(new ImportJob.Stage("Road network","pieces",tiles,1));
+            list.Add(new ImportJob.Stage("Tiles","split",tiles,.3));
+            return list.ToArray();
+        }
+
+        internal const string NeedsNewer="Splitting roads of Arcade Road Builder into tiles needs a newer version of that asset. Update it, or import the roads as simple roads.";
 
         /// <summary>Builds the scenes. The grid moves to Source.unity, in a new folder, and a TerrainStreamer takes its place
         /// in the scene. Run it on the grid of a Source.unity to build again after a change.</summary>
@@ -67,7 +72,11 @@ namespace YmirLand.Editor
             if(grid.tiles==null || grid.tiles.Length==0 || grid.tiles.Any(t=>!t || !t.terrainData)) throw new InvalidDataException("The grid has tiles missing.");
             if(grid.transform.parent || grid.transform.rotation!=Quaternion.identity || grid.transform.lossyScale!=Vector3.one)
                 throw new InvalidDataException("Keep the root of the grid without a parent, a rotation or a scale.");
-            if(CityImporter.ArcadeShapes(grid)) throw new InvalidDataException("The road network of Arcade Road Builder shapes this terrain as a whole and cannot be split into tiles yet.");
+            if(CityImporter.ArcadeShapes(grid) && !CityImporter.ArcadeSplits) throw new InvalidDataException(NeedsNewer);
+            if(grid.roadNetwork && (grid.roadNetwork.transform.parent || grid.roadNetwork.scene!=grid.gameObject.scene))
+                throw new InvalidDataException("Keep the road network without a parent, in the scene of the grid.");
+            // Asked before the grid moves away from the scene that a map in parts belongs to.
+            Scene? roads=CityImporter.ArcadeShapes(grid)?CityImporter.ArcadeHome(grid):(Scene?)null;
             string name=grid.name;   // the grid itself is gone once its scene closes
             var home=grid.gameObject.scene;
             bool again=Path.GetFileName(home.path)=="Source.unity";
@@ -97,10 +106,11 @@ namespace YmirLand.Editor
                 {
                     whole=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Additive);
                     SceneManager.MoveGameObjectToScene(grid.gameObject,whole);
+                    if(grid.roadNetwork) SceneManager.MoveGameObjectToScene(grid.roadNetwork,whole);
                 }
                 AssetDatabase.SaveAssets();
                 if(!EditorSceneManager.SaveScene(whole,source)) throw new IOException("Could not save "+source);
-                var made=Split(grid,folder,options,opened);
+                var made=Split(grid,folder,options,opened,roads);
                 EditorSceneManager.CloseScene(SceneManager.GetSceneByPath(source),true);   // its pieces moved to the tiles; the file has them all
 
                 if(!world)
@@ -167,7 +177,7 @@ namespace YmirLand.Editor
             public TerrainStreamer.Tile[] tiles; public Mesh[] far; public Material material;
         }
 
-        static Made Split(TerrainGrid grid,string folder,Options options,List<Scene> opened)
+        static Made Split(TerrainGrid grid,string folder,Options options,List<Scene> opened,Scene? roads)
         {
             int count=grid.tiles.Length;
             float size=grid.tiles[0].terrainData.size.x;
@@ -190,6 +200,8 @@ namespace YmirLand.Editor
             }
             var uses=new Dictionary<UnityEngine.Object,int>();
             foreach(var tile in grid.tiles) foreach(var asset in Assets(tile)) uses[asset]=uses.TryGetValue(asset,out int n)?n+1:1;
+
+            var pieces=roads is Scene owner?new RoadPieces(grid,owner,folder,opened):null;
 
             for(int i=0;i<count;i++)
             {
@@ -249,14 +261,17 @@ namespace YmirLand.Editor
                         copy.Set(mine,solid.Everywhere);
                     }
                 }
+                pieces?.Place(i,root,made.at,content,own,ref box,a=>uses.TryGetValue(a,out int n) && n==1);
                 foreach(var item in content) item.SetActive(false);   // shown a few at a time
                 root.content=content.ToArray(); root.own=own.ToArray();
                 string path=$"{folder}/Tile_{x}_{row}.unity";
                 if(!EditorSceneManager.SaveScene(scene,path)) throw new IOException("Could not save "+path);
                 EditorSceneManager.CloseScene(scene,true);
                 opened.Remove(scene);
+                foreach(var mesh in own.OfType<Mesh>()) Resources.UnloadAsset(mesh);
                 made.tiles[i]=new TerrainStreamer.Tile { scene=path, bounds=box, corner=corner };
             }
+            pieces?.Close();
             return made;
         }
 
@@ -292,7 +307,7 @@ namespace YmirLand.Editor
                 var parts=kind.Select(r=>new CombineInstance { mesh=r.GetComponent<MeshFilter>().sharedMesh, transform=root.worldToLocalMatrix*r.localToWorldMatrix }).ToArray();
                 var mesh=new Mesh { name=kind.Key?kind.Key.name:"road", indexFormat=parts.Sum(c=>(long)c.mesh.vertexCount)>65535?IndexFormat.UInt32:IndexFormat.UInt16 };
                 mesh.CombineMeshes(parts,true,true);
-                mesh.UploadMeshData(false);
+                mesh.UploadMeshData(true);   // no second copy in memory for scripts
                 AssetDatabase.AddObjectToAsset(mesh,file);
                 var item=new GameObject(mesh.name,typeof(MeshFilter),typeof(MeshRenderer));
                 SceneManager.MoveGameObjectToScene(item,place.gameObject.scene);
@@ -366,7 +381,7 @@ namespace YmirLand.Editor
                 Skirt(k=>(k,0)); Skirt(k=>(n,k)); Skirt(k=>(n-k,n)); Skirt(k=>(0,n-k));
                 var mesh=new Mesh { name=$"Far_{x}_{i/columns}" };
                 mesh.SetVertices(points); mesh.SetNormals(normals); mesh.SetUVs(0,uv); mesh.SetTriangles(triangles,0);
-                mesh.UploadMeshData(false);
+                mesh.UploadMeshData(true);   // no second copy in memory for scripts
                 AssetDatabase.AddObjectToAsset(mesh,file);
                 made[i]=mesh;
             }

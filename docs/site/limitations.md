@@ -45,7 +45,7 @@ contract) is still found and can be called with raw arguments (`argv`), but its 
 - The ground follows a street only as finely as its samples. On an island at one sample each 13 m, tight bends one above the other can leave short pieces of a street in a slope.
 - The Unreal and Houdini paths have local tests but were not checked inside those programs yet.
 - For the roads of a whole country, use the simple roads of the YmirLand package. One road network of Arcade Road Builder suits a city: 800 km from its middle, positions have steps of 6 cm.
-- [Streaming](export/unity-streaming.md) works on terrains imported with simple roads. A road network of Arcade Road Builder cannot be split into tiles yet, and it was not tested on consoles or phones.
+- [Streaming](export/unity-streaming.md) takes copies of the roads of Arcade Road Builder, without traffic, lamp light or changing traffic lights. It was not tested on consoles or phones.
 
 ## Programs without a signature {#release}
 

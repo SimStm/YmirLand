@@ -46,7 +46,7 @@ aparecem na lista ([Outros apps do Forge](apps/index.md)).
 - O chão acompanha a rua só com a precisão das amostras. Numa ilha com uma amostra a cada 13 m, curvas fechadas uma acima da outra podem deixar pedaços curtos da rua dentro da encosta.
 - Os caminhos da Unreal e do Houdini têm testes locais, mas ainda não foram conferidos dentro desses programas.
 - Para as ruas de um país inteiro, use as ruas simples do pacote do YmirLand. Uma rede de ruas do Arcade Road Builder serve para uma cidade: a 800 km do meio dela, as posições têm passos de 6 cm.
-- O [carregamento por distância](export/unity-streaming.md) funciona em terrenos importados com ruas simples. Uma rede de ruas do Arcade Road Builder ainda não pode ser dividida em blocos, e ele não foi testado em consoles nem celulares.
+- O [carregamento por distância](export/unity-streaming.md) leva cópias das ruas do Arcade Road Builder, sem tráfego, luz de postes nem semáforos que mudam. Ele não foi testado em consoles nem celulares.
 
 ## Programas sem assinatura {#release}
 

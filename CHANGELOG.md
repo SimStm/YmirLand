@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Terrains with roads of Arcade Road Builder can be split into tiles that load by distance, also maps in parts. The tiles get the finished roads, solid only near the players, and the game no longer keeps a whole island in memory. It needs a version of the asset that hands over its roads in pieces. ([arcade-streaming](knowledge/changes/2026-12-30/arcade-streaming/README.md))
+- Joined roads and the horizon of a streamed terrain no longer keep a second copy in memory for scripts.
+- Fixed an error in the Console, "Failed to call static function Reset", when buildings got their colliders.
 - With Arcade Road Builder, large maps say how much memory their roads need before it is a problem: under Saved regions and when you export, compared with this computer, and in Unity before the import, which can go on in parts that are saved one by one. ([unity-memory](knowledge/changes/2026-12-30/unity-memory/README.md))
 
 ## 1.2.1 — 2026-12-29

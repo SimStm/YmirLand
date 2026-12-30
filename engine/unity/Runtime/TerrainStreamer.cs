@@ -59,6 +59,8 @@ namespace YmirLand
         readonly List<Vector3> points=new List<Vector3>();
         readonly Queue<GameObject> hidden=new Queue<GameObject>();
         readonly Stopwatch clock=new Stopwatch();
+        readonly Dictionary<UnityEngine.Object,int> users=new Dictionary<UnityEngine.Object,int>();   // loaded tiles for each asset
+        readonly List<UnityEngine.Object> gone=new List<UnityEngine.Object>();
         int loading;
         double movedX, movedZ;
         static readonly int Moved=Shader.PropertyToID("_YmirMoved");
@@ -95,6 +97,7 @@ namespace YmirLand
         void Update()
         {
             if(states.Length!=tiles.Length) return;
+            if(gone.Count>0 && loading==0) Free();   // a tile that is on its way may need them
             Look();
             if(points.Count>0)
             {
@@ -161,6 +164,7 @@ namespace YmirLand
             if(!this || !isActiveAndEnabled) { UnloadScene(scene); return; }
             root.transform.position=transform.position+tiles[i].corner;   // the world may have moved
             roots[i]=root; states[i]=State.In; LoadedCount++;
+            foreach(var item in root.own) if(item) users[item]=users.TryGetValue(item,out int n)?n+1:1;
             Join(i);
             if(tiles[i].far) tiles[i].far.enabled=false;
             foreach(var item in root.content) if(item) hidden.Enqueue(item);
@@ -174,13 +178,23 @@ namespace YmirLand
             if(tiles[i].far) tiles[i].far.enabled=true;
             roots[i]=null; states[i]=State.Leaving; LoadedCount--;
             var own=root.own;
+            foreach(var item in own) if(item && users.TryGetValue(item,out int n)) { if(n>1) users[item]=n-1; else users.Remove(item); }
             var work=UnloadScene(root.gameObject.scene);
             if(work==null) { states[i]=State.Out; return; }
             work.completed+=_=>
-            {   // Unity keeps the assets of a scene that left. Taking out just these avoids a search of the whole memory.
-                foreach(var item in own) if(item) Resources.UnloadAsset(item);
+            {
+                gone.AddRange(own);
                 if(this && i<states.Length) states[i]=State.Out;
+                if(!this || !isActiveAndEnabled) Free();
             };
+        }
+
+        /// <summary>Unity keeps the assets of a scene that left. Taking out just these avoids a search of the whole memory.
+        /// The ground beside a road may show the picture of the next tile, so what a loaded tile uses stays.</summary>
+        void Free()
+        {
+            foreach(var item in gone) if(item && !users.ContainsKey(item)) Resources.UnloadAsset(item);
+            gone.Clear();
         }
 
         /// <summary>Neighbours keep the same detail on both sides of a border.</summary>
