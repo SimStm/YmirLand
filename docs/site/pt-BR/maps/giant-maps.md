@@ -106,6 +106,8 @@ Quando termina, a grade está na **Hierarchy** e o Japão inteiro na **Scene**. 
 
 A partir de 50.000 ruas, elas são juntadas por bloco, para o país caber na memória. Ruas juntadas não têm spline para editar.
 
+Com o Arcade Road Builder, um mapa deste tamanho precisa de muita memória. A Unity pergunta antes de começar quando não há o bastante, e [Memória para mapas grandes](../about/arcade-road-builder.md#memory) mostra como importar em partes.
+
 ## 8. Deixe pronto para jogar {#play}
 
 1. Em **Textures**, clique em **Paint All** para pôr grama, floresta, rocha e areia no chão.

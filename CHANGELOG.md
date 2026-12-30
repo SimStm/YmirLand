@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-Nothing yet.
+- With Arcade Road Builder, large maps say how much memory their roads need before it is a problem: under Saved regions and when you export, compared with this computer, and in Unity before the import, which can go on in parts that are saved one by one. ([unity-memory](knowledge/changes/2026-12-30/unity-memory/README.md))
 
 ## 1.2.1 — 2026-12-29
 

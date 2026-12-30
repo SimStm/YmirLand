@@ -118,6 +118,42 @@ namespace YmirLand.Editor
         // Newer versions of the asset: all choices in one object.
         static Type ArcadeSettings => Type.GetType("ArcadeRoadBuilder.Editor.ARBImportSettings, ArcadeRoadBuilder.Editor");
 
+        // Versions with Import in Parts: opens the window of the asset with a map file.
+        static MethodInfo ArcadeOpenInParts => ArcadeSettings==null ? null : Arcade("ArcadeRoadBuilder.Editor","Editor.ARBImportWindow","OpenInParts",typeof(string),ArcadeSettings);
+
+        /// <summary>Whether the asset shapes this terrain: as a network of the scene, or as a map in parts beside it.</summary>
+        internal static bool ArcadeShapes(TerrainGrid grid)
+        {
+            if(!grid) return false;
+            if(grid.roadNetwork) return true;
+            var parts=Arcade("ArcadeRoadBuilder.Editor","Editor.ARBImportWindow","HasParts",typeof(UnityEngine.SceneManagement.Scene));
+            return parts!=null && (bool)parts.Invoke(null,new object[]{grid.gameObject.scene});
+        }
+
+        /// <summary>Asks before roads that need more memory than there is. False: do not import them now.</summary>
+        internal static bool RoadsFit(string path,TerrainGrid grid)
+        {
+            if(Application.isBatchMode || !ArcadeRoads || !ArcadeRoadsInstalled || ArcadeShapes(grid)) return true;
+            var city=Read(path);
+            int count=city.roads?.Length??0;
+            float available=RoadMemory.Available;
+            if(RoadMemory.Needs(count)<=available) return true;
+            // Parts are read by the asset itself, which does not stretch a map to a terrain of another size.
+            var tile=grid.tiles[0].terrainData.size;
+            bool parts=ArcadeOpenInParts!=null && Math.Abs(tile.x*grid.columns/city.frame.width_m-1)<1e-5 && Math.Abs(tile.z*grid.rows/city.frame.depth_m-1)<1e-5;
+            string text=RoadMemory.Note(count,RoadMemory.Total,available,parts);
+            if(!parts) return EditorUtility.DisplayDialog("Not enough memory",text,"Import Anyway","Cancel");
+            int answer=EditorUtility.DisplayDialogComplex("Not enough memory",text,"Import in Parts...","Cancel","Import in One Piece Anyway");
+            if(answer!=0) return answer==2;
+            foreach(var t in grid.tiles)
+            {
+                Undo.RecordObject(t,"Import in parts");
+                t.heightmapPixelError=Mathf.Min(t.heightmapPixelError,1);   // coarser terrain covers the pavement from afar
+            }
+            ArcadeOpenInParts.Invoke(null,new[]{path,ArcadeChoices(city.frame,out _)});
+            return false;
+        }
+
         static void ArcadeRun(Component network,object map,Frame frame)
         {
             var type=ArcadeSettings;
@@ -127,6 +163,14 @@ namespace YmirLand.Editor
                 ArcadeImport.Invoke(null,new object[]{network,map,default(double2),ArcadePaths,true,true,.3f,"Assets/Road Types"});
                 return;
             }
+            import.Invoke(null,new[]{network,map,ArcadeChoices(frame,out string look)});
+            Debug.Log("YmirLand: street look "+look+(ArcadeStreets ? ", with sidewalks and street objects." : "."));
+        }
+
+        /// <summary>The choices of the menu, as the settings of an import of the asset.</summary>
+        static object ArcadeChoices(Frame frame,out string name)
+        {
+            var type=ArcadeSettings;
             var settings=Activator.CreateInstance(type);
             void Set(string field,object value) => type.GetField(field)?.SetValue(settings,value);
             var box=frame.requested_bbox_4326;
@@ -139,8 +183,8 @@ namespace YmirLand.Editor
             // Road types keep the lines of their country, so each look has its own folder.
             Set("typeFolder",known && look!=StreetLook.Plain ? "Assets/Road Types "+ObjectNames.NicifyVariableName(look.ToString()) : "Assets/Road Types");
             if(!ArcadeStreets) { Set("sidewalks",0f); Set("streetObjects",false); Set("signals",false); }
-            import.Invoke(null,new[]{network,map,settings});
-            Debug.Log("YmirLand: street look "+(known ? look : StreetLook.Plain)+(ArcadeStreets ? ", with sidewalks and street objects." : "."));
+            name=(known ? look : StreetLook.Plain).ToString();
+            return settings;
         }
 
         public static bool ArcadeRoadsInstalled => ArcadeRead!=null && ArcadeCreate!=null && (ArcadeImport!=null || ArcadeSettings!=null);
@@ -170,6 +214,8 @@ namespace YmirLand.Editor
                 }
             if(Spread(city)>120000)
                 Debug.LogWarning("YmirLand: the roads of this map spread over more than 120 km, and the road network keeps positions in single precision: steps of 6 cm at 800 km from its centre. Export a city as its own area, or turn off "+ArcadeRoadsMenu.Replace("/"," > ")+" for roads that keep their centimetres.");
+            if(ArcadeShapes(grid))
+                throw new InvalidDataException("This scene already has a map in parts. To import again, choose Remove All Parts in the Import Map window of Arcade Road Builder first.");
             Undo.IncrementCurrentGroup();
             int group=Undo.GetCurrentGroup();
             // The asset places the map on the corner of every active terrain: only this grid may count.

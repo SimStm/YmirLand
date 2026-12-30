@@ -40,6 +40,23 @@ The importer reads the country from the map and picks the traffic lights, the co
 
 Country borders are approximate: within some 50 km of one, check the style and choose it by hand if needed. An older version of Arcade Road Builder without these options imports the streets as before.
 
+### Memory for large maps {#memory}
+
+Complete roads need memory: about 6 GB for 4,000 roads, 12 GB for 12,000 and 34 GB for 48,000, a whole island. YmirLand tells you before it is a problem:
+
+- **When you export**: a region under **Saved regions** shows what its roads need in Unity when this computer has less memory, or less of it free, and **Unity** asks before it exports. The export itself is not affected.
+- **When you import the roads in Unity**: the package compares the map with the memory that is available and asks before it starts.
+
+With little memory, import in parts:
+
+1. In Unity, save the scene and import the roads as usual.
+2. In the question about memory, click **Import in Parts…**. The **Import Map** window of Arcade Road Builder opens with the map and your choices.
+3. Click **Import Roads**. The map is divided into scenes. Each one is built, saved and unloaded before the next one starts, so memory only has to hold one part: about 14 GB for that island, and less with fewer **Roads per Part**.
+4. To stop, click **Cancel** or close Unity. Open the scene again and click **Continue Import** to go on.
+5. Open only the parts you work on. All of them open together need as much memory as the map in one piece.
+
+**Remove All Parts**, in the same window, deletes the parts and gives the relief back. Import in Parts needs a version of Arcade Road Builder that has it. The simple roads of YmirLand need far less and are not divided.
+
 ## Troubleshooting
 
 | What you see | Why | Fix |
@@ -47,6 +64,7 @@ Country borders are approximate: within some 50 km of one, check the style and c
 | The streets are still simple meshes | the asset is not in the project, or its option is off | turn on **Tools → YmirLand → Use Arcade Road Builder** and import the roads again |
 | Buildings and trees at the wrong height | they were imported before the roads | import the buildings and trees again |
 | Streets with small steps or uneven edges in a very large map | a network keeps positions in single precision, counted from the middle of its roads: steps of 1.6 cm at 200 km and 6 cm at 800 km | export the city you drive in as an area of its own. For the roads of a whole country, turn **Use Arcade Road Builder** off and import the simple roads, which keep their centimetres |
+| "Not enough memory" when importing the roads | the map needs more than is available now | choose [Import in Parts](#memory), close other programs, or export a smaller area |
 | Streets in the style of another country | the area is close to a border | choose it in **Tools → YmirLand → Street Look** and import the roads again |
 
 ## Related

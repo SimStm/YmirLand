@@ -237,7 +237,7 @@ export function AskHost() {
         </>
       }
     >
-      {a.message && <p className="muted">{a.message}</p>}
+      {a.message && <p className="muted" style={{ whiteSpace: "pre-line" }}>{a.message}</p>}
       {a.kind === "prompt" && (
         <input
           ref={input}

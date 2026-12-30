@@ -84,20 +84,25 @@ def smaller(image, limit=2049):
     return out if image.ndim == 3 else out[..., 0]
 
 
-def room():
-    """Bytes that the results of one graph may hold at a time: a third of the computer's memory."""
+def computer_memory():
+    """Memory of this computer and how much of it is free, in bytes. 0: not known."""
     try:
         if os.name == "nt":
             import ctypes
             class Status(ctypes.Structure):
                 _fields_ = [("size", ctypes.c_uint32), ("load", ctypes.c_uint32), ("values", ctypes.c_uint64*7)]
             status = Status(size=64)
-            total = status.values[0] if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)) else 0
-        else:
-            total = os.sysconf("SC_PAGE_SIZE")*os.sysconf("SC_PHYS_PAGES")
+            return tuple(status.values[:2]) if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)) else (0, 0)
+        page = os.sysconf("SC_PAGE_SIZE")
+        free = os.sysconf("SC_AVPHYS_PAGES")*page if "SC_AVPHYS_PAGES" in os.sysconf_names else 0
+        return page*os.sysconf("SC_PHYS_PAGES"), free
     except (AttributeError, OSError, ValueError):
-        total = 0
-    return max(384*1024**2, total//3)
+        return 0, 0
+
+
+def room():
+    """Bytes that the results of one graph may hold at a time: a third of the computer's memory."""
+    return max(384*1024**2, computer_memory()[0]//3)
 
 
 def unit(h):

@@ -67,7 +67,7 @@ namespace YmirLand.Editor
             if(grid.tiles==null || grid.tiles.Length==0 || grid.tiles.Any(t=>!t || !t.terrainData)) throw new InvalidDataException("The grid has tiles missing.");
             if(grid.transform.parent || grid.transform.rotation!=Quaternion.identity || grid.transform.lossyScale!=Vector3.one)
                 throw new InvalidDataException("Keep the root of the grid without a parent, a rotation or a scale.");
-            if(grid.roadNetwork) throw new InvalidDataException("The road network of Arcade Road Builder shapes this terrain as a whole and cannot be split into tiles yet.");
+            if(CityImporter.ArcadeShapes(grid)) throw new InvalidDataException("The road network of Arcade Road Builder shapes this terrain as a whole and cannot be split into tiles yet.");
             string name=grid.name;   // the grid itself is gone once its scene closes
             var home=grid.gameObject.scene;
             bool again=Path.GetFileName(home.path)=="Source.unity";

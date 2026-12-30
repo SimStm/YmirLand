@@ -77,6 +77,7 @@ namespace YmirLand.Editor
             if (string.IsNullOrEmpty(path)) return;
             try
             {
+                if(roads && !RoadsFit(path,grid)) return;
                 if(!ImportJob.Agreed(roads?"Import the roads?":"Import the buildings?",Stages(Read(path),grid,roads,false,modular))) return;
                 var root = Import(path,grid,roads,(GameObject)null,modular);
                 if(root!=grid.roadNetwork) Undo.RegisterCreatedObjectUndo(root,"Import city layer");   // the network registers itself
@@ -113,7 +114,7 @@ namespace YmirLand.Editor
             var list=new List<ImportJob.Stage>();
             var streets=city.roads??new Road[0];
             if(roads && ArcadeRoads && ArcadeRoadsInstalled) return new[]{new ImportJob.Stage("Road network","network",Length(streets)/1000,.5)};
-            if(LevelRoads && grid && !grid.roadsLevelled && !grid.roadNetwork && streets.Length>0)
+            if(LevelRoads && grid && !grid.roadsLevelled && !ArcadeShapes(grid) && streets.Length>0)
                 list.Add(new ImportJob.Stage("Ground under the roads","level",Length(streets)/1000,.004));
             if(trees) list.Add(new ImportJob.Stage("Trees","trees",city.vegetation?.instances?.Length??0,.002));
             else if(roads) list.Add(new ImportJob.Stage("Roads","roads",streets.Length,.0015));

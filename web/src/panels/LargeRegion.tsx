@@ -16,7 +16,8 @@ type Content = (typeof CONTENT)[number];
 type Suggestion = { tiles: number; tile_resolution: number; tile_m: number; spacing_m: number; measured_m: number; smooths: boolean };
 type Plan = { side: number; spacing_m: number; width_m: number; pieces: number; cells: number; ask: boolean; cells_seconds: number; download_bytes: number; disk_bytes: number; free_bytes: number; fits: boolean; seconds: number; scale_error_percent: number; suggestion: Suggestion };
 type Counted = { done: number; total: number; failed: Record<string, string> };
-export type Region = { id: string; name: string; complete: boolean; side: number; width_m: number; spacing_m: number; bytes: number; request: Bounds & Record<string, unknown>; progress: Record<"elevation" | "imagery" | "vectors", Counted>; min_m?: number; max_m?: number; road_km?: number; buildings?: number };
+export type Region = { unity_memory?: UnityMemory; id: string; name: string; complete: boolean; side: number; width_m: number; spacing_m: number; bytes: number; request: Bounds & Record<string, unknown>; progress: Record<"elevation" | "imagery" | "vectors", Counted>; min_m?: number; max_m?: number; road_km?: number; buildings?: number };
+type UnityMemory = { roads: number; whole_gb: number; part_gb: number; computer_gb: number; free_gb: number; exceeds: "computer" | "free" | null };
 type Packed = { file: string; bytes: number; side: number; spacing_m: number; tiles: number; tile_resolution: number; unity_seconds: number; map_gaps?: MapGaps };
 
 const size = (b: number) => (b >= 1e9 ? `${(b / 1e9).toFixed(1)} GB` : `${Math.max(1, Math.round(b / 1e6))} MB`);
@@ -90,7 +91,13 @@ export function LargeRegion({ lang, box, place, elevation, imagery, detail, spee
     if (!p.ask || (await confirmBox({ title: T("regionManyTitle"), message: many(p), ok: T("regionManyGo"), cancel: T("cancel") })))
       await bring({ ...request, name: place || T("realMap"), confirmed: p.ask });
   };
+  const memory = (m: UnityMemory) => {
+    const say = (k: StringKey) => T(k).replace("{w}", String(Math.round(m.whole_gb))).replace("{n}", m.roads.toLocaleString(lang === "pt" ? "pt-BR" : "en")).replace("{p}", String(Math.round(m.part_gb))).replace("{c}", String(Math.round(m.computer_gb))).replace("{f}", String(Math.round(m.free_gb)));
+    return `${say("regionMemory")} ${say(m.exceeds === "computer" ? "regionMemoryTotal" : "regionMemoryFree")}`;
+  };
   const send = async (r: Region) => {
+    const m = r.unity_memory;
+    if (m?.exceeds && !(await confirmBox({ title: T("regionMemoryTitle"), message: `${memory(m)}\n\n${T("regionMemoryHow")}\n\n${T("regionMemoryOther")}`, ok: T("regionMemoryGo"), cancel: T("cancel") }))) return;
     const [count, samples] = tiles[r.id] ?? [0, 0];
     const made = await follow<Packed>("export_region", { region: r.id, tiles: count, tile_resolution: samples });
     if (made) {
@@ -210,6 +217,11 @@ export function LargeRegion({ lang, box, place, elevation, imagery, detail, spee
               {!!r.road_km && ` · ${Math.round(r.road_km)} km ${T("regionRoads")}`}
               {!!r.buildings && ` · ${r.buildings} ${T("cityBuildingsYL")}`}
             </small>
+            {r.unity_memory?.exceeds && (
+              <small role="status" className="warn" data-unity-memory title={`${T("regionMemoryHow")} ${T("regionMemoryOther")}`}>
+                {memory(r.unity_memory)}
+              </small>
+            )}
             {!r.complete && (
               <small role="status" className="warn">
                 {T("regionPartly")} {r.progress.elevation.done + r.progress.imagery.done + r.progress.vectors.done} / {r.progress.elevation.total + r.progress.imagery.total + r.progress.vectors.total}

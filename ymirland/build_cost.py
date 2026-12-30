@@ -20,6 +20,18 @@ def unity_seconds(tiles,resolution,roads=0):
     return round(tiles*(.19+resolution**2*.16e-6)+roads*.0018)
 
 
+def unity_memory(roads):
+    """Memory, in GB, that the Unity editor needs to build these roads with Arcade Road Builder: in one piece, and in parts of
+    at most 4,000 roads that are saved and unloaded one by one. Measured with 48,000 roads and street objects: 33.5 GB and
+    13.6 GB. ``exceeds``: this computer has less, or has less free now (Unity may run on another one)."""
+    from .terrain import computer_memory
+    whole = 3+roads*.00065
+    total, free = (round(v/1024**3, 1) for v in computer_memory())
+    size = max(500, min(4000, int((total*.35-2.5)/.0022))) if total else 4000
+    return {"roads":roads, "whole_gb":round(whole,1), "part_gb":round(2.5+min(size,roads)*.0022,1), "computer_gb":total, "free_gb":free,
+            "exceeds":"computer" if total and whole>total else "free" if free and whole>free else None}
+
+
 CARD = {"erodeYL","snowfieldYL","talusYL","thermal","hydroYL","sedimentYL","floodYL","depthYL","runoffYL","streamYL","iceYL"}
 
 

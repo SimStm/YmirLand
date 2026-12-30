@@ -34,7 +34,7 @@ namespace YmirLand.Editor
         /// An Arcade Road Builder network shapes the ground itself.</summary>
         static void Level(City city,TerrainGrid grid,Func<double,double,Vector3> point,float side)
         {
-            if(!LevelRoads || grid.roadsLevelled || grid.roadNetwork || city.roads==null) return;
+            if(!LevelRoads || grid.roadsLevelled || ArcadeShapes(grid) || city.roads==null) return;
             var streets=Array.FindAll(city.roads,r=>r!=null && !r.bridge && !r.tunnel && r.@class!=null && Array.IndexOf(Streets,r.@class)>=0
                 && r.xyz!=null && r.xyz.Length>=6 && r.xyz.Length%3==0 && r.width>0 && r.width<=200);
             if(streets.Length==0) return;

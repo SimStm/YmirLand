@@ -82,6 +82,24 @@ def test_a_region_arrives_whole_from_its_pieces(ctx, world):
     assert again["id"] == made["id"] and {k: len(v) for k, v in world.items()} == before
 
 
+def test_roads_that_do_not_fit_in_memory_are_told(monkeypatch):
+    from ymirland import build_cost, terrain
+    computer = lambda total, free: monkeypatch.setattr(terrain, "computer_memory", lambda: (total*1024**3, free*1024**3))
+    computer(16, 9)
+    island = build_cost.unity_memory(48_000)
+    assert island["exceeds"] == "computer" and 33 < island["whole_gb"] < 35 and island["part_gb"] < 9
+    computer(64, 20)
+    assert build_cost.unity_memory(48_000)["exceeds"] == "free"
+    computer(64, 50)
+    assert build_cost.unity_memory(48_000)["exceeds"] is None and build_cost.unity_memory(300)["whole_gb"] < 4
+    computer(0, 0)
+    assert build_cost.unity_memory(48_000)["exceeds"] is None
+    data = {"id": "a", "name": "A", "complete": True, "updated": "", "request": {}, "width_m": 1, "spacing_m": 1, "frame": {"side": 1},
+            "elevation": {}, "imagery": {}, "vectors": {}, "errors": {}}
+    assert region.summary(data | {"result": {"roads": 48_000}})["unity_memory"]["roads"] == 48_000
+    assert "unity_memory" not in region.summary(data | {"result": {"roads": 0}})
+
+
 def test_a_failed_piece_does_not_stop_the_others_and_is_asked_again(ctx, world, monkeypatch):
     monkeypatch.setattr(Task, "wait", lambda self, seconds: self.check())
     good, broken = geography._elevation, []

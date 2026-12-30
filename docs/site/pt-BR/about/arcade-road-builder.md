@@ -40,6 +40,23 @@ O importador descobre o país pelo mapa e escolhe os semáforos, a cor da linha 
 
 As fronteiras são aproximadas: a até uns 50 km de uma delas, confira o estilo e escolha na mão se precisar. Uma versão mais antiga do Arcade Road Builder, sem essas opções, importa as ruas como antes.
 
+### Memória para mapas grandes {#memory}
+
+Ruas completas precisam de memória: cerca de 6 GB para 4.000 ruas, 12 GB para 12.000 e 34 GB para 48.000, uma ilha inteira. O YmirLand avisa antes de virar problema:
+
+- **Ao exportar**: uma região em **Regiões guardadas** mostra quanto as ruas dela precisam na Unity quando este computador tem menos memória, ou menos memória livre, e **Unity** pergunta antes de exportar. A exportação em si não muda.
+- **Ao importar as ruas na Unity**: o pacote compara o mapa com a memória disponível e pergunta antes de começar.
+
+Com pouca memória, importe em partes:
+
+1. Na Unity, salve a cena e importe as ruas como sempre.
+2. Na pergunta sobre memória, clique em **Import in Parts…**. A janela **Import Map** do Arcade Road Builder abre com o mapa e as suas escolhas.
+3. Clique em **Import Roads**. O mapa é dividido em cenas. Cada uma é construída, salva e descarregada antes da próxima, então a memória só precisa caber uma parte: cerca de 14 GB para aquela ilha, e menos com um valor menor em **Roads per Part**.
+4. Para parar, clique em **Cancel** ou feche a Unity. Abra a cena de novo e clique em **Continue Import** para continuar.
+5. Abra só as partes em que está trabalhando. Todas abertas juntas precisam de tanta memória quanto o mapa de uma vez.
+
+**Remove All Parts**, na mesma janela, apaga as partes e devolve o relevo. Import in Parts precisa de uma versão do Arcade Road Builder que tenha essa opção. As ruas simples do YmirLand precisam de muito menos e não são divididas.
+
 ## Solução de problemas
 
 | O que você vê | Por quê | Solução |
@@ -47,6 +64,7 @@ As fronteiras são aproximadas: a até uns 50 km de uma delas, confira o estilo 
 | As ruas continuam como malhas simples | o asset não está no projeto, ou a opção está desligada | ligue **Tools → YmirLand → Use Arcade Road Builder** e importe as ruas de novo |
 | Prédios e árvores na altura errada | foram importados antes das ruas | importe os prédios e as árvores de novo |
 | Ruas com pequenos degraus ou bordas irregulares num mapa muito grande | a rede guarda as posições em precisão simples, contadas do meio das ruas: passos de 1,6 cm a 200 km e de 6 cm a 800 km | exporte a cidade onde você dirige como uma área própria. Para as ruas de um país inteiro, desligue **Use Arcade Road Builder** e importe as ruas simples, que mantêm os centímetros |
+| "Not enough memory" ao importar as ruas | o mapa precisa de mais do que há disponível agora | escolha [Import in Parts](#memory), feche outros programas ou exporte uma área menor |
 | Ruas no estilo de outro país | a área fica perto de uma fronteira | escolha o estilo em **Tools → YmirLand → Street Look** e importe as ruas de novo |
 
 ## Relacionados

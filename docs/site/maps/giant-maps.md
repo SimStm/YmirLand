@@ -106,6 +106,8 @@ When it ends, the grid is in the **Hierarchy** and all of Japan in the **Scene**
 
 From 50,000 roads on, they are joined by tile, so that the country fits in memory. Joined roads have no spline to edit.
 
+With Arcade Road Builder, a map this large needs a lot of memory. Unity asks before it starts when there is not enough, and [Memory for large maps](../about/arcade-road-builder.md#memory) shows how to import in parts.
+
 ## 8. Get it ready to play {#play}
 
 1. In **Textures**, click **Paint All** to put grass, forest, rock and sand on the ground.

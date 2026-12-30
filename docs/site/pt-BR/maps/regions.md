@@ -105,6 +105,8 @@ A região guarda as imagens como o serviço enviou, e cada altura como a diferen
 2. Clique em **Unity**. O ZIP é gravado em `regions/<nome>/exports`, na pasta do app.
 3. Extraia e [importe a grade](../export/unity-terrain.md). As ruas estão em `unity/city.json`: importe com [Import Road Splines](../export/unity-city.md).
 
+Se você usa o Arcade Road Builder, uma região cujas ruas precisam de mais memória na Unity do que este computador tem avisa isso, e [Memória para mapas grandes](../about/arcade-road-builder.md#memory) mostra como importar em partes.
+
 As [classes do chão](land-classes.md) vão junto. Quando o mapa tem poucas ruas para a área construída, a página avisa.
 
 Um país inteiro pesa no editor: siga [Mapas gigantes](giant-maps.md), passo a passo. Todo o Japão a 30 m, 16 × 16 terrenos de 4097 amostras com as vias principais, medido:

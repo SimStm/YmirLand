@@ -237,6 +237,7 @@ namespace YmirLand.Editor
                 string path=EditorUtility.OpenFilePanel("Select city.json","","json");
                 if(path=="") return;
                 int what=EditorUtility.DisplayDialogComplex("YmirLand","What should be imported?","Roads","Cancel","Buildings");
+                if(what==0 && !CityImporter.RoadsFit(path,grid)) return;
                 if(what!=1) Do(what==0?"Roads imported.":"Buildings imported.",()=>Undo.RegisterCreatedObjectUndo(CityImporter.Import(path,grid,what==0),"Import YmirLand map"));
             },Has));
             var title=new Label("Heightmap from another program"){style={unityFontStyleAndWeight=FontStyle.Bold,marginTop=8}};
@@ -266,13 +267,13 @@ namespace YmirLand.Editor
         {
             var range=GridHeights.Extremes(grid);
             body.Add(Note($"The ground goes from {range.x:0.0} to {range.y:0.0} m. Without a selection, a tool works on all tiles."));
-            if(grid.roadNetwork) body.Add(new HelpBox("A road network of Arcade Road Builder shapes this terrain. Change the ground first, then import the roads.",HelpBoxMessageType.Warning));
+            if(CityImporter.ArcadeShapes(grid)) body.Add(new HelpBox("A road network of Arcade Road Builder shapes this terrain. Change the ground first, then import the roads.",HelpBoxMessageType.Warning));
             Field(body,"tool");
             var options=new Dictionary<string,HeightTool[]>{
                 {"move",new[]{HeightTool.Move}},{"times",new[]{HeightTool.Scale}},{"around",new[]{HeightTool.Scale}},{"level",new[]{HeightTool.Flatten}},{"radius",new[]{HeightTool.Smooth}},
                 {"share",new[]{HeightTool.Flatten,HeightTool.Smooth}},{"fade",(HeightTool[])Enum.GetValues(typeof(HeightTool))}};
             var fields=options.ToDictionary(o=>o.Key,o=>Field(body,o.Key));
-            var apply=Press("Apply","",()=>Do("Ground changed.",Apply),!grid.roadNetwork);
+            var apply=Press("Apply","",()=>Do("Ground changed.",Apply),!CityImporter.ArcadeShapes(grid));
             void Fit()
             {
                 foreach(var o in options) fields[o.Key].parent.style.display=o.Value.Contains(tool)?DisplayStyle.Flex:DisplayStyle.None;
@@ -309,7 +310,7 @@ namespace YmirLand.Editor
             row.Add(Press("Weld Seams","Joins the borders of all tiles, heights and paint. Tiles that already meet do not change.",()=>
             {
                 int n=0; Do("",()=>n=GridHeights.Weld(grid,weldFade)); status.text=n==0?"All borders already met.":$"{n} tiles changed.";
-            },!grid.roadNetwork));
+            },!CityImporter.ArcadeShapes(grid)));
         }
 
         void Textures(VisualElement body)
@@ -412,7 +413,7 @@ namespace YmirLand.Editor
 
         void Stream(VisualElement body)
         {
-            if(grid.roadNetwork) body.Add(new HelpBox("The road network of Arcade Road Builder shapes this terrain as a whole and cannot be split into tiles yet.",HelpBoxMessageType.Warning));
+            if(CityImporter.ArcadeShapes(grid)) body.Add(new HelpBox("The road network of Arcade Road Builder shapes this terrain as a whole and cannot be split into tiles yet.",HelpBoxMessageType.Warning));
             Field(body,"loadDistance"); Field(body,"farDetail"); Field(body,"keepSplines");
             Row(body).Add(Press("Split into Scenes","Makes a scene for each tile and a TerrainStreamer in this scene. The whole grid moves to Source.unity, where you can edit it and split it again.",()=>
             {
@@ -422,7 +423,7 @@ namespace YmirLand.Editor
                     var made=Streaming.Build(grid,new Streaming.Options{loadDistance=loadDistance,farDetail=farDetail,keepSplines=keepSplines});
                     grid=null; if(made) Selection.activeGameObject=made.gameObject;
                 });
-            },!grid.roadNetwork));
+            },!CityImporter.ArcadeShapes(grid)));
         }
 
         void Report(VisualElement body)

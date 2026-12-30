@@ -62,7 +62,7 @@ namespace YmirLand.Editor
 
         static void Ready(TerrainGrid grid)
         {
-            if(grid.roadNetwork) throw new InvalidDataException("The roads already shaped and painted this terrain. Undo or delete them, change the ground, then import the roads again.");
+            if(CityImporter.ArcadeShapes(grid)) throw new InvalidDataException("The roads already shaped and painted this terrain. Undo or delete them, change the ground, then import the roads again.");
             foreach(var tile in grid.tiles)
             {
                 var picture=PictureOf(tile);

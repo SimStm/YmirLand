@@ -123,7 +123,7 @@ namespace YmirLand.Editor
         static void Free(TerrainGrid grid)
         {
             if(grid.tiles.Any(t=>!t || !t.terrainData)) throw new InvalidDataException("The grid has tiles missing.");
-            if(grid.roadNetwork) throw new InvalidDataException("A road network of Arcade Road Builder shapes this terrain. Change the ground first, then import the roads.");
+            if(CityImporter.ArcadeShapes(grid)) throw new InvalidDataException("A road network of Arcade Road Builder shapes this terrain. Change the ground first, then import the roads.");
         }
 
         static void Change(TerrainGrid grid,ICollection<int> tiles,float fade,string name,Func<float,float,float> change,Func<int,float[,]> second=null,Sheet sheet=null)

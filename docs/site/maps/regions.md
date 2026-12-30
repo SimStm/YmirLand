@@ -105,6 +105,8 @@ A region keeps the pictures as the service sent them, and each height as the dif
 2. Click **Unity**. The ZIP is written to `regions/<name>/exports` in the app folder.
 3. Extract it and [import the grid](../export/unity-terrain.md). The roads are in `unity/city.json`: import them with [Import Road Splines](../export/unity-city.md).
 
+If you use Arcade Road Builder, a region whose roads need more memory in Unity than this computer has says so, and [Memory for large maps](../about/arcade-road-builder.md#memory) shows how to import in parts.
+
 The [land classes](land-classes.md) go along. When the map has few streets for the built land of the area, the page says so.
 
 A whole country is heavy in the editor: follow [Giant maps](giant-maps.md), step by step. All of Japan at 30 m, 16 × 16 terrains of 4097 samples with the main roads, measured:

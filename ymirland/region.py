@@ -251,9 +251,12 @@ def summary(data):
     states = {k: {"done": sum(v == "done" for v in data[k].values()), "total": len(data[k]),
                   "failed": {n: data["errors"].get(f"{k}:{n}", "") for n, v in data[k].items() if v == "failed"}}
               for k in ("elevation", "imagery", "vectors")}
+    from .build_cost import unity_memory
+    result = data.get("result", {})
     return {"id": data["id"], "name": data["name"], "complete": data["complete"], "updated": data["updated"],
             "request": data["request"], "width_m": data["width_m"], "spacing_m": data["spacing_m"],
-            "side": data["frame"]["side"], "progress": states, **data.get("result", {})}
+            "side": data["frame"]["side"], "progress": states, **result,
+            **({"unity_memory": unity_memory(result["roads"])} if result.get("roads") else {})}
 
 
 def listing(ctx):
@@ -707,7 +710,7 @@ def export(ctx, ident, tiles=0, tile_resolution=0, packed=True, out="", land=Tru
     import zipfile
 
     from . import tiles as grid
-    from .build_cost import unity_seconds
+    from .build_cost import unity_memory, unity_seconds
     data = load(ctx, ident)
     if "result" not in data:
         raise FeatureError("This region is not complete. Import it again to continue.", 409)
@@ -782,7 +785,8 @@ def export(ctx, ident, tiles=0, tile_resolution=0, packed=True, out="", land=Tru
     size = final.stat().st_size if packed else sum(p.stat().st_size for p in final.rglob("*") if p.is_file())
     return {"file": final.as_posix(), "bytes": size, "tiles": tiles, "tile_resolution": manifest["unity"]["resolution"],
             "side": side, "spacing_m": round(data["width_m"]/(side-1), 3),
-            "unity_seconds": unity_seconds(tiles**2, manifest["unity"]["resolution"], data["result"]["roads"]), "city": city.is_file(), "land": classes, "suggestion": advice,
+            "unity_seconds": unity_seconds(tiles**2, manifest["unity"]["resolution"], data["result"]["roads"]),
+            "unity_memory": unity_memory(data["result"]["roads"]) if data["result"]["roads"] else None, "city": city.is_file(), "land": classes, "suggestion": advice,
             "map_gaps": landcover.gaps(classes, (data["width_m"]/1000)**2, data["result"]["road_km"], data["request"]["content"] == "main_roads")
                         if classes and data["request"]["content"] in ("main_roads", "streets", "roads", "everything")
                         and not data["request"].get("min_road_width") else {}}

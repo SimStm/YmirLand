@@ -67,6 +67,8 @@ If the Arcade Road Builder asset is in the Unity project, Import Road Splines bu
 
 Undo removes the network and gives the relief back. To import again without undo, delete the roads of the network first and the network after them. Road tunnels are built too and open holes in the terrain; undo closes them. The streets get sidewalks, lamps, benches, traffic lights and the marks of the country of the map; Street Look picks another country and Sidewalks and Street Objects turns the rest off. Country borders are approximate. More options in Tools → YmirLand, kept until the Editor closes: Use Arcade Road Builder (on) goes back to the YmirLand roads when off, and Footways in Arcade Road Builder (on) also builds footways, paths and steps; a pavement that only follows a street is left out.
 
+Large maps need memory: about 34 GB for 48,000 roads. When that is more than is available, the import asks first, and with a version of the asset that has Import in Parts it opens that window ready to go: the map becomes scenes that are saved and unloaded one by one, and it can stop and continue later.
+
 ### Road materials
 
 Place a textures directory beside city.json before importing roads. Use road_asphalt_new for asphalt and unspecified streets, trim_concrete for footways, pedestrian areas and steps, road_gravel for gravel, rock, ice and snow, road_rural_dirt for earth and for trails (path, track, bridleway, via ferrata) without a surface tag and road_cobblestone for stone setts. Each folder accepts albedo.png, normal.png, ao.png and metallic_smoothness.png. The last map stores metallic in red and smoothness in alpha. The color repeats every four metres. Without albedo the importer uses a solid fallback.
