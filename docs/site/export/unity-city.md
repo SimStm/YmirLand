@@ -182,8 +182,8 @@ The same `city.json` always lights the same windows. The light is emission, so i
 1. Export a tree as FBX from [AskrGarden](https://forge.sims.dev.br/askrgarden/) and drag it into `Assets`. Any tree prefab works too.
 2. Select the root of the grid.
 3. Choose **Tools → YmirLand → Import Vegetation**.
-4. Put the tree in **Fallback model**.
-5. If you have more trees, fill **Broadleaved**, **Needleleaved** and **Palm**.
+4. Drag your trees into the list, as many as you want.
+5. In **Type**, choose which trees of the map take each model, and in **How Often**, how much it is used among those of its type.
 6. Click **Choose city.json and plant** and open the file.
 7. Save the scene.
 
@@ -194,7 +194,9 @@ The same `city.json` always lights the same windows. The light is emission, so i
 ### Which model each tree gets {#tree-models}
 
 - The genus or the species in the map chooses the class. Without them, the leaf type does.
-- A tree of an unknown class, or of a class without a model, gets the **Fallback model**. Without a fallback it is left out, and the Console says how many were.
+- A type can have as many models as you want: each tree of the map takes one of them.
+- A tree of an unknown type, or of a type without a model, takes a model of the type **Any**. Without one it is left out, and the Console says how many were.
+- **Trees**, in the [Terrain Builder](unity-builder.md#import), has the same list and says how many trees of each type the map has.
 - A row of trees becomes one tree every 8 m.
 - A tree without a height gets 7 m.
 - Importing again makes a second group. Undo the first one before you replace it.
@@ -230,6 +232,7 @@ The result is an estimate, up to 4,000 trees, widest crowns first. Height comes 
 
 ## Related
 
+- [A real place in Unity, step by step](../real-place/index.md)
 - [From the map to Unity](../tutorials/map-to-unity.md), the video
 - [Unity terrain](unity-terrain.md)
 - [Buildings and streets of a real map](../maps/buildings.md)

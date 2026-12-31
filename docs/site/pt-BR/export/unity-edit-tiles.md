@@ -100,6 +100,7 @@ Eles abrem e atualizam como estão. Na primeira vez que você usa **Edit Selecte
 
 ## Relacionados
 
+- [Um lugar real na Unity, passo a passo](../real-place/index.md)
 - [Mundos que carregam por distância](unity-streaming.md)
 - [Terrain Builder na Unity](unity-builder.md)
 - [Arcade Road Builder](../about/arcade-road-builder.md)

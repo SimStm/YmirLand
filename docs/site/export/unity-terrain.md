@@ -144,6 +144,7 @@ From an editor script: `Ground.Dress(grid, Ground.Kind.Landscape)` and `Ground.R
 
 ## Related
 
+- [A real place in Unity, step by step](../real-place/index.md)
 - [Terrain Builder: heights, textures and checks](unity-builder.md)
 - [Hide where meshes meet in Unity](unity-blending.md)
 - [Streets, buildings and trees in Unity](unity-city.md)

@@ -4,7 +4,7 @@
 // Writes docs/site/public/images/ui/<name>.webp and deletes the older Portuguese picture of the same screen in ui-pt/. --net also takes the ones
 // that download map data; --busy the one with Overpass out of reach. Menus, dialogs and notices are cut out of the window; the rest is the whole window.
 // Add a picture: one block in SHOTS, then use it in the pages as /images/ui/<name>.webp.
-import { readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { App, ROOT, sleep } from "./tutorials/driver.mjs";
 import { Kit } from "./tutorials/kit.mjs";
@@ -108,10 +108,31 @@ const SHOTS = {
   "real-map": { net: true, take: async (a) => { await a.click("[data-area=map]"); await a.until("!!document.querySelector('[data-extract]')", 10000); await sleep(7000); } },
   "map-area": { net: true, take: (a, k) => film(k, maps.unity, 3) },
   "tutorial-map": { net: true, take: async (a, k) => { await film(k, maps.map, 10); } },
+  "place-choose": { net: true, take: sintra },
+  // The export stays in out/pictures/place: the pictures of the guide in Unity come from it.
+  "place-saved": { net: true, take: async (a, k) => { await sintra(a, k); await a.click("[data-import-region]");
+    await a.until("!!document.querySelector('[data-region][data-complete],[data-region-error]')", 600000); await sleep(800);
+    await k.pick("[data-region-tiles]", 4); await k.pick("[data-region-samples]", 257); await a.click("[data-export-region]");
+    await a.until("!!document.querySelector('[data-region-file],[data-region-error]')", 300000); const made = await a.eval("document.querySelector('[data-region-file] code').textContent");
+    cpSync(join(a.home, "regions", made.split(/[\\/]regions[\\/]/)[1]), join(ROOT, "out/pictures/place.zip"));
+    await a.eval("(document.querySelector('[data-region-file]').scrollIntoView({block:'end'}),true)"); await sleep(500); } },
   "own-sources": { net: true, take: async (a) => { await a.click("[data-area=map]"); await a.until("!!document.querySelector('[data-own-sources]')", 10000);
     await a.eval("(document.querySelector('details:has([data-area-coordinate]), .yl-map-side details')?.setAttribute('open',''),true)"); await a.click("[data-address]"); await a.type("Avenida Paulista, São Paulo", 10); await a.key("Enter");
     await a.until("!!document.querySelector('[data-place]')", 30000); await a.click("[data-place]"); await sleep(2500); await a.click("[data-own-sources]"); await a.click("[data-own-test]"); await a.until("!!document.querySelector('[data-own-answer=ok]')", 60000); await sleep(800); } },
 };
+/** The place of the step-by-step guide (docs/site/real-place), up to its plan. */
+async function sintra(a, k) {
+  await a.click("[data-area=map]");
+  await a.until("!!document.querySelector('[data-address]')", 10000);
+  await a.click("[data-address]"); await a.type("Palácio Nacional de Sintra", 10); await a.key("Enter");
+  await a.until("!!document.querySelector('[data-place]')", 30000); await a.click("[data-place]");
+  await k.pick("[data-area-side]", 4000);
+  await a.click('[data-seg="map-mode"] button:last-child');
+  await k.pick("[data-spacing]", 8);
+  await k.pick("[data-content]", "everything");
+  await a.until("!!document.querySelector('[data-suggestion]')", 20000);
+  await sleep(6000); // the pictures of the map
+}
 async function lod(a, k) {
   await k.quality(1025);
   await a.click('[data-open="display"]');

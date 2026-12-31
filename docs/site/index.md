@@ -26,6 +26,8 @@ Each tutorial is a video of about a minute, with subtitles, and the same steps w
 | terrain of a real place | [A real place as terrain](tutorials/real-map.md) |
 | a real neighbourhood in Unity | [From the map to Unity](tutorials/map-to-unity.md) |
 
+The longest way, written for a first time: [A real place in Unity, step by step](real-place/index.md), from the export to a world split into tiles that you can edit.
+
 ## Ways to use it {#what}
 
 | You want to… | Use |

@@ -41,7 +41,7 @@ Comece aqui quando algo não parecer certo. Cada página desta documentação ta
 | --- | --- | --- |
 | **Tools → YmirLand** não aparece | o pacote não está instalado | [instale pelo disco](../export/unity-terrain.md) |
 | O `city.json` é recusado | ele vem de outra importação | exporte de novo junto com o terreno, sem recorte |
-| Nenhuma árvore | nenhum modelo de árvore foi indicado | preencha **Fallback model** |
+| Nenhuma árvore | nenhum modelo de árvore foi indicado | arraste um prefab de árvore para a lista, com o tipo **Any** |
 
 ## Relacionados
 

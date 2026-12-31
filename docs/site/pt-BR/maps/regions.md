@@ -103,7 +103,7 @@ A região guarda as imagens como o serviço enviou, e cada altura como a diferen
 
 1. Em **Regiões guardadas**, deixe os blocos em **Sugestão** ou escolha outros.
 2. Clique em **Unity**. O ZIP é gravado em `regions/<nome>/exports`, na pasta do app.
-3. Extraia e [importe a grade](../export/unity-terrain.md). As ruas estão em `unity/city.json`: importe com [Import Road Splines](../export/unity-city.md).
+3. Extraia e importe com o Terrain Builder: veja [Passo 2: importar o lugar na Unity](../real-place/import.md). As ruas estão em `unity/city.json`.
 
 Se você usa o Arcade Road Builder, uma região cujas ruas precisam de mais memória na Unity do que este computador tem avisa isso, e [Memória para mapas grandes](../about/arcade-road-builder.md#memory) mostra como importar em partes.
 
@@ -149,6 +149,7 @@ As mesmas etapas saem na saída de erro enquanto o comando trabalha. Um agente l
 
 ## Relacionados
 
+- [Um lugar real na Unity, passo a passo](../real-place/index.md)
 - [Tamanhos no mapa: lado, área e escala](sizes.md)
 - [Mapas gigantes: um país inteiro, passo a passo](giant-maps.md)
 - [Fontes do mapa](sources.md)

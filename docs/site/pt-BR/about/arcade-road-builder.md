@@ -71,5 +71,6 @@ Para usar partes também com memória de sobra, ligue **In Parts** na seção **
 
 ## Relacionados
 
+- [Um lugar real na Unity, passo a passo](../real-place/index.md)
 - [Ruas, prédios e árvores na Unity](../export/unity-city.md)
 - [Do mapa para a Unity](../tutorials/map-to-unity.md)

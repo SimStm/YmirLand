@@ -41,7 +41,7 @@ Start here when something does not look right. Each page of this documentation a
 | --- | --- | --- |
 | **Tools → YmirLand** is missing | the package is not installed | [install it from disk](../export/unity-terrain.md) |
 | `city.json` is refused | it comes from another import | export it again with the terrain, without a crop |
-| No trees | no tree model was given | fill in **Fallback model** |
+| No trees | no tree model was given | drag a tree prefab into the list, with the type **Any** |
 
 ## Related
 

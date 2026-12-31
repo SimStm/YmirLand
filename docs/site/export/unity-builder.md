@@ -28,11 +28,11 @@ The sections are on the left and the map of the tiles on the right. The list ove
 4. Under **When it ends**, choose **One Scene**, or **Split into Tiles** for a world too large to keep in memory.
 5. Read the time beside the button and click **Import World**.
 
-![Import, in the Terrain Builder](/images/ui/unityWorldImport.webp)
+![Import, in the Terrain Builder](/images/ui/place-import.webp)
 
 - The parts come in the right order: the roads shape the ground, and then the buildings and trees stand on it.
 - After a **Cancel**, or to add something later, click **Import What Is Missing**. What is in the scene does not come again.
-- Trees need a model of yours. Without one, no tree comes.
+- Trees need models of yours: drag as many prefabs as you want into **Trees**, each with its type. Without any, no tree comes. See [Add the trees](../real-place/import.md#trees).
 - With Arcade Road Builder in the project, **Roads** offers it too. [Streets, buildings and trees](unity-city.md) explains each choice.
 
 A split world has a section of its own, **World**: see [Edit a split world](unity-edit-tiles.md).
@@ -104,6 +104,7 @@ The rules are an asset, `Ground Textures`, beside the terrain. **Copy From** tak
 
 ## Related
 
+- [A real place in Unity, step by step](../real-place/index.md)
 - [Unity terrain](unity-terrain.md)
 - [Worlds that load by distance](unity-streaming.md)
 - [Edit a split world](unity-edit-tiles.md)

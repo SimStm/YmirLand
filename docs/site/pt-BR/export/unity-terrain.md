@@ -144,6 +144,7 @@ Em um script de editor: `Ground.Dress(grid, Ground.Kind.Landscape)` e `Ground.Re
 
 ## Relacionados
 
+- [Um lugar real na Unity, passo a passo](../real-place/index.md)
 - [Terrain Builder: alturas, texturas e conferência](unity-builder.md)
 - [Esconder o encontro entre malhas na Unity](unity-blending.md)
 - [Ruas, prédios e árvores na Unity](unity-city.md)

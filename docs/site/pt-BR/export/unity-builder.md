@@ -28,11 +28,11 @@ As seções ficam à esquerda e o mapa dos blocos à direita. A lista em cima do
 4. Em **When it ends**, escolha **One Scene**, ou **Split into Tiles** para um mundo grande demais para a memória.
 5. Leia o tempo ao lado do botão e clique em **Import World**.
 
-![Import, no Terrain Builder](/images/ui/unityWorldImport.webp)
+![Import, no Terrain Builder](/images/ui/place-import.webp)
 
 - As partes vêm na ordem certa: as ruas moldam o chão, e depois os prédios e as árvores ficam em cima dele.
 - Depois de um **Cancel**, ou para acrescentar algo mais tarde, clique em **Import What Is Missing**. O que já está na cena não vem de novo.
-- As árvores precisam de um modelo seu. Sem ele, nenhuma árvore vem.
+- As árvores precisam de modelos seus: arraste quantos prefabs quiser para **Trees**, cada um com o seu tipo. Sem nenhum, nenhuma árvore vem. Veja [Ponha as árvores](../real-place/import.md#trees).
 - Com o Arcade Road Builder no projeto, **Roads** também oferece ele. [Ruas, prédios e árvores](unity-city.md) explica cada escolha.
 
 Um mundo dividido tem uma seção só dele, **World**: veja [Editar um mundo dividido](unity-edit-tiles.md).
@@ -104,6 +104,7 @@ As regras são um asset, `Ground Textures`, ao lado do terreno. **Copy From** tr
 
 ## Relacionados
 
+- [Um lugar real na Unity, passo a passo](../real-place/index.md)
 - [Terreno na Unity](unity-terrain.md)
 - [Mundos que carregam por distância](unity-streaming.md)
 - [Editar um mundo dividido](unity-edit-tiles.md)

@@ -31,6 +31,8 @@ O pacote monta um mapa para dirigir ou andar, não uma cópia da rua real: as ru
 
 ## Na Unity {#unity}
 
+O filme usa o menu, um comando por vez. O [Terrain Builder](../real-place/import.md) agora faz o mesmo numa janela só.
+
 1. Abra **Window → Package Manager**, clique em **+** e escolha **Install package from disk**. Selecione `unity/Package/package.json`. Ele também instala [pelo GitHub](../export/unity-terrain.md#install).
 2. Escolha **Tools → YmirLand → Import Terrain Grid** e abra `unity/terrain.json`. O chão aparece com a foto aérea.
 3. Selecione o objeto novo da grade. Escolha **Import Road Splines** e abra o `city.json`.
@@ -48,6 +50,7 @@ O pacote monta um mapa para dirigir ou andar, não uma cópia da rua real: as ru
 
 ## Relacionados
 
+- [Um lugar real na Unity, passo a passo](../real-place/index.md)
 - [Ruas, prédios e árvores na Unity](../export/unity-city.md)
 - [Terreno na Unity](../export/unity-terrain.md)
 - [Arcade Road Builder, em breve](../about/arcade-road-builder.md)

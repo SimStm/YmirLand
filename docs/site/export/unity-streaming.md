@@ -139,6 +139,7 @@ Numbers lose precision far from the origin: past some 10 km, wheels and shadows 
 
 ## Related
 
+- [A real place in Unity, step by step](../real-place/index.md)
 - [Edit a split world](unity-edit-tiles.md)
 - [Terrain Builder in Unity](unity-builder.md)
 - [Streets, buildings and trees in Unity](unity-city.md)

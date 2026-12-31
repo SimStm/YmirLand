@@ -103,7 +103,7 @@ A region keeps the pictures as the service sent them, and each height as the dif
 
 1. Under **Saved regions**, leave the tiles on **Suggested** or choose others.
 2. Click **Unity**. The ZIP is written to `regions/<name>/exports` in the app folder.
-3. Extract it and [import the grid](../export/unity-terrain.md). The roads are in `unity/city.json`: import them with [Import Road Splines](../export/unity-city.md).
+3. Extract it and import it with the Terrain Builder: see [Step 2: import the place into Unity](../real-place/import.md). The roads are in `unity/city.json`.
 
 If you use Arcade Road Builder, a region whose roads need more memory in Unity than this computer has says so, and [Memory for large maps](../about/arcade-road-builder.md#memory) shows how to import in parts.
 
@@ -149,6 +149,7 @@ The same stages are written to the error output while the command works. An agen
 
 ## Related
 
+- [A real place in Unity, step by step](../real-place/index.md)
 - [Map sizes: side, area and scale](sizes.md)
 - [Giant maps: a whole country, step by step](giant-maps.md)
 - [Map sources](sources.md)

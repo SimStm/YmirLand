@@ -20,6 +20,11 @@ tags: [agents, rules, documentation]
   and the matching command.
 - Do keep original names in both languages: commands, features, MCP tools, arguments, JSON fields, file and folder
   names. Name menus and buttons as the app shows them in that language.
+- Do keep the names of the Unity windows, and in `real-place/` also those of the app, in English in both languages, as
+  in the pictures. The Portuguese page gives the meaning in brackets the first time, and `real-place/export.md` has the
+  table of the names in the two languages.
+- Do say that Arcade Road Builder is optional and sold separately wherever a page uses it, and keep the way without it
+  complete. No price.
 - Do regenerate the reference after changing a feature (`python scripts/docs_reference.py`) and the screenshots after
   changing the interface (`node scripts/docs_pictures.mjs`). Screenshots never show a real user name or path.
 - Do take new pictures with the interface in English only and use them in both languages, as the market does. The

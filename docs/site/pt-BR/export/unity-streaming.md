@@ -139,6 +139,7 @@ Os números perdem precisão longe da origem: depois de uns 10 km, rodas e sombr
 
 ## Relacionados
 
+- [Um lugar real na Unity, passo a passo](../real-place/index.md)
 - [Editar um mundo dividido](unity-edit-tiles.md)
 - [Terrain Builder na Unity](unity-builder.md)
 - [Ruas, prédios e árvores na Unity](unity-city.md)

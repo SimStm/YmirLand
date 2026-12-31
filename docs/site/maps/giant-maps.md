@@ -90,7 +90,7 @@ It needs [Git](https://git-scm.com/downloads). Without it, choose **Install pack
 4. Under **When it ends**, choose **One Scene**.
 5. Click **Import World**. Unity says how long it takes.
 
-![Import, in the Terrain Builder, with the export of a smaller area](/images/ui/unityWorldImport.webp)
+![Import, in the Terrain Builder, with the export of a smaller area](/images/ui/place-import.webp)
 
 When it ends, the grid is in the **Hierarchy** and all of Japan in the **Scene**. Click the grid to see it in the **Inspector**. To fly closer, press `F` over a tile you selected, and hold the right button with `W`, `A`, `S`, `D`.
 
@@ -158,6 +158,7 @@ The Sentinel-2 picture has white bands over the middle of Japan. In these pictur
 
 ## Related
 
+- [A real place in Unity, step by step](../real-place/index.md)
 - [Map sizes](sizes.md): compare countries and islands
 - [Large regions](regions.md): all the settings
 - [Terrain Builder](../export/unity-builder.md)

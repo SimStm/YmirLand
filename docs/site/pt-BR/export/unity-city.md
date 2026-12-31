@@ -182,8 +182,8 @@ O mesmo `city.json` sempre acende as mesmas janelas. A luz é emissão, então t
 1. Exporte uma árvore em FBX do [AskrGarden](https://forge.sims.dev.br/br/askrgarden/) e arraste para `Assets`. Qualquer prefab de árvore também serve.
 2. Selecione a raiz da grade.
 3. Escolha **Tools → YmirLand → Import Vegetation**.
-4. Ponha a árvore em **Fallback model**.
-5. Se tiver mais árvores, preencha **Broadleaved** (folhosas), **Needleleaved** (coníferas) e **Palm** (palmeiras).
+4. Arraste as suas árvores para a lista, quantas quiser.
+5. Em **Type** (tipo), escolha que árvores do mapa usam cada modelo, e em **How Often** (com que frequência), quanto ele é usado entre os do mesmo tipo.
 6. Clique em **Choose city.json and plant** e abra o arquivo.
 7. Salve a cena.
 
@@ -194,7 +194,9 @@ O mesmo `city.json` sempre acende as mesmas janelas. A luz é emissão, então t
 ### Qual modelo cada árvore recebe {#tree-models}
 
 - O gênero ou a espécie no mapa escolhe a classe. Sem eles, o tipo de folha escolhe.
-- Uma árvore de classe desconhecida, ou de uma classe sem modelo, recebe o **Fallback model**. Sem ele, a árvore fica de fora, e o Console diz quantas foram.
+- Um tipo pode ter quantos modelos você quiser: cada árvore do mapa usa um deles.
+- Uma árvore de tipo desconhecido, ou de um tipo sem modelo, usa um modelo do tipo **Any** (qualquer). Sem ele, a árvore fica de fora, e o Console diz quantas foram.
+- **Trees**, no [Terrain Builder](unity-builder.md#import), tem a mesma lista e diz quantas árvores de cada tipo o mapa tem.
 - Uma fileira de árvores vira uma árvore a cada 8 m.
 - Uma árvore sem altura fica com 7 m.
 - Importar de novo cria um segundo grupo. Desfaça o primeiro antes de trocar.
@@ -230,6 +232,7 @@ O resultado é uma estimativa, de até 4.000 árvores, começando pelas copas ma
 
 ## Relacionados
 
+- [Um lugar real na Unity, passo a passo](../real-place/index.md)
 - [Do mapa para a Unity](../tutorials/map-to-unity.md), o vídeo
 - [Terreno na Unity](unity-terrain.md)
 - [Prédios e ruas de um mapa real](../maps/buildings.md)

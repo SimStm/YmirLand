@@ -31,6 +31,8 @@ The package builds a map to drive or walk through, not a copy of the real street
 
 ## In Unity {#unity}
 
+The film uses the menu, one command at a time. The [Terrain Builder](../real-place/import.md) now does the same in one window.
+
 1. Open **Window → Package Manager**, click **+** and choose **Install package from disk**. Select `unity/Package/package.json`. It also installs [from GitHub](../export/unity-terrain.md#install).
 2. Choose **Tools → YmirLand → Import Terrain Grid** and open `unity/terrain.json`. The ground appears with the aerial photo.
 3. Select the new grid object. Choose **Import Road Splines** and open `city.json`.
@@ -48,6 +50,7 @@ The package builds a map to drive or walk through, not a copy of the real street
 
 ## Related
 
+- [A real place in Unity, step by step](../real-place/index.md)
 - [Streets, buildings and trees in Unity](../export/unity-city.md)
 - [Unity terrain](../export/unity-terrain.md)
 - [Arcade Road Builder, coming soon](../about/arcade-road-builder.md)

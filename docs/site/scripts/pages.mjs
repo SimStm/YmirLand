@@ -10,6 +10,7 @@ export const nodes = JSON.parse(readFileSync(new URL('./nodes.json', import.meta
 export const groups = [
   { label: 'Getting started', pt: 'Primeiros passos', pages: ['guide/install', 'guide/first-project', 'guide/first-map', 'guide/interface', 'guide/app-folder', 'guide/file-format'] },
   { label: 'Video tutorials', pt: 'Tutoriais em vídeo', pages: ['tutorials/index', 'tutorials/mountains', 'tutorials/river', 'tutorials/forest', 'tutorials/canyon', 'tutorials/real-map', 'tutorials/map-to-unity'] },
+  { label: 'Real place to Unity, step by step', pt: 'Lugar real na Unity, passo a passo', pages: ['real-place/index', 'real-place/export', 'real-place/import', 'real-place/arcade-roads', 'real-place/edit', 'real-place/play', 'real-place/automate'] },
   { label: 'Building terrain', pt: 'Criar terreno', pages: ['terrain/nodes', 'terrain/landscapes', 'terrain/erosion', 'terrain/rock', 'terrain/sand-rivers-plants', 'terrain/colour', 'terrain/roads-sculpt', 'terrain/import', 'terrain/large-terrains'] },
   { label: 'Node reference', pt: 'Referência dos nodes', pages: ['nodes/index', ...nodes.flatMap((g) => g.pages)], groups: nodes },
   { label: 'Looking at it', pt: 'Ver o terreno', pages: ['view/display', 'view/photo'] },

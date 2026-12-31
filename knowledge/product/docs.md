@@ -15,7 +15,7 @@ docs the same way.
 ```
 docs/site/
   index.md, limitations.md            English pages (site root)
-  guide/ tutorials/ terrain/ view/ maps/ export/ projects/ apps/ mcp/ reference/ help/ about/
+  guide/ tutorials/ real-place/ terrain/ view/ maps/ export/ projects/ apps/ mcp/ reference/ help/ about/
   nodes/                              one generated page for each node, and the list of all of them
   nodes.toml                          the hand-written text of the node pages, in both languages
   pt-BR/...                           the same files in Brazilian Portuguese

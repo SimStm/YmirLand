@@ -71,5 +71,6 @@ To use parts even with enough memory, turn on **In Parts** in the **Import** sec
 
 ## Related
 
+- [A real place in Unity, step by step](../real-place/index.md)
 - [Streets, buildings and trees in Unity](../export/unity-city.md)
 - [From the map to Unity](../tutorials/map-to-unity.md)

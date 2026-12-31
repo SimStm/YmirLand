@@ -26,6 +26,8 @@ Cada tutorial é um vídeo de cerca de um minuto, com legendas, e os mesmos pass
 | o terreno de um lugar real | [Um lugar real como terreno](tutorials/real-map.md) |
 | um bairro real na Unity | [Do mapa para a Unity](tutorials/map-to-unity.md) |
 
+O caminho mais completo, escrito para a primeira vez: [Um lugar real na Unity, passo a passo](real-place/index.md), da exportação até um mundo dividido em blocos que você pode editar.
+
 ## Formas de usar {#what}
 
 | Você quer… | Use |

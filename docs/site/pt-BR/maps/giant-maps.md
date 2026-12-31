@@ -90,7 +90,7 @@ Precisa do [Git](https://git-scm.com/downloads). Sem ele, escolha **Install pack
 4. Em **When it ends**, escolha **One Scene**.
 5. Clique em **Import World**. A Unity diz quanto demora.
 
-![Import, no Terrain Builder, com a exportação de uma área menor](/images/ui/unityWorldImport.webp)
+![Import, no Terrain Builder, com a exportação de uma área menor](/images/ui/place-import.webp)
 
 Quando termina, a grade está na **Hierarchy** e o Japão inteiro na **Scene**. Clique na grade para ver ela no **Inspector**. Para voar mais perto, aperte `F` com um bloco selecionado e segure o botão direito com `W`, `A`, `S`, `D`.
 
@@ -158,6 +158,7 @@ A imagem do Sentinel-2 tem faixas brancas no centro do Japão. Nestas fotos e v�
 
 ## Relacionados
 
+- [Um lugar real na Unity, passo a passo](../real-place/index.md)
 - [Tamanhos no mapa](sizes.md): compare países e ilhas
 - [Regiões grandes](regions.md): todos os ajustes
 - [Terrain Builder](../export/unity-builder.md)
