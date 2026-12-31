@@ -124,10 +124,12 @@ namespace YmirLand.Editor
             s.roads=streets.Length; s.roadLength=Length(streets);
             s.surfaceRoads=Array.Exists(streets,r=>r!=null && !r.tunnel && !r.bridge);
             s.buildings=Array.FindAll(city.buildings,b=>b!=null && b.render).Length;
-            s.trees=city.vegetation?.instances?.Length??0;
+            var plants=city.vegetation?.instances??new Plant[0];
+            s.trees=plants.Length; s.leaves=new int[4];
+            foreach(var plant in plants) s.leaves[(int)KindOf(plant.leaf)]++;
             var box=city.frame.requested_bbox_4326;
             s.placed=box!=null && box.Length==4;
-            if(s.placed) { s.latitude=(box[1]+box[3])/2; s.longitude=(box[0]+box[2])/2; }
+            if(s.placed) { s.latitude=(box[0]+box[2])/2; s.longitude=(box[1]+box[3])/2; }   // south, west, north, east
         }
 
         static ImportJob.Stage[] Stages(City city,TerrainGrid grid,bool roads,bool trees,bool modular)
@@ -221,18 +223,6 @@ namespace YmirLand.Editor
             AssetDatabase.StartAssetEditing();
             try { foreach(var (material,file) in unsaved) AssetDatabase.CreateAsset(material,file); }
             finally { AssetDatabase.StopAssetEditing(); unsaved.Clear(); }
-        }
-
-        /// <summary>One tree prefab per leaf class of city.json (broadleaved, needleleaved, palm); others use the fallback.</summary>
-        public sealed class TreePalette
-        {
-            public GameObject fallback, broadleaved, needleleaved, palm;
-            public GameObject Pick(string leaf)
-            {
-                GameObject chosen = leaf=="broadleaved" ? broadleaved : leaf=="needleleaved" ? needleleaved : leaf=="palm" ? palm : null;
-                return chosen ? chosen : fallback;
-            }
-            public bool Any => fallback || broadleaved || needleleaved || palm;
         }
 
         /// <summary>See-through, glossy glass for the Built-in Standard shader and URP Lit (the kit puts a dark recess
@@ -549,9 +539,11 @@ namespace YmirLand.Editor
             }
             if(tree)
             {
-                foreach(var model in new[]{palette.fallback,palette.broadleaved,palette.needleleaved,palette.palm})
-                    if(model && !PrefabUtility.IsPartOfPrefabAsset(model))
+                foreach(var model in palette.Prefabs)
+                    if(!PrefabUtility.IsPartOfPrefabAsset(model))
                         throw new InvalidDataException("Tree models must be prefab or model assets.");
+                var kinds=new TreeModel[4][];
+                for(int k=0;k<4;k++) kinds[k]=palette.Of((TreeKind)k);
                 var group=new GameObject("YmirLand Vegetation");
                 group.transform.SetParent(grid.transform,false);
                 try
@@ -562,7 +554,7 @@ namespace YmirLand.Editor
                         ImportJob.Tell("trees",(double)planted++/plants.Length);
                         if(!(plant.height>0 && plant.height<=200))
                             throw new InvalidDataException("Invalid tree height.");
-                        var model=palette.Pick(plant.leaf);
+                        var model=TreePalette.Pick(kinds[(int)KindOf(plant.leaf)],plant.id);
                         if(!model) { skipped++; continue; }
                         var p=Point(plant.x,plant.z);
                         p.y=Ground(p);
@@ -587,8 +579,8 @@ namespace YmirLand.Editor
                         t.localScale*=factor;
                         t.localPosition=p-Vector3.up*(bottom*factor);
                     }
-                    if(skipped==plants.Length) throw new InvalidDataException("No tree model matches these leaf classes. Set the fallback model.");
-                    if(skipped>0) Debug.Log($"YmirLand: {skipped} trees without a model for their leaf class were skipped.");
+                    if(skipped==plants.Length) throw new InvalidDataException("No tree of this map has a model of its type. Add a model of the type Any.");
+                    if(skipped>0) Debug.Log($"YmirLand: {skipped} trees were left out, because no model has their type and none is Any.");
                     UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(group.scene);
                     return group;
                 }

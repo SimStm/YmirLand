@@ -28,11 +28,22 @@ namespace YmirLand.Editor
             internal double Expected => amount*Speed(key,usual);
         }
 
-        const string Prefix="YmirLand.Import.Seconds.";
+        const string Prefix="YmirLand.Import.Pace.";
         /// <summary>Shorter stages are mostly starting up, and would make a large terrain look many times slower.</summary>
         internal const double Telling=3;
 
-        static double Speed(string key,double usual) => double.TryParse(EditorPrefs.GetString(Prefix+key),NumberStyles.Float,CultureInfo.InvariantCulture,out double known) && known>0?known:usual;
+        static double Speed(string key,double usual) { var (seconds,amount)=Known(key,usual); return amount>0?seconds/amount:usual; }
+
+        /// <summary>
+        /// The seconds and the work of the imports so far, the older ones counting less. It starts with a few seconds at the
+        /// usual speed. A small map is mostly starting up: alone, it would make a large one look many times slower.
+        /// </summary>
+        static (double seconds,double amount) Known(string key,double usual)
+        {
+            var kept=EditorPrefs.GetString(Prefix+key).Split(' ');
+            if(kept.Length==2 && double.TryParse(kept[0],NumberStyles.Float,CultureInfo.InvariantCulture,out double seconds) && double.TryParse(kept[1],NumberStyles.Float,CultureInfo.InvariantCulture,out double amount) && seconds>0 && amount>0) return (seconds,amount);
+            return usual>0?(Telling,Telling/usual):(0,0);
+        }
 
         internal static void Forget(string key) => EditorPrefs.DeleteKey(Prefix+key);
 
@@ -97,8 +108,8 @@ namespace YmirLand.Editor
             End();
             foreach(var s in stages) if(s.ended && s.took>=Telling && s.amount>0)
             {
-                double now=s.took/s.amount, before=Speed(s.key,0);
-                EditorPrefs.SetString(Prefix+s.key,(before>0?(before+now)/2:now).ToString("R",CultureInfo.InvariantCulture));
+                var (seconds,amount)=Known(s.key,s.usual);
+                EditorPrefs.SetString(Prefix+s.key,(seconds/2+s.took).ToString("R",CultureInfo.InvariantCulture)+" "+(amount/2+s.amount).ToString("R",CultureInfo.InvariantCulture));
             }
             UnityEngine.Debug.Log($"YmirLand: {title}, {all.Elapsed.TotalSeconds.ToString("0.0",CultureInfo.InvariantCulture)} s ("+string.Join(", ",stages.Where(s=>s.took>0).Select(s=>$"{s.name.ToLowerInvariant()} {s.took.ToString("0.0",CultureInfo.InvariantCulture)} s"))+").");
         }

@@ -31,6 +31,8 @@ engine/unity/Editor/ArcadeRoads.cs hands the roads to the Arcade Road Builder as
 
 engine/unity/Editor/WorldImport.cs brings terrain, roads, buildings and trees of one export in the right order, for the Terrain Builder. engine/unity/Editor/Streaming.cs makes the tiles of the game, and StreamedWorld.cs keeps the world editable beside them: a scene for each tile, or one scene when things hold on to each other across tiles. Which tiles are old is told by the dependency hashes in World.asset, so always call Save(file) right after a change to that asset: Unity may read it again from disk while other assets are made. Files and rules: [worlds-in-terrain-builder](../changes/2026-12-31/worlds-in-terrain-builder/README.md).
 
+engine/unity/Editor/TreeModels.cs holds the tree models: any number of prefabs, each with a type (TreeKind) and a share. A tree takes one by its leaf type and a hash of its id, or else one of the type Any. TreeList is the list shown in both windows, and it guesses the type from the name of the prefab. TreePalette keeps the four fields of older scripts. See [tree-models](../changes/2026-12-31/tree-models/README.md).
+
 engine/unity/Editor/Ground.cs replaces the picture of a terrain with the textures of engine/unity/Ground under the Ymir/Terrain shader. It runs before the roads: Arcade Road Builder paints the same layers.
 
 Road width comes from the width tag, else from the lanes, else from the class. The last two are guesses: fit_widths in ymirland/city.py narrows them, down to 65 %, where a building stands closer, and width_source becomes "buildings".

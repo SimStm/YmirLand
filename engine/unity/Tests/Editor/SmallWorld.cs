@@ -44,7 +44,7 @@ namespace YmirLand.Tests
                 houses.Add($"{{\"id\":\"house {x} {z}\",\"render\":true,\"height\":8,\"min_height\":0,\"rings\":[{{\"xz\":[{x},{z},{x},{z+10},{x+12},{z+10},{x+12},{z}]}}],\"roof_xz\":[{x},{z},{x},{z+10},{x+12},{z+10},{x},{z},{x+12},{z+10},{x+12},{z}]}}");
             string trees="{\"id\":\"tree 1\",\"species\":\"oak\",\"leaf\":\"broadleaved\",\"x\":300,\"z\":300,\"height\":9},{\"id\":\"tree 2\",\"species\":\"\",\"leaf\":\"\",\"x\":800,\"z\":800,\"height\":7}";
             // One folder up, as an export of the page has it. In a region it is beside the terrain.
-            File.WriteAllText(folder+"/city.json",$"{{\"format\":\"ymirland.city\",\"version\":1,\"frame\":{{\"frame_id\":\"{name}\",\"origin\":\"northwest\",\"units\":\"m\",\"width_m\":{Side},\"depth_m\":{Side},\"requested_bbox_4326\":[139.70,35.65,139.71,35.66]}},\"buildings\":[{string.Join(",",houses)}],\"roads\":[{string.Join(",",roads)}],\"vegetation\":{{\"instances\":[{trees}]}}}}");
+            File.WriteAllText(folder+"/city.json",$"{{\"format\":\"ymirland.city\",\"version\":1,\"frame\":{{\"frame_id\":\"{name}\",\"origin\":\"northwest\",\"units\":\"m\",\"width_m\":{Side},\"depth_m\":{Side},\"requested_bbox_4326\":[35.65,139.70,35.66,139.71]}},\"buildings\":[{string.Join(",",houses)}],\"roads\":[{string.Join(",",roads)}],\"vegetation\":{{\"instances\":[{trees}]}}}}");
             var cube=GameObject.CreatePrimitive(PrimitiveType.Cube); PrefabUtility.SaveAsPrefabAsset(cube,Model); UnityEngine.Object.DestroyImmediate(cube);
         }
 

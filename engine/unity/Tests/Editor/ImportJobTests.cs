@@ -31,8 +31,15 @@ namespace YmirLand.Tests
             Assert.AreEqual(.1,ImportJob.Estimate(new ImportJob.Stage("a",A,100,.001)),1e-9,"cancelled");
             using(var job=new ImportJob("test",new ImportJob.Stage("a",A,100,.001))) { job.Begin(A); System.Threading.Thread.Sleep(600); job.Finish(); }
             Assert.AreEqual(.1,ImportJob.Estimate(new ImportJob.Stage("a",A,100,.001)),1e-9,"too short to tell the speed");
-            using(var job=new ImportJob("test",new ImportJob.Stage("a",A,100,.001))) { job.Begin(A); System.Threading.Thread.Sleep((int)(ImportJob.Telling*1000)+200); job.Finish(); }
-            Assert.That(ImportJob.Estimate(new ImportJob.Stage("a",A,200,.001)),Is.GreaterThan(6).And.LessThan(9));
+            using(var job=new ImportJob("test",new ImportJob.Stage("a",A,100,.01))) { job.Begin(A); System.Threading.Thread.Sleep((int)(ImportJob.Telling*1000)+200); job.Finish(); }
+            Assert.That(ImportJob.Estimate(new ImportJob.Stage("a",A,200,.01)),Is.GreaterThan(3).And.LessThan(5),"half way from the usual 2 s to the 6.4 s measured");
+        }
+
+        [Test]
+        public void ASmallMapDoesNotMakeALargeOneLookSlow()
+        {
+            using(var job=new ImportJob("test",new ImportJob.Stage("a",A,1,.004))) { job.Begin(A); System.Threading.Thread.Sleep((int)(ImportJob.Telling*1000)+200); job.Finish(); }
+            Assert.That(ImportJob.Estimate(new ImportJob.Stage("a",A,256,.004)),Is.LessThan(10),"one kilometre took 3 s, mostly to start");
         }
 
         [Test]

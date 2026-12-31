@@ -298,8 +298,6 @@ namespace YmirLand.Editor
                 material.SetTexture("_Picture",picture);
                 material.SetFloat("_PictureFar",picture?set.pictureFar:0); material.SetFloat("_PictureNear",picture?set.pictureNear:0);
                 material.SetFloat("_PictureFrom",set.pictureFrom); material.SetFloat("_PictureTo",set.pictureTo);
-                grid.PlacePicture();
-                EditorUtility.SetDirty(material); AssetDatabase.SaveAssetIfDirty(material);
             }
             foreach(var tile in grid.tiles)
             {
@@ -307,6 +305,8 @@ namespace YmirLand.Editor
                 tile.materialTemplate=material;
                 EditorUtility.SetDirty(tile);
             }
+            // Only now the grid has the material. Tiles of a split world open without the grid and read the place from the file.
+            grid.PlacePicture(); EditorUtility.SetDirty(material); AssetDatabase.SaveAssetIfDirty(material);
         }
 
         static void Meet(TerrainGrid grid,Dictionary<int,float[,,]> all,int n,int depth)

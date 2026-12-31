@@ -31,14 +31,7 @@ namespace YmirLand.Editor
         [SerializeField] BuildingChoice buildings=BuildingChoice.Simple;
         [Tooltip("Splits the world into tiles as soon as everything is in it. Near tiles load while the game runs and far ones show as a light mesh. The best way for terrains too large to keep in memory.")]
         [SerializeField] bool split;
-        [Tooltip("Model for a tree whose leaves the map does not describe, and for the kinds left empty below.")]
-        [SerializeField] GameObject anyTree;
-        [Tooltip("Model for trees with broad leaves.")]
-        [SerializeField] GameObject broadleaved;
-        [Tooltip("Model for conifers.")]
-        [SerializeField] GameObject needleleaved;
-        [Tooltip("Model for palms.")]
-        [SerializeField] GameObject palm;
+        [SerializeField] List<TreeModel> treeModels=new List<TreeModel>();
 
         [Tooltip("What to do with the ground of the selected tiles. All tools treat them as one surface and leave the borders of the other tiles where they are.")]
         [SerializeField] HeightTool tool;
@@ -331,7 +324,7 @@ namespace YmirLand.Editor
         public WorldImport.Options Wanted => new WorldImport.Options
         {
             from=found, roads=RoadsWanted, inParts=inParts && CityImporter.ArcadeDivides, buildings=buildings, split=split && !Split,
-            trees=new CityImporter.TreePalette{fallback=anyTree,broadleaved=broadleaved,needleleaved=needleleaved,palm=palm},
+            trees=new CityImporter.TreePalette{models=treeModels},
             streaming=new Streaming.Options{loadDistance=loadDistance,farDetail=farDetail,keepSplines=keepSplines}
         };
 
@@ -456,13 +449,13 @@ namespace YmirLand.Editor
         {
             if(here) return;
             if(found.trees==0) { step.Add(Note("This map has no single trees.")); return; }
-            step.Add(Note($"{found.trees:N0} trees. Choose a model to plant them, or leave all empty for none."));
-            Field(step,"anyTree"); Field(step,"broadleaved"); Field(step,"needleleaved"); Field(step,"palm");
-            foreach(string name in new[]{"anyTree","broadleaved","needleleaved","palm"})
-            {   // The button knows whether there is something to do.
-                var before=me.FindProperty(name).objectReferenceValue;
-                step.TrackPropertyValue(me.FindProperty(name),p=> { if(p.objectReferenceValue!=before) { before=p.objectReferenceValue; rootVisualElement.schedule.Execute(Rebuild); } });
-            }
+            string Of(int kind,string name) => found.leaves[kind]==0?"":$", {found.leaves[kind]:N0} {name}";
+            string kinds=Of(1,"Broadleaved")+Of(2,"Needleleaved")+Of(3,"Palm")+Of(0,"of a type the map does not tell");
+            step.Add(Note($"{found.trees:N0} trees: {kinds.TrimStart(',',' ')}. The map says where they are, how many and how tall. Add the models to plant, or none for no trees."));
+            var list=new TreeList(this,treeModels,Rebuild); step.Add(list); searched.Add((list,"Tree Models prefabs type how often"));
+            var palette=Wanted.trees; int left=0;
+            for(int k=0;k<4;k++) if(!palette.Has((TreeKind)k)) left+=found.leaves[k];
+            if(palette.Any && left>0) step.Add(new HelpBox($"{left:N0} trees will be left out, because no model has their type. A model of the type Any takes them.",HelpBoxMessageType.Info));
         }
 
         void ImportAll()

@@ -65,7 +65,8 @@ export function LargeRegion({ lang, box, place, elevation, imagery, detail, spee
     const timer = window.setInterval(read, 500);
     try {
       const made = await featureTask<R>(id, name, args);
-      state = state && { ...state, checklist: state.checklist.map((c) => (c.state === "running" ? { ...c, state: "done", done: c.total } : c)) };
+      // Short stages begin and end between two readings.
+      state = state && { ...state, checklist: state.checklist.map((c) => (c.state === "running" || c.state === "waiting" ? { ...c, state: "done", done: c.total } : c)) };
       return made;
     } catch (e) {
       if (e instanceof ApiError && e.data.cancelled) log("info", T("regionCancelled"));

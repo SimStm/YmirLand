@@ -15,6 +15,7 @@ namespace YmirLand.Editor
         public int columns, rows, resolution;
         public float tileSize;
         public int roads, buildings, trees;
+        public int[] leaves=new int[4];   // trees of each TreeKind; the first are those whose type the map does not tell
         public double roadLength;      // metres
         public bool surfaceRoads;      // not only tunnels and bridges
         public bool placed;            // the map says where it is

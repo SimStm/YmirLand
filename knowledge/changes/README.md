@@ -11,6 +11,9 @@ tags: [changes, index]
 
 | Date | Bundle |
 | --- | --- |
+| 2026-12-31 | [`tree-models`](./2026-12-31/tree-models/README.md) |
+| 2026-12-31 | [`step-by-step-guide`](./2026-12-31/step-by-step-guide/README.md) |
+| 2026-12-31 | [`unity-package-author`](./2026-12-31/unity-package-author/README.md) |
 | 2026-12-31 | [`worlds-in-terrain-builder`](./2026-12-31/worlds-in-terrain-builder/README.md) |
 | 2026-12-30 | [`arcade-streaming`](./2026-12-30/arcade-streaming/README.md) |
 | 2026-12-30 | [`unity-memory`](./2026-12-30/unity-memory/README.md) |

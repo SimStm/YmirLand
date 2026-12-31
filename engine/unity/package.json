@@ -5,6 +5,7 @@
   "description": "Import and connect tiled YmirLand terrain packages.",
   "unity": "6000.0",
   "license": "MIT",
+  "author": { "name": "SIMSDEV", "url": "https://forge.sims.dev.br" },
   "dependencies": {
     "com.unity.splines": "2.9.2",
     "com.unity.modules.physics": "1.0.0",
