@@ -206,6 +206,16 @@ O mesmo `city.json` sempre acende as mesmas janelas. A luz é emissão, então t
 - A mesma área com os mesmos ajustes sempre dá as mesmas árvores.
 - Uma importação acrescenta até 500 delas. Se chegar ao limite, escolha uma área menor.
 
+### Árvores vistas na foto {#photo-trees}
+
+O mapa costuma ter poucas árvores isoladas. Com uma foto aérea, o YmirLand também pode colocar uma árvore em cada copa que vê na imagem.
+
+1. Em **Mapa real**, ligue **Incluir ruas e prédios** e escolha uma foto aérea com pixels de até 1 m, que não seja do Sentinel-2.
+2. Ligue **Árvores vistas na foto** (**Trees seen in the photo** na interface em inglês).
+3. Clique em **Importar área**, salve o `city.json` e rode **Import Vegetation** na Unity como de costume.
+
+O resultado é uma estimativa, de até 4.000 árvores, começando pelas copas mais largas. A altura vem da largura da copa, a espécie não é conhecida, arbustos e alguns gramados são tomados por árvores e copas vermelhas ou sem folhas ficam de fora. As árvores do mapa têm preferência sobre as da foto, e nenhum tronco fica dentro de prédio, água ou calçada. Use um modelo de árvore que termine em impostor ou seja descartado de longe, porque milhares de árvores detalhadas deixam a cena lenta. Pela linha de comando, acrescente `--photo-trees` ao `extract-area --vectors`; pelo MCP, ponha `photo_trees` em true.
+
 ## Solução de problemas
 
 | O que você vê | Por quê | Solução |

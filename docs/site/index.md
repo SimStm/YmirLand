@@ -1,6 +1,6 @@
 # YmirLand
 
-YmirLand makes terrain for games. Build a landscape from nodes, or turn a real place on the map into terrain, streets, buildings and trees, and take the result to Unity, Unreal, Houdini, Blender or any program that reads heights.
+YmirLand is a free terrain generator for games, with nodes and real maps. Build a landscape from nodes, or turn a real place on the map into terrain, streets, buildings and trees, and take the result to Unity, Unreal, Houdini, Blender or any program that reads heights.
 
 ![The YmirLand window: 3D and 2D views above the nodes, library on the left, properties on the right](/images/ui/main.webp)
 

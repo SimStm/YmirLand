@@ -206,6 +206,16 @@ The same `city.json` always lights the same windows. The light is emission, so i
 - The same area and settings always give the same trees.
 - An import adds up to 500 of them. If you reach the limit, choose a smaller area.
 
+### Trees seen in the photo {#photo-trees}
+
+The map often has few single trees. With an aerial photo, YmirLand can also place a tree on each crown it sees in the picture.
+
+1. In **Real map**, turn on **Include roads and buildings** and pick an aerial photo with pixels up to 1 m, not Sentinel-2.
+2. Turn on **Trees seen in the photo**.
+3. Click **Import area**, save `city.json` and run **Import Vegetation** in Unity as usual.
+
+The result is an estimate, up to 4,000 trees, widest crowns first. Height comes from the width of the crown, the species is unknown, shrubs and some lawns are taken for trees, and red or bare crowns are missed. Mapped trees win over the photo, and no trunk stays inside a building, water or pavement. Use a tree model that ends in an impostor or is culled, because thousands of detailed trees are slow. From the command line add `--photo-trees` to `extract-area --vectors`; with MCP, set `photo_trees` to true.
+
 ## Troubleshooting
 
 | What you see | Why | Fix |

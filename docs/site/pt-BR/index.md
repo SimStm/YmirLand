@@ -1,6 +1,6 @@
 # YmirLand
 
-O YmirLand cria terrenos para jogos. Monte uma paisagem com nodes, ou transforme um lugar real do mapa em terreno, ruas, prédios e árvores, e leve o resultado para Unity, Unreal, Houdini, Blender ou qualquer programa que leia alturas.
+O YmirLand é um gerador gratuito de terrenos para jogos, com nodes e mapas reais. Monte uma paisagem com nodes, ou transforme um lugar real do mapa em terreno, ruas, prédios e árvores, e leve o resultado para Unity, Unreal, Houdini, Blender ou qualquer programa que leia alturas.
 
 ![A janela do YmirLand: vistas 3D e 2D acima dos nodes, biblioteca à esquerda, propriedades à direita](/images/ui/main.webp)
 

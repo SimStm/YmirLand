@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Documentation: [streets, buildings and trees in Unity](docs/site/export/unity-city.md) explains **Trees seen in the photo**. ([photo-trees-docs](knowledge/changes/2026-12-30/photo-trees-docs/README.md))
 - Terrains with roads of Arcade Road Builder can be split into tiles that load by distance, also maps in parts. The tiles get the finished roads, solid only near the players, and the game no longer keeps a whole island in memory. It needs a version of the asset that hands over its roads in pieces. ([arcade-streaming](knowledge/changes/2026-12-30/arcade-streaming/README.md))
 - Joined roads and the horizon of a streamed terrain no longer keep a second copy in memory for scripts.
 - Fixed an error in the Console, "Failed to call static function Reset", when buildings got their colliders.
