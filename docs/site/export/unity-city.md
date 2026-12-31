@@ -14,6 +14,8 @@ Turn a real place into a Unity scene. The YmirLand package builds simple road me
 6. Choose **Import Vegetation**, give it a tree model and open `city.json` again.
 7. Save the scene.
 
+The [Terrain Builder](unity-builder.md#import) does steps 3 to 6 in one window, in the right order. The menu does them one at a time.
+
 ## What the package builds {#what}
 
 | From the map | In Unity | Not included |

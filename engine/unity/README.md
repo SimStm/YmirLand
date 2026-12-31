@@ -27,13 +27,17 @@ Ground.mat has Show Relief, off at first: stones and rock get depth near the cam
 
 ## Terrain Builder
 
-Tools → YmirLand → Terrain Builder has one window for a whole grid: import a terrain or a heightmap of any program, change heights without opening seams, weld tiles that do not meet, paint textures by land class, colour, height and slope, split the grid into scenes and check the result. Click tiles on its map to work on some of them. Undo covers heights and paint, kept in Temp/YmirLandUndo until the Editor closes. From scripts: HeightmapImporter, GridHeights, GroundPainter, GroundSet, GridReport and Streaming, in YmirLand.Editor.
+Tools → YmirLand → Terrain Builder has one window for a whole world: import the terrain, roads, buildings and trees of an export in one go, or a heightmap of any program; change heights without opening seams, weld tiles that do not meet, paint textures by land class, colour, height and slope, split the world into tiles, open it again to edit, and check the result. Click tiles on its map to work on some of them. Undo covers heights and paint, kept in Temp/YmirLandUndo until the Editor closes. From scripts: WorldImport, HeightmapImporter, GridHeights, GroundPainter, GroundSet, GridReport, Streaming, StreamedWorld and WorldOutside, in YmirLand.Editor.
 
 An export with land classes brings unity/land.json and one land.png for each tile. The importer keeps them in Land classes.asset, beside the terrain. Source: ESA WorldCover 2021, CC BY 4.0. Keep its credit in your game.
 
 ## Tiles that load by distance
 
-Select the grid root, with its scene saved, and choose Tools → YmirLand → Stream Terrain Grid. Each tile becomes a scene, and a TerrainStreamer takes the place of the grid. The whole grid stays in Source.unity: Open Streamed Grid to Edit brings it back, and Stream Terrain Grid builds the tiles again. Players need the scenes in the build; the tool adds them to the list. Roads of Arcade Road Builder go into the tiles as finished pieces, with a version of that asset that has ARBRoadPieces.
+Choose Split into Tiles in the Import section of the Terrain Builder, or, for a grid that is in a saved scene, Tools → YmirLand → Split World into Tiles. Each tile becomes a scene, and a TerrainStreamer takes the place of the grid. Players need the scenes in the build; the tool adds them to the list. Roads of Arcade Road Builder go into the tiles as finished pieces, with a version of that asset that has ARBRoadPieces. Imported in parts, they open with the tiles they stand on; one network opens only with the whole world.
+
+The world stays editable beside the tiles, in the folder "<name> Streamed". In the World section of the Terrain Builder, Edit Selected Tiles opens the tiles marked on the map with what stands on them, and Edit Whole World opens everything. Update Tiles makes the tiles that a change reached again. Edit_x_y.unity holds a tile for editing, Tile_x_y.unity is the one of the game, and Source.unity holds what is open now. Worlds split by 1.2.1 or earlier keep working, and are taken apart the first time some of their tiles are opened, with a copy.
+
+Folders inside the grid are shared out among the tiles; objects with components and prefabs stay whole. Bring In puts scenery that stands beside the grid into it. Each folder has a distance up to which its things are shown: TerrainStreamer.groups, or SetDistance from a script.
 
 ## Surfaces without a visible repeat
 

@@ -14,7 +14,7 @@ export const groups = [
   { label: 'Node reference', pt: 'Referência dos nodes', pages: ['nodes/index', ...nodes.flatMap((g) => g.pages)], groups: nodes },
   { label: 'Looking at it', pt: 'Ver o terreno', pages: ['view/display', 'view/photo'] },
   { label: 'Real maps', pt: 'Mapas reais', pages: ['maps/sources', 'maps/sizes', 'maps/regions', 'maps/giant-maps', 'maps/land-classes', 'maps/world', 'maps/usa', 'maps/europe', 'maps/buildings', 'maps/fallbacks', 'maps/own-sources', 'maps/keys'] },
-  { label: 'Export and engines', pt: 'Exportação e engines', pages: ['export/formats', 'export/unity-terrain', 'export/unity-builder', 'export/unity-city', 'export/unity-streaming', 'export/unity-surfaces', 'export/unity-blending', 'export/unreal', 'export/houdini', 'export/queue', 'about/arcade-road-builder'] },
+  { label: 'Export and engines', pt: 'Exportação e engines', pages: ['export/formats', 'export/unity-terrain', 'export/unity-builder', 'export/unity-city', 'export/unity-streaming', 'export/unity-edit-tiles', 'export/unity-surfaces', 'export/unity-blending', 'export/unreal', 'export/houdini', 'export/queue', 'about/arcade-road-builder'] },
   { label: 'Projects', pt: 'Projetos', pages: ['projects/history', 'projects/organise', 'projects/library', 'projects/extensions', 'projects/notes'] },
   { label: 'Other Forge apps', pt: 'Outros apps do Forge', pages: ['apps/index'] },
   { label: 'MCP', pt: 'MCP', pages: ['mcp/index', 'mcp/tools'] },

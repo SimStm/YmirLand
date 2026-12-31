@@ -1,11 +1,11 @@
 # Terrain Builder in Unity
 
-Import, shape, texture and check a terrain in one window of the Unity Editor, with all its tiles treated as one surface.
+Import a world, shape it, texture it, split it into tiles and check it, in one window of the Unity Editor. All its tiles are treated as one surface.
 
 ## TL;DR
 
 1. In Unity, choose **Tools → YmirLand → Terrain Builder**.
-2. In **Import**, bring a terrain from YmirLand or a heightmap from any program.
+2. In **Import**, click **Choose Export…**, choose the roads, the buildings and the trees, and click **Import World**.
 3. Click tiles on the map to work on some of them, or none to work on all.
 4. In **Textures**, click **Preview on Map**, then **Paint All**.
 5. In **Report**, click **Check Terrain**.
@@ -20,9 +20,26 @@ The sections are on the left and the map of the tiles on the right. The list ove
 - **Field Descriptions** writes what each field does under it. The **?** of a section explains the section.
 - `Ctrl+Z` undoes everything the window does to the ground, heights and paint included.
 
+## Import a world {#import}
+
+1. Export the terrain with **Unity tiles**. For a real place, keep its `city.json` beside `terrain.json` or one folder up.
+2. In **Import**, click **Choose Export…** and pick `unity/terrain.json`. The window shows what is inside.
+3. In **Roads**, **Buildings** and **Trees**, choose what comes, and how.
+4. Under **When it ends**, choose **One Scene**, or **Split into Tiles** for a world too large to keep in memory.
+5. Read the time beside the button and click **Import World**.
+
+![Import, in the Terrain Builder](/images/ui/unityWorldImport.webp)
+
+- The parts come in the right order: the roads shape the ground, and then the buildings and trees stand on it.
+- After a **Cancel**, or to add something later, click **Import What Is Missing**. What is in the scene does not come again.
+- Trees need a model of yours. Without one, no tree comes.
+- With Arcade Road Builder in the project, **Roads** offers it too. [Streets, buildings and trees](unity-city.md) explains each choice.
+
+A split world has a section of its own, **World**: see [Edit a split world](unity-edit-tiles.md).
+
 ## Import a heightmap from another program {#heightmap}
 
-1. In **Import**, type the **Width** of the area in metres.
+1. In **Heightmap**, type the **Width** of the area in metres.
 2. Type the height of a black pixel in **Lowest** and of a white pixel in **Highest**. For an EXR or 32-bit TIFF with real heights, turn on **Meters** instead.
 3. Choose the number of **Tiles**. Tiles of 1 to 2 km suit driving.
 4. Click **Import Heightmap** and choose a RAW, R16, PNG, TIFF or EXR file.
@@ -80,6 +97,7 @@ The rules are an asset, `Ground Textures`, beside the terrain. **Copy From** tak
 | What you see | Why | Fix |
 | --- | --- | --- |
 | "A road network of Arcade Road Builder shapes this terrain" | the network owns the heights under it | change the ground first, then import the roads |
+| "This city.json is of another area" | it is not from the same export as the terrain | choose both files of the same export |
 | No **Classes** on the map | the terrain came without land classes | export again with [Land classes](../maps/land-classes.md), or use the colours |
 | The repeat of the textures shows | URP or HDRP older than 17 | update the pipeline: the shader needs Unity 6 |
 | Pink or missing layers in HDRP | HDRP draws eight layers | turn off rules until eight are on |
@@ -88,4 +106,5 @@ The rules are an asset, `Ground Textures`, beside the terrain. **Copy From** tak
 
 - [Unity terrain](unity-terrain.md)
 - [Worlds that load by distance](unity-streaming.md)
+- [Edit a split world](unity-edit-tiles.md)
 - [Land classes](../maps/land-classes.md)

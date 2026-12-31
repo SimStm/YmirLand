@@ -77,7 +77,7 @@ namespace YmirLand.Editor
             if (string.IsNullOrEmpty(path)) return;
             try
             {
-                if(roads && !RoadsFit(path,grid)) return;
+                if(roads && RoadsFit(path,grid)!=Fit.Whole) return;
                 if(!ImportJob.Agreed(roads?"Import the roads?":"Import the buildings?",Stages(Read(path),grid,roads,false,modular))) return;
                 var root = Import(path,grid,roads,(GameObject)null,modular);
                 if(root!=grid.roadNetwork) Undo.RegisterCreatedObjectUndo(root,"Import city layer");   // the network registers itself
@@ -107,20 +107,49 @@ namespace YmirLand.Editor
             return total;
         }
 
-        /// <summary>What an import of this file does, for the progress bar and the estimate. The usual times are of a
-        /// desktop computer.</summary>
+        /// <summary>What is in a city.json, added to what is known of its terrain. Null when it is of another area.</summary>
+        internal static WorldSummary Look(string path,WorldSummary terrain)
+        {
+            var city=Read(path);
+            if(string.IsNullOrEmpty(terrain.frameId) || city.frame.frame_id!=terrain.frameId) return null;
+            var made=JsonUtility.FromJson<WorldSummary>(JsonUtility.ToJson(terrain));
+            Count(made,path,city);
+            return made;
+        }
+
+        static void Count(WorldSummary s,string path,City city)
+        {
+            s.city=path;
+            var streets=city.roads??new Road[0];
+            s.roads=streets.Length; s.roadLength=Length(streets);
+            s.surfaceRoads=Array.Exists(streets,r=>r!=null && !r.tunnel && !r.bridge);
+            s.buildings=Array.FindAll(city.buildings,b=>b!=null && b.render).Length;
+            s.trees=city.vegetation?.instances?.Length??0;
+            var box=city.frame.requested_bbox_4326;
+            s.placed=box!=null && box.Length==4;
+            if(s.placed) { s.latitude=(box[1]+box[3])/2; s.longitude=(box[0]+box[2])/2; }
+        }
+
         static ImportJob.Stage[] Stages(City city,TerrainGrid grid,bool roads,bool trees,bool modular)
         {
+            var s=new WorldSummary();
+            Count(s,"",city);
+            return Stages(s,grid,roads,trees,modular,ArcadeRoads && ArcadeRoadsInstalled);
+        }
+
+        /// <summary>What an import of this file does, for the progress bar and the estimate. The usual times are of a
+        /// desktop computer.</summary>
+        internal static ImportJob.Stage[] Stages(WorldSummary map,TerrainGrid grid,bool roads,bool trees,bool modular,bool arcade)
+        {
             var list=new List<ImportJob.Stage>();
-            var streets=city.roads??new Road[0];
-            if(roads && ArcadeRoads && ArcadeRoadsInstalled) return new[]{new ImportJob.Stage("Road network","network",Length(streets)/1000,.5)};
-            if(LevelRoads && grid && !grid.roadsLevelled && !ArcadeShapes(grid) && streets.Length>0)
-                list.Add(new ImportJob.Stage("Ground under the roads","level",Length(streets)/1000,.004));
-            if(trees) list.Add(new ImportJob.Stage("Trees","trees",city.vegetation?.instances?.Length??0,.002));
-            else if(roads) list.Add(new ImportJob.Stage("Roads","roads",streets.Length,.0015));
-            else if(modular) list.Add(new ImportJob.Stage("Buildings","modular",city.buildings.Length,.03));
-            else list.Add(new ImportJob.Stage("Buildings","buildings",city.buildings.Length,.004));
-            if(!trees) list.Add(new ImportJob.Stage("Saving","save",roads?streets.Length:city.buildings.Length,.0002));
+            if(roads && arcade) return new[]{new ImportJob.Stage("Road network","network",map.roadLength/1000,.5)};
+            if(LevelRoads && !(grid && grid.roadsLevelled) && !ArcadeShapes(grid) && map.roads>0)
+                list.Add(new ImportJob.Stage("Ground under the roads","level",map.roadLength/1000,.004));
+            if(trees) list.Add(new ImportJob.Stage("Trees","trees",map.trees,.002));
+            else if(roads) list.Add(new ImportJob.Stage("Roads","roads",map.roads,.0015));
+            else if(modular) list.Add(new ImportJob.Stage("Buildings","modular",map.buildings,.03));
+            else list.Add(new ImportJob.Stage("Buildings","buildings",map.buildings,.004));
+            if(!trees) list.Add(new ImportJob.Stage("Saving","save",roads?map.roads:map.buildings,.0002));
             return list.ToArray();
         }
 

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Unity: the Terrain Builder imports a whole world in one go: terrain, roads, buildings and trees, and splits it into tiles at the end if you want. A cancelled import goes on with what is missing. ([worlds-in-terrain-builder](knowledge/changes/2026-12-31/worlds-in-terrain-builder/README.md))
+- Unity: a world split into tiles opens again for editing, whole or only the tiles you select on the map, with the roads of Arcade Road Builder that were imported in parts. The window says which tiles are older than your changes, and **Update Tiles** makes only those again. Worlds split by 1.2.1 or earlier keep working.
+- Unity: folders of your own are shared out among the tiles, prefabs stay whole, and **Bring In** adds objects that stand beside the terrain.
+- Unity: each group of a split world has its own distance, for example buildings up to 3 km and small props up to 200 m, also from a script while the game runs.
+- Unity: the menu items **Stream Terrain Grid** and **Open Streamed Grid to Edit** are now **Split World into Tiles** and **Edit Whole World**.
+- Documentation: [Edit a split world](docs/site/export/unity-edit-tiles.md), and [the way for a very large terrain with many roads](docs/site/export/unity-streaming.md#large).
 - Documentation: [streets, buildings and trees in Unity](docs/site/export/unity-city.md) explains **Trees seen in the photo**. ([photo-trees-docs](knowledge/changes/2026-12-30/photo-trees-docs/README.md))
 - Terrains with roads of Arcade Road Builder can be split into tiles that load by distance, also maps in parts. The tiles get the finished roads, solid only near the players, and the game no longer keeps a whole island in memory. It needs a version of the asset that hands over its roads in pieces. ([arcade-streaming](knowledge/changes/2026-12-30/arcade-streaming/README.md))
 - Joined roads and the horizon of a streamed terrain no longer keep a second copy in memory for scripts.

@@ -37,6 +37,8 @@ namespace YmirLand.Editor
         internal static void Forget(string key) => EditorPrefs.DeleteKey(Prefix+key);
 
         static ImportJob running;
+        /// <summary>Where this import stands among others that run one after the other, for the title of the bar.</summary>
+        internal static string Place="";
         readonly string title;
         readonly Stage[] stages;
         readonly Stopwatch all=Stopwatch.StartNew(), stage=new Stopwatch();
@@ -65,7 +67,15 @@ namespace YmirLand.Editor
         }
 
         /// <summary>The share of the stage that is done, from 0 to 1. Throws OperationCanceledException after Cancel.</summary>
-        public void Step(double share) { part=Math.Min(1,Math.Max(0,share)); Show(); }
+        public void Step(double share)
+        {
+            part=Math.Min(1,Math.Max(0,share));
+            if(Stop!=null && Stop(stages[at].key,part)) throw new OperationCanceledException("Import cancelled");
+            Show();
+        }
+
+        /// <summary>For tests, which have no bar to press Cancel on: gets the stage and its share.</summary>
+        internal static Func<string,double,bool> Stop;
 
         /// <summary>The same for code that does not have the job at hand. Does nothing when no import is running.</summary>
         internal static void Tell(string key,double share)
@@ -117,7 +127,7 @@ namespace YmirLand.Editor
             double left=Left(stage.Elapsed.TotalSeconds,part,s.Expected,stages.Where((other,i)=>i!=at && !other.ended).Sum(other=>other.Expected));
             string text=$"{at+1} of {stages.Length}: {s.name}{(part>0?$", {Math.Floor(part*100)}%":"")}, {(left<10?"":"about ")}{Text(left)} left";
             if(Application.isBatchMode) { if(first) Console.WriteLine($"YmirLand: {title}, {text}"); return; }
-            if(EditorUtility.DisplayCancelableProgressBar("YmirLand: "+title,text,(float)(elapsed/Math.Max(.001,elapsed+left)))) throw new OperationCanceledException("Import cancelled");
+            if(EditorUtility.DisplayCancelableProgressBar("YmirLand: "+Place+title,text,(float)(elapsed/Math.Max(.001,elapsed+left)))) throw new OperationCanceledException("Import cancelled");
         }
 
         /// <summary>A time in words, rounded the way an estimate should be.</summary>
@@ -131,11 +141,12 @@ namespace YmirLand.Editor
         }
 
         /// <summary>Asks before an import that will hold the Editor for a while. Short ones start at once.</summary>
-        internal static bool Agreed(string what,params Stage[] stages)
+        internal static bool Agreed(string what,params Stage[] stages) => Agreed(what,"Import",stages);
+        internal static bool Agreed(string what,string yes,Stage[] stages)
         {
             double seconds=Estimate(stages);
             return Application.isBatchMode || seconds<20 ||
-                EditorUtility.DisplayDialog("YmirLand",$"{what}\n\nThis should take about {Text(seconds)} on this computer. The Editor is busy until it ends, and you can cancel it.","Import","Cancel");
+                EditorUtility.DisplayDialog("YmirLand",$"{what}\n\nThis should take about {Text(seconds)} on this computer. The Editor is busy until it ends, and you can cancel it.",yes,"Cancel");
         }
     }
 }

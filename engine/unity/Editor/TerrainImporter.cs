@@ -175,6 +175,18 @@ namespace YmirLand.Editor
             return true;
         }
 
+        /// <summary>What a terrain.json says about itself, without opening its tiles.</summary>
+        internal static WorldSummary Look(string path)
+        {
+            GridSpec s = null;
+            try { s = JsonUtility.FromJson<GridSpec>(File.ReadAllText(path)); }
+            catch (ArgumentException) { }
+            if (s == null || s.columns < 1 || s.rows < 1 || s.tileSize <= 0) throw new InvalidDataException("Invalid YmirLand terrain.json");
+            return new WorldSummary { terrain = path, city = "", frameId = s.frameId, columns = s.columns, rows = s.rows, resolution = s.resolution, tileSize = s.tileSize };
+        }
+
+        internal static ImportJob.Stage[] StagesOf(string path) => Stages(JsonUtility.FromJson<GridSpec>(File.ReadAllText(path)));
+
         static ImportJob.Stage[] Stages(GridSpec spec)
         {
             // A tile has a fixed cost and one that grows with its samples.

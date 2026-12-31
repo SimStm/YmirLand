@@ -55,6 +55,8 @@ With little memory, import in parts:
 4. To stop, click **Cancel** or close Unity. Open the scene again and click **Continue Import** to go on.
 5. Open only the parts you work on. All of them open together need as much memory as the map in one piece.
 
+To use parts even with enough memory, turn on **In Parts** in the **Import** section of the [Terrain Builder](../export/unity-builder.md#import). In a world [split into tiles](../export/unity-streaming.md#large), roads in parts let you open only some tiles.
+
 **Remove All Parts**, in the same window, deletes the parts and gives the relief back. Import in Parts needs a version of Arcade Road Builder that has it. The simple roads of YmirLand need far less and are not divided.
 
 ## Troubleshooting

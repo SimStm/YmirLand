@@ -99,7 +99,7 @@ Make a world larger than one terrain by exporting cells that fit together.
 - To add a cell later, select the roots that are already joined too.
 - The package checks that the borders match before it moves anything. If a filter or an erosion changed the borders, export the whole terrain as one grid instead.
 - One row south is negative Z in Unity.
-- Joined cells do not load by distance. For that, use one grid and [split it into scenes](unity-streaming.md).
+- Joined cells do not load by distance. For that, use one grid and [split it into tiles](unity-streaming.md).
 
 For a real place, use [Real map](../guide/first-map.md): these columns and rows are not coordinates of the Earth.
 

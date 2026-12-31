@@ -9,7 +9,7 @@ Make a map of a whole country and open it in Unity. The example is all of Japan:
 3. Click **Import region** and wait: about 1 to 2 hours for Japan.
 4. Under **Saved regions**, click **Unity** and extract the ZIP.
 5. In Unity, install the package and open **Tools → YmirLand → Terrain Builder**.
-6. In **Import**, click **YmirLand Terrain…** and then **Roads and Buildings…**.
+6. In **Import**, click **Choose Export…**, pick `unity/terrain.json` and click **Import World**.
 7. Save the scene.
 
 [![Mount Fuji, from the map of all Japan in Unity](https://cdn.sims.dev.br/forge/media/ymirland/1.2.0/japan-fuji.jpg)](https://cdn.sims.dev.br/forge/media/ymirland/1.2.0/japan-fuji.mp4)
@@ -84,12 +84,13 @@ It needs [Git](https://git-scm.com/downloads). Without it, choose **Install pack
 
 ## 6. Import the terrain {#terrain}
 
-1. Choose **Tools → YmirLand → Terrain Builder**.
-2. In **Import**, click **YmirLand Terrain…**.
-3. Choose `unity/terrain.json`.
-4. Unity says how long it takes. Click **Import**.
+1. Save an empty scene and choose **Tools → YmirLand → Terrain Builder**.
+2. In **Import**, click **Choose Export…** and pick `unity/terrain.json`. The roads of the same export are found by themselves.
+3. In **Roads**, choose **None** for now, to see the ground first.
+4. Under **When it ends**, choose **One Scene**.
+5. Click **Import World**. Unity says how long it takes.
 
-![Import, in the Terrain Builder](/images/ui/giant-import.webp)
+![Import, in the Terrain Builder, with the export of a smaller area](/images/ui/unityWorldImport.webp)
 
 When it ends, the grid is in the **Hierarchy** and all of Japan in the **Scene**. Click the grid to see it in the **Inspector**. To fly closer, press `F` over a tile you selected, and hold the right button with `W`, `A`, `S`, `D`.
 
@@ -97,10 +98,9 @@ When it ends, the grid is in the **Hierarchy** and all of Japan in the **Scene**
 
 ## 7. Import the roads {#roads}
 
-1. In the same **Import** section, click **Roads and Buildings…**.
-2. Choose `unity/city.json`.
-3. Click **Roads**, and then **Import**.
-4. Save the scene with `Ctrl+S`.
+1. In the same **Import** section, choose **Simple** in **Roads**.
+2. Click **Import What Is Missing**.
+3. Save the scene with `Ctrl+S`.
 
 ![Roads around Tokyo Bay](/images/ui/giant-roads.webp)
 
@@ -111,12 +111,11 @@ With Arcade Road Builder, a map this large needs a lot of memory. Unity asks bef
 ## 8. Get it ready to play {#play}
 
 1. In **Textures**, click **Paint All** to put grass, forest, rock and sand on the ground.
-2. In **Streaming**, click **Split into Scenes**. Near tiles then load around the player.
+2. In **Tiles**, click **Split World into Tiles**. Near tiles then load around the player.
 3. Keep **Recentre Distance** at 5000: numbers lose precision far from the origin. See [Far from the origin](../export/unity-streaming.md#origin).
+4. To change a place later, open only its tiles: see [Edit a split world](../export/unity-edit-tiles.md).
 
-![Streaming, in the Terrain Builder](/images/ui/giant-streaming.webp)
-
-These two steps were not measured with all of Japan. Try them first in a copy of the scene.
+Painting and splitting were not measured with all of Japan. Try them first in a copy of the scene.
 
 ## How long Japan took {#times}
 

@@ -55,6 +55,8 @@ namespace YmirLand.Tests
             EditorBuildSettings.scenes=scenes; Directory.Delete(folder,true); folder=null;
         }
 
+        static void Cancelled(string stage,TestDelegate work) { ImportJob.Stop=(key,share)=>key==stage && share>.3; try { Assert.Throws<System.OperationCanceledException>(work); } finally { ImportJob.Stop=null; } }
+
         /// <summary>Places on roads that are away from intersections.</summary>
         static IEnumerable<Vector3> Places_()
         {
@@ -74,10 +76,12 @@ namespace YmirLand.Tests
             Look(world,heights);
 
             // Again, from the scene with the whole grid.
-            var source=EditorSceneManager.OpenScene(made+"/Source.unity",OpenSceneMode.Additive);
+            var source=StreamedWorld.Edit(world).gameObject.scene;
             grid=source.GetRootGameObjects().Select(g=>g.GetComponent<TerrainGrid>()).First(g=>g);
             Assert.IsTrue(grid.roadNetwork,"the roads can still be edited there"); Assert.IsTrue(CityImporter.ArcadeShapes(grid));
             int files=Directory.GetFiles(made,"Arcade_*.asset").Length;
+            // Stopped once the roads of before are gone: the tiles are older, the network is still there, and the next time finishes it.
+            Cancelled("split",()=>Streaming.Build(grid)); Assert.AreEqual(TilesAre.Older,StreamedWorld.State(world)); grid=StreamedWorld.Open(world); Assert.IsTrue(grid.roadNetwork);
             world=Streaming.Build(grid);
             Assert.AreEqual(files,Directory.GetFiles(made,"Arcade_*.asset").Length,"nothing is left of the first split");
             Look(world,heights);
@@ -95,9 +99,23 @@ namespace YmirLand.Tests
             grid=Object.FindFirstObjectByType<TerrainGrid>(); Assert.IsFalse(grid.roadNetwork); Assert.IsTrue(CityImporter.ArcadeShapes(grid));
             var world=Streaming.Build(grid); made=world.folder; Assert.AreEqual(1,SceneManager.sceneCount);
             Look(world,null);
-            var source=EditorSceneManager.OpenScene(made+"/Source.unity",OpenSceneMode.Additive);
+            var source=StreamedWorld.Edit(world).gameObject.scene;
             grid=source.GetRootGameObjects().Select(g=>g.GetComponent<TerrainGrid>()).First(g=>g); Assert.IsTrue(CityImporter.ArcadeShapes(grid),"the parts still shape the terrain");
-            Look(Streaming.Build(grid),null);
+            world=Streaming.Build(grid); Look(world,null); EditorSceneManager.SaveScene(SceneManager.GetActiveScene());
+
+            // Some tiles alone open with the parts under which they lie, and those with every tile they shape.
+            var area=StreamedWorld.Reach(world,new[]{0}); CollectionAssert.Contains(area.tiles,0); Assert.IsNotEmpty(area.parts); Assert.Less(area.parts.Length,3,"a part that is somewhere else stays closed");
+            grid=StreamedWorld.Edit(world,new[]{0}); CollectionAssert.AreEqual(area.tiles,StreamedWorld.Editing(world)); Assert.AreEqual(area.tiles.Length,Object.FindObjectsByType<Terrain>(FindObjectsSortMode.None).Length);
+            Assert.AreEqual(2+area.parts.Length,SceneManager.sceneCount); Assert.IsTrue(area.parts.All(p=>SceneManager.GetSceneByPath(p).isLoaded)); Assert.AreEqual(TilesAre.Current,StreamedWorld.State(world));
+            var others=Enumerable.Range(0,4).Except(area.tiles).ToDictionary(i=>i,i=>AssetDatabase.GetAssetDependencyHash(world.tiles[i].scene));
+            // Something put into the network by hand comes out in the tile below it.
+            var opened=SceneManager.GetSceneByPath(area.parts[0]); var network=CityImporter.ArcadeNetworks(opened)[0]; var mark=new GameObject("mark"); mark.transform.SetParent(network.transform,true);
+            mark.transform.position=world.transform.position+new Vector3(100,150,Side-100); EditorSceneManager.MarkSceneDirty(opened); Assert.AreEqual(TilesAre.Older,StreamedWorld.State(world));
+            EditorSceneManager.SaveScene(opened); Cancelled("split",()=>StreamedWorld.Update(world)); Assert.AreEqual(TilesAre.Older,StreamedWorld.State(world)); CollectionAssert.IsSupersetOf(StreamedWorld.Behind(world),area.tiles);
+            world=StreamedWorld.Update(world); Assert.AreEqual(1,SceneManager.sceneCount,"the parts close too"); Assert.AreEqual(TilesAre.Current,StreamedWorld.State(world));
+            var first=EditorSceneManager.OpenScene(world.tiles[0].scene,OpenSceneMode.Additive); Assert.IsTrue(first.GetRootGameObjects().Single().GetComponentsInChildren<Transform>(true).Any(t=>t.name=="mark")); EditorSceneManager.CloseScene(first,true);
+            Look(world,null);
+            Debug.Log($"WORLDS area tiles {string.Join(",",area.tiles)} parts {area.parts.Length} untouched {others.Count(o=>AssetDatabase.GetAssetDependencyHash(world.tiles[o.Key].scene)==o.Value)} of {others.Count}");
         }
 
         void Look(TerrainStreamer world,float[] heights)

@@ -7,8 +7,8 @@ using UnityEngine.SceneManagement;
 namespace YmirLand
 {
     /// <summary>Keeps the tiles of a large terrain near the camera and the players in memory, and only a light picture of
-    /// the others. Each tile is a scene. The camera and every PhysicsFocus count. Built by Tools ▸ YmirLand ▸ Stream
-    /// Terrain Grid.</summary>
+    /// the others. Each tile is a scene. The camera and every PhysicsFocus count. Built by Tools ▸ YmirLand ▸ Split
+    /// World into Tiles.</summary>
     [DisallowMultipleComponent]
     public sealed class TerrainStreamer : MonoBehaviour
     {
@@ -19,6 +19,13 @@ namespace YmirLand
             public Bounds bounds;     // with what stands on it, in local space
             public Vector3 corner;    // where its root goes, in local space
             public Renderer far;      // what is seen while it is not loaded
+        }
+
+        [Serializable]
+        public struct Group
+        {
+            [Tooltip("Folder of the world that these things are in.")] public string name;
+            [Tooltip("Metres around the camera and the players where they are shown. 0 shows them as far as tiles are loaded."), Min(0)] public float distance;
         }
 
         [Tooltip("Metres around the camera and the players where tiles are loaded. More looks better far away and takes more memory."), Min(1)]
@@ -38,9 +45,12 @@ namespace YmirLand
         [Tooltip("Move every object of the loaded scenes with the world. Off: listen to WorldMoved and move your own.")]
         public bool moveEverything=true;
 
+        [Tooltip("How far each group of things is shown: houses farther than trees, and trees farther than stones. A folder without a distance takes that of the folder it is in.")]
+        public Group[] groups=Array.Empty<Group>();
+
         [HideInInspector] public int columns, rows;
         [HideInInspector] public float tileSize;
-        [HideInInspector] public string folder;   // of its scenes; Source.unity there has the whole grid, to edit
+        [HideInInspector] public string folder;   // of its scenes, with the editable world beside them
         [HideInInspector] public Tile[] tiles=Array.Empty<Tile>();
 
         enum State : byte { Out, Loading, In, Leaving }
@@ -57,7 +67,9 @@ namespace YmirLand
         State[] states=Array.Empty<State>();
         StreamedTile[] roots=Array.Empty<StreamedTile>();
         readonly List<Vector3> points=new List<Vector3>();
-        readonly Queue<GameObject> hidden=new Queue<GameObject>();
+        bool[][][] shown=Array.Empty<bool[][]>();   // cells that are on, for each group of each tile
+        int looked;
+        readonly Queue<(GameObject item,bool on)> hidden=new Queue<(GameObject,bool)>();
         readonly Stopwatch clock=new Stopwatch();
         readonly Dictionary<UnityEngine.Object,int> users=new Dictionary<UnityEngine.Object,int>();   // loaded tiles for each asset
         readonly List<UnityEngine.Object> gone=new List<UnityEngine.Object>();
@@ -84,7 +96,7 @@ namespace YmirLand
 
         void OnEnable()
         {
-            states=new State[tiles.Length]; roots=new StreamedTile[tiles.Length]; loading=0; LoadedCount=0; hidden.Clear();
+            states=new State[tiles.Length]; roots=new StreamedTile[tiles.Length]; shown=new bool[tiles.Length][][]; loading=0; LoadedCount=0; hidden.Clear();
             foreach(var tile in tiles) if(tile.far) tile.far.enabled=true;
         }
 
@@ -103,6 +115,8 @@ namespace YmirLand
             {
                 Recentre();
                 Choose();
+                // One tile a frame is soon enough: nobody runs past a cell in the time a round takes.
+                for(int k=0;k<tiles.Length;k++) { looked=(looked+1)%tiles.Length; if(states[looked]==State.In) { Reveal(looked); break; } }
             }
             Show();
         }
@@ -167,7 +181,13 @@ namespace YmirLand
             foreach(var item in root.own) if(item) users[item]=users.TryGetValue(item,out int n)?n+1:1;
             Join(i);
             if(tiles[i].far) tiles[i].far.enabled=false;
-            foreach(var item in root.content) if(item) hidden.Enqueue(item);
+            if(root.groups.Length>0)
+            {
+                shown[i]=new bool[root.groups.Length][];
+                for(int g=0;g<root.groups.Length;g++) shown[i][g]=new bool[root.groups[g].cells.Length];
+                Reveal(i);
+            }
+            else foreach(var item in root.content) if(item) hidden.Enqueue((item,true));   // made by an older version
             TileChanged?.Invoke(root,true);
         }
 
@@ -176,7 +196,7 @@ namespace YmirLand
             var root=roots[i];
             TileChanged?.Invoke(root,false);
             if(tiles[i].far) tiles[i].far.enabled=true;
-            roots[i]=null; states[i]=State.Leaving; LoadedCount--;
+            roots[i]=null; shown[i]=null; states[i]=State.Leaving; LoadedCount--;
             var own=root.own;
             foreach(var item in own) if(item && users.TryGetValue(item,out int n)) { if(n>1) users[item]=n-1; else users.Remove(item); }
             var work=UnloadScene(root.gameObject.scene);
@@ -209,14 +229,64 @@ namespace YmirLand
             }
         }
 
+        /// <summary>Metres around the camera and the players where a group is shown. A tile that is not loaded shows nothing.</summary>
+        public float DistanceOf(string group)
+        {
+            for(string name=group;;)
+            {
+                foreach(var g in groups) if(g.distance>0 && g.name==name) return Mathf.Min(g.distance,loadDistance);
+                if(!above.TryGetValue(name,out string up)) { int at=name.LastIndexOf('/'); above[name]=up=at<0?null:name.Substring(0,at); }
+                if(up==null) return float.PositiveInfinity;
+                name=up;
+            }
+        }
+        // The group that each one is in. Asked many times a frame, so the names are not made again.
+        static readonly Dictionary<string,string> above=new Dictionary<string,string>();
+
+        /// <summary>Changes how far a group is shown, also while the game runs. 0 shows it as far as tiles are loaded.</summary>
+        public void SetDistance(string group,float distance)
+        {
+            for(int g=0;g<groups.Length;g++) if(groups[g].name==group) { groups[g].distance=Mathf.Max(0,distance); return; }
+            Array.Resize(ref groups,groups.Length+1); groups[groups.Length-1]=new Group { name=group, distance=Mathf.Max(0,distance) };
+        }
+
+        /// <summary>Switches the cells of a tile on and off by the distance of their group.</summary>
+        void Reveal(int i)
+        {
+            var root=roots[i]; var on=shown[i];
+            if(on==null || !root) return;
+            Vector3 at=root.transform.position;
+            for(int g=0;g<on.Length;g++)
+            {
+                float reach=DistanceOf(root.groups[g].name); var cells=root.groups[g].cells;
+                float stay=reach+Mathf.Max(20,reach*.1f);   // so that it does not come and go at the border
+                for(int c=0;c<cells.Length;c++)
+                {
+                    bool now=true;
+                    if(!float.IsPositiveInfinity(reach))
+                    {
+                        float limit=on[g][c]?stay:reach; now=false; var area=cells[c].area;
+                        foreach(var p in points)
+                        {
+                            float x=Mathf.Max(at.x+area.xMin-p.x,0,p.x-at.x-area.xMax), z=Mathf.Max(at.z+area.yMin-p.z,0,p.z-at.z-area.yMax);
+                            if(x*x+z*z<=limit*limit) { now=true; break; }
+                        }
+                    }
+                    if(now==on[g][c]) continue;
+                    on[g][c]=now;
+                    foreach(var item in cells[c].items) if(item) hidden.Enqueue((item,now));
+                }
+            }
+        }
+
         void Show()
         {
             if(hidden.Count==0) return;
             clock.Restart();
             while(hidden.Count>0 && clock.Elapsed.TotalMilliseconds<budget)
             {
-                var item=hidden.Dequeue();
-                if(item) item.SetActive(true);
+                var (item,on)=hidden.Dequeue();
+                if(item) item.SetActive(on);
             }
         }
 

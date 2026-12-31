@@ -55,6 +55,8 @@ Com pouca memória, importe em partes:
 4. Para parar, clique em **Cancel** ou feche a Unity. Abra a cena de novo e clique em **Continue Import** para continuar.
 5. Abra só as partes em que está trabalhando. Todas abertas juntas precisam de tanta memória quanto o mapa de uma vez.
 
+Para usar partes também com memória de sobra, ligue **In Parts** na seção **Import** do [Terrain Builder](../export/unity-builder.md#import). Em um mundo [dividido em blocos](../export/unity-streaming.md#large), ruas em partes deixam você abrir só alguns blocos.
+
 **Remove All Parts**, na mesma janela, apaga as partes e devolve o relevo. Import in Parts precisa de uma versão do Arcade Road Builder que tenha essa opção. As ruas simples do YmirLand precisam de muito menos e não são divididas.
 
 ## Solução de problemas

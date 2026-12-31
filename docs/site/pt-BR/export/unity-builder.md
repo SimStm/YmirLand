@@ -1,11 +1,11 @@
 # Terrain Builder na Unity
 
-Importe, molde, texturize e confira um terreno em uma janela só do Editor da Unity, com todos os blocos tratados como uma superfície.
+Importe um mundo, molde, texturize, divida em blocos e confira, em uma janela só do Editor da Unity. Todos os blocos são tratados como uma superfície.
 
 ## TL;DR
 
 1. Na Unity, escolha **Tools → YmirLand → Terrain Builder**.
-2. Em **Import**, traga um terreno do YmirLand ou um heightmap de qualquer programa.
+2. Em **Import**, clique em **Choose Export…**, escolha as ruas, os prédios e as árvores, e clique em **Import World**.
 3. Clique em blocos no mapa para trabalhar em alguns, ou em nenhum para trabalhar em todos.
 4. Em **Textures**, clique em **Preview on Map** e depois em **Paint All**.
 5. Em **Report**, clique em **Check Terrain**.
@@ -20,9 +20,26 @@ As seções ficam à esquerda e o mapa dos blocos à direita. A lista em cima do
 - **Field Descriptions** escreve embaixo de cada campo o que ele faz. O **?** de uma seção explica a seção.
 - `Ctrl+Z` desfaz tudo o que a janela faz no chão, com alturas e pintura.
 
+## Importar um mundo {#import}
+
+1. Exporte o terreno com **Blocos Unity**. Para um lugar real, deixe o `city.json` ao lado do `terrain.json` ou uma pasta acima.
+2. Em **Import**, clique em **Choose Export…** e escolha `unity/terrain.json`. A janela mostra o que há dentro.
+3. Em **Roads**, **Buildings** e **Trees**, escolha o que vem, e como.
+4. Em **When it ends**, escolha **One Scene**, ou **Split into Tiles** para um mundo grande demais para a memória.
+5. Leia o tempo ao lado do botão e clique em **Import World**.
+
+![Import, no Terrain Builder](/images/ui/unityWorldImport.webp)
+
+- As partes vêm na ordem certa: as ruas moldam o chão, e depois os prédios e as árvores ficam em cima dele.
+- Depois de um **Cancel**, ou para acrescentar algo mais tarde, clique em **Import What Is Missing**. O que já está na cena não vem de novo.
+- As árvores precisam de um modelo seu. Sem ele, nenhuma árvore vem.
+- Com o Arcade Road Builder no projeto, **Roads** também oferece ele. [Ruas, prédios e árvores](unity-city.md) explica cada escolha.
+
+Um mundo dividido tem uma seção só dele, **World**: veja [Editar um mundo dividido](unity-edit-tiles.md).
+
 ## Importar um heightmap de outro programa {#heightmap}
 
-1. Em **Import**, digite a largura da área em metros, em **Width**.
+1. Em **Heightmap**, digite a largura da área em metros, em **Width**.
 2. Digite a altura de um pixel preto em **Lowest** e a de um pixel branco em **Highest**. Para um EXR ou TIFF de 32 bits com alturas reais, ligue **Meters** no lugar disso.
 3. Escolha o número de blocos em **Tiles**. Blocos de 1 a 2 km servem para dirigir.
 4. Clique em **Import Heightmap** e escolha um arquivo RAW, R16, PNG, TIFF ou EXR.
@@ -80,6 +97,7 @@ As regras são um asset, `Ground Textures`, ao lado do terreno. **Copy From** tr
 | O que você vê | Por quê | Solução |
 | --- | --- | --- |
 | "A road network of Arcade Road Builder shapes this terrain" | a rede é dona das alturas embaixo dela | mude o chão antes e importe as ruas depois |
+| "This city.json is of another area" | ele não é da mesma exportação que o terreno | escolha os dois arquivos da mesma exportação |
 | Falta **Classes** no mapa | o terreno veio sem as classes do chão | exporte de novo com as [classes](../maps/land-classes.md), ou use as cores |
 | A repetição das texturas aparece | URP ou HDRP anterior à 17 | atualize o pipeline: o shader precisa da Unity 6 |
 | Camadas rosa ou faltando no HDRP | o HDRP desenha oito camadas | desligue regras até sobrarem oito |
@@ -88,4 +106,5 @@ As regras são um asset, `Ground Textures`, ao lado do terreno. **Copy From** tr
 
 - [Terreno na Unity](unity-terrain.md)
 - [Mundos que carregam por distância](unity-streaming.md)
+- [Editar um mundo dividido](unity-edit-tiles.md)
 - [Classes do chão](../maps/land-classes.md)

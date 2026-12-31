@@ -14,6 +14,8 @@ Transforme um lugar real em uma cena da Unity. O pacote do YmirLand monta malhas
 6. Escolha **Import Vegetation**, indique um modelo de árvore e abra o `city.json` de novo.
 7. Salve a cena.
 
+O [Terrain Builder](unity-builder.md#import) faz os passos 3 a 6 em uma janela só, na ordem certa. O menu faz um de cada vez.
+
 ## O que o pacote monta {#what}
 
 | Do mapa | Na Unity | Não inclui |

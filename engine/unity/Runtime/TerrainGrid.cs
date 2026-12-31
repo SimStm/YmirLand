@@ -5,7 +5,7 @@ namespace YmirLand
     [ExecuteAlways, DisallowMultipleComponent]
     public sealed class TerrainGrid : MonoBehaviour
     {
-        public Terrain[] tiles;
+        public Terrain[] tiles;   // some are missing while only a part of a split world is open for editing
         public string frameId;
         public int columns;
         public int rows;
@@ -50,7 +50,7 @@ namespace YmirLand
         /// <summary>Tells the Ymir/Terrain material where the grid is, for the picture it shows far away.</summary>
         public void PlacePicture()
         {
-            var first = tiles != null && tiles.Length > 0 ? tiles[0] : null;
+            var first = tiles != null ? System.Array.Find(tiles, t => t) : null;
             if (!first || !first.terrainData || !first.materialTemplate || !first.materialTemplate.HasProperty("_PictureArea")) return;
             var size = first.terrainData.size;
             var area = new Vector4(transform.position.x, transform.position.z, 1 / (size.x * columns), 1 / (size.z * rows));

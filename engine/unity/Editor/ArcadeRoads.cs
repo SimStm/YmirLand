@@ -134,11 +134,31 @@ namespace YmirLand.Editor
         /// <summary>The scene the parts of a map belong to. The grid of a streamed terrain is in a scene of its own.</summary>
         internal static Scene ArcadeHome(TerrainGrid grid)
         {
-            var scene=grid.gameObject.scene;
-            if(Path.GetFileName(scene.path)!="Source.unity") return scene;
-            string folder=Path.GetDirectoryName(scene.path).Replace('\\','/');
-            foreach(var world in UnityEngine.Object.FindObjectsByType<TerrainStreamer>(FindObjectsInactive.Include,FindObjectsSortMode.None)) if(world.folder==folder) return world.gameObject.scene;
-            return scene;
+            var world=StreamedWorld.Of(grid);
+            return world?world.gameObject.scene:grid.gameObject.scene;
+        }
+
+        static object ArcadeImported(Scene home) => Type.GetType("ArcadeRoadBuilder.Editor.ARBPartImport, ArcadeRoadBuilder.Editor")?.GetMethod("Find",new[]{typeof(Scene)})?.Invoke(null,new object[]{home});
+
+        /// <summary>The scenes with the parts of a map that was imported in parts, open or not. Empty for any other scene.</summary>
+        internal static string[] ArcadeParts(Scene home)
+        {
+            object import=ArcadeImported(home);
+            if(import==null) return Array.Empty<string>();
+            var type=import.GetType(); var made=new string[(int)type.GetProperty("Done").GetValue(import)]; var path=type.GetMethod("ScenePath");
+            for(int i=0;i<made.Length;i++) made[i]=(string)path.Invoke(import,new object[]{i});
+            return made;
+        }
+
+        /// <summary>Whether every part of the map of a scene is there.</summary>
+        internal static bool ArcadeComplete(Scene home) => ArcadeImported(home) is object import && (bool)import.GetType().GetProperty("Complete").GetValue(import);
+
+        /// <summary>The road networks in a scene.</summary>
+        internal static GameObject[] ArcadeNetworks(Scene scene)
+        {
+            var type=Type.GetType("ArcadeRoadBuilder.ARBRoadNetwork, ArcadeRoadBuilder"); var found=new List<GameObject>();
+            if(type!=null) foreach(var root in scene.GetRootGameObjects()) foreach(var network in root.GetComponentsInChildren(type)) found.Add(network.gameObject);
+            return found.ToArray();
         }
 
         // Versions that copy finished roads into independent objects: scene, network or null, number of the tile at a place, what to do with each piece
@@ -155,28 +175,38 @@ namespace YmirLand.Editor
             catch(TargetInvocationException e) { System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(e.InnerException).Throw(); }
         }
 
-        /// <summary>Asks before roads that need more memory than there is. False: do not import them now.</summary>
-        internal static bool RoadsFit(string path,TerrainGrid grid)
+        internal enum Fit { Whole, InParts, Cancel }
+
+        /// <summary>Whether the installed version can import a map in parts.</summary>
+        internal static bool ArcadeDivides => ArcadeOpenInParts!=null;
+
+        /// <summary>Asks before roads that need more memory than there is, unless parts were chosen already. InParts: the window of the asset is open with them.</summary>
+        internal static Fit RoadsFit(string path,TerrainGrid grid,bool inParts=false)
         {
-            if(Application.isBatchMode || !ArcadeRoads || !ArcadeRoadsInstalled || ArcadeShapes(grid)) return true;
+            if(Application.isBatchMode || !ArcadeRoads || !ArcadeRoadsInstalled || ArcadeShapes(grid)) return Fit.Whole;
             var city=Read(path);
             int count=city.roads?.Length??0;
             float available=RoadMemory.Available;
-            if(RoadMemory.Needs(count)<=available) return true;
+            bool enough=RoadMemory.Needs(count)<=available;
+            if(enough && !inParts) return Fit.Whole;
             // Parts are read by the asset itself, which does not stretch a map to a terrain of another size.
             var tile=grid.tiles[0].terrainData.size;
             bool parts=ArcadeOpenInParts!=null && Math.Abs(tile.x*grid.columns/city.frame.width_m-1)<1e-5 && Math.Abs(tile.z*grid.rows/city.frame.depth_m-1)<1e-5;
-            string text=RoadMemory.Note(count,RoadMemory.Total,available,parts);
-            if(!parts) return EditorUtility.DisplayDialog("Not enough memory",text,"Import Anyway","Cancel");
-            int answer=EditorUtility.DisplayDialogComplex("Not enough memory",text,"Import in Parts...","Cancel","Import in One Piece Anyway");
-            if(answer!=0) return answer==2;
+            if(!parts && enough) return EditorUtility.DisplayDialog("YmirLand","These roads cannot come in parts: the terrain has another size than the map, or Arcade Road Builder is an older version.","Import in One Piece","Cancel")?Fit.Whole:Fit.Cancel;
+            if(!parts || !inParts)
+            {
+                string text=RoadMemory.Note(count,RoadMemory.Total,available,parts);
+                if(!parts) return EditorUtility.DisplayDialog("Not enough memory",text,"Import Anyway","Cancel")?Fit.Whole:Fit.Cancel;
+                int answer=EditorUtility.DisplayDialogComplex("Not enough memory",text,"Import in Parts...","Cancel","Import in One Piece Anyway");
+                if(answer!=0) return answer==2?Fit.Whole:Fit.Cancel;
+            }
             foreach(var t in grid.tiles)
             {
                 Undo.RecordObject(t,"Import in parts");
                 t.heightmapPixelError=Mathf.Min(t.heightmapPixelError,1);   // coarser terrain covers the pavement from afar
             }
             ArcadeOpenInParts.Invoke(null,new[]{path,ArcadeChoices(city.frame,out _)});
-            return false;
+            return Fit.InParts;
         }
 
         static void ArcadeRun(Component network,object map,Frame frame)
@@ -211,6 +241,9 @@ namespace YmirLand.Editor
             name=(known ? look : StreetLook.Plain).ToString();
             return settings;
         }
+
+        /// <summary>Whether the installed version has looks of countries, sidewalks and street objects.</summary>
+        internal static bool ArcadeDresses => ArcadeSettings!=null;
 
         public static bool ArcadeRoadsInstalled => ArcadeRead!=null && ArcadeCreate!=null && (ArcadeImport!=null || ArcadeSettings!=null);
 
